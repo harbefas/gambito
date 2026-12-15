@@ -77,7 +77,7 @@ Navigation follows one rule: **Backspace goes back one level**, **Esc cancels**,
 | Openings | Arrows or `hjkl` pick, Enter play, Backspace back (lobby at the starting position), Home start, `a` analyse, `m` database, `s` `r` filters, `1` `2` tabs |
 | Puzzles | `[` `]` category, arrows or `hjkl` pick, Enter start, `d` difficulty |
 | Profile | `1`–`4` tabs, `j` `k` select, Enter open, `s` `r` `o` filters, `x` delete board, `l` sign out |
-| Study | `j` `k` select, Enter open, `e` starter chapters, `s` session, `m` add move, `r` review, `a` analyse |
+| Study | `j` `k` select, Enter open, `e` starter chapters, `s` session, `m` add move, `r` review, `t` train (guess the move), `v` reveal, `a` analyse |
 
 ## Commands
 

@@ -56,6 +56,15 @@ fn position(fen: &str) -> Result<Chess> {
     if fen.is_empty() || fen == "startpos" { return Ok(Chess::default()); }
     Ok(fen.parse::<Fen>()?.into_position(CastlingMode::Standard)?)
 }
+/// Centipawns for an engine result (white's view); mates count as a large score that shrinks with distance.
+pub fn eval_cp(eval: &Value) -> Option<i64> {
+    if let Some(m)=eval["mate"].as_i64() {return Some(m.signum()*(10_000-m.abs().min(100)));}
+    eval["cp"].as_i64()
+}
+/// Short verdict for a move that scores `loss` centipawns below the stored move.
+pub fn verdict(loss: i64) -> &'static str {
+    match loss {..=30=>"About as good as the master's move",31..=100=>"Playable, but the master's move is better",101..=250=>"Inaccurate",_=>"Loses material or the position"}
+}
 fn fen(pos: &Chess) -> String { Fen::from_position(pos, EnPassantMode::Legal).to_string() }
 fn root_node(initial: &str) -> Result<Node> {
     Ok(Node { parent: None, children: vec![], fen: fen(&position(initial)?), uci: String::new(), san: String::new(), comment: String::new(), nags: vec![], marks: vec![], card: None })
@@ -240,6 +249,15 @@ impl Library {
         ensure!(self.books.iter().any(|b|b.id==book),"Notebook not found");
         ch.id=self.id("chapter");ch.book=book.into();let id=ch.id.clone();self.chapters.push(ch);Ok(id)
     }
+    /// For a `study_try` that misses the stored line: the FENs after the user's move and after the first stored answer, and whether White moved.
+    pub fn try_fens(&self,req: &Value) -> Result<Option<(String,String,bool)>> {
+        let ch=self.chapter(req["chapter"].as_str().context("Choose a chapter")?)?;let current=ch.nodes.get(req["node"].as_u64().unwrap_or(0) as usize).context("Position not found")?;
+        let pos=position(&current.fen)?;let mv=normalize(&pos,req["notation"].as_str().context("Enter a move")?)?;let uci=mv.to_uci(CastlingMode::Standard).to_string();
+        let stored=if req["mode"]=="review" {current.card.as_ref().and_then(|c|c.answers.first().cloned())} else {current.children.first().map(|id|ch.nodes[*id].uci.clone())};
+        let Some(stored)=stored.filter(|s|*s!=uci) else {return Ok(None);};
+        let after=|m:shakmaty::Move|{let mut p=pos.clone();p.play_unchecked(m);fen(&p)};
+        Ok(Some((after(mv),after(stored.parse::<UciMove>()?.to_move(&pos)?),pos.turn().is_white())))
+    }
     pub fn chapter(&self,id: &str) -> Result<&Chapter> {self.chapters.iter().find(|c|c.id==id).context("Chapter not found")}
     fn chapter_mut(&mut self,req: &Value) -> Result<&mut Chapter> {
         let ch=self.chapters.iter_mut().find(|c|Some(c.id.as_str())==req["chapter"].as_str()).context("Chapter not found")?;
@@ -389,6 +407,31 @@ mod tests {
         assert_eq!(due.len(), 1);
         library.handle(&json!({"cmd":"study_grade","chapter":id,"node":0,"grade":"good","due":due[0]["due"],"revision":1})).unwrap();
         assert!(library.overview()["due"].as_array().unwrap().is_empty());
+    }
+
+    #[test]
+    fn verdict_thresholds_and_scores() {
+        assert_eq!(verdict(-50), "About as good as the master's move");
+        assert_eq!(verdict(30), "About as good as the master's move");
+        assert_eq!(verdict(31), "Playable, but the master's move is better");
+        assert_eq!(verdict(250), "Inaccurate");
+        assert_eq!(verdict(251), "Loses material or the position");
+        assert_eq!(eval_cp(&json!({"cp":35,"mate":null})), Some(35));
+        assert_eq!(eval_cp(&json!({"cp":null,"mate":-3})), Some(-9997));
+        assert_eq!(eval_cp(&json!({"cp":null,"mate":null})), None);
+    }
+
+    #[test]
+    fn try_fens_only_for_a_different_move() {
+        let mut library = Library::default();
+        let book = library.book("Notebook");
+        let mut chapter = new_chapter("startpos").unwrap();
+        chapter.add(0, "e4").unwrap();
+        let id = library.add_chapter(chapter, &book).unwrap();
+        let req = |n:&str| json!({"chapter":id,"node":0,"notation":n,"mode":"guess"});
+        assert!(library.try_fens(&req("e4")).unwrap().is_none());
+        let (user, _stored, white) = library.try_fens(&req("d4")).unwrap().unwrap();
+        assert!(white && user.contains("3P4"));
     }
 
     #[test]

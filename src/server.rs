@@ -879,6 +879,25 @@ impl App {
                 } else { None };
                 Ok(json!({"evaluation":eval, "previous_evaluation":previous_eval, "node":req["node"], "chapter_id":req["chapter"]}))
             }
+            "study_try" => {
+                let (mut reply, fens) = {
+                    let mut studies = self.studies.lock().await;
+                    let reply = studies.handle(&req)?;
+                    let fens = if reply["correct"] == false {studies.try_fens(&req).ok().flatten()} else {None};
+                    (reply, fens)
+                };
+                if let Some((user_fen, stored_fen, white)) = fens {
+                    let api = self.api.read().await.clone();
+                    let user = tokio::time::timeout(Duration::from_secs(25), self.engine.eval(&user_fen, api.clone(), 14, |_| {})).await.ok().and_then(Result::ok).and_then(|e| crate::study::eval_cp(&e));
+                    let stored = tokio::time::timeout(Duration::from_secs(25), self.engine.eval(&stored_fen, api, 14, |_| {})).await.ok().and_then(Result::ok).and_then(|e| crate::study::eval_cp(&e));
+                    if let (Some(user), Some(stored)) = (user, stored) {
+                        let (user, stored) = if white {(user, stored)} else {(-user, -stored)};
+                        let loss = stored - user;
+                        reply["eval_user"] = json!(user); reply["eval_stored"] = json!(stored); reply["loss_cp"] = json!(loss); reply["verdict"] = json!(crate::study::verdict(loss));
+                    }
+                }
+                Ok(reply)
+            }
             cmd if cmd.starts_with("study_") => {
                 let captured = if cmd == "study_capture" {
                     let s = self.state.lock().await;
@@ -2171,7 +2190,7 @@ async fn client(app: Arc<App>, stream: UnixStream) -> Result<()> {
                                     json!({"type":"reply", "request_id":id, "ok":true, "data":null})
                                 }
                             }
-                        } else if matches!(req["cmd"].as_str(), Some("eval" | "study_eval" | "cancel_eval")) {
+                        } else if matches!(req["cmd"].as_str(), Some("eval" | "study_eval" | "study_try" | "cancel_eval")) {
                             if let Some((old_id, task)) = analysis.take() {
                                 let finished = task.0.is_finished();
                                 drop(task);

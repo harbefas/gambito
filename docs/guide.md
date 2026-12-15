@@ -73,6 +73,8 @@ In your own online game, `c` switches the side panel between the move list and c
 
 Press `S` on a finished game to save it as a chapter. If Lichess analysis is loaded, positions marked as mistakes get their better line and become review candidates. The chapter export uses PGN, including comments, variations, NAGs and standard board annotations, so it can move between Gambito and other chess tools.
 
+Press `t` in a chapter to train it as a guess-the-move exercise: opponent moves play automatically, the stored move and its comment stay hidden, and `v` reveals the move. A different move is checked with the local Stockfish and reported as a verdict with the centipawn difference from the stored move (for example "Playable, but the master's move is better"), without counting as a blunder. Once you play or reveal the move, its comment appears, and at the end of the line you see how many moves you matched on the first try and your average loss. The score is kept for the session only.
+
 Cards use a small spaced-review queue. `s` starts a 20-minute session; `r` opens a card, Enter submits a move, and `1`/`3` grade it Again or Good. A different move is reported as different from the stored line, which lets you explore alternatives without labeling them as blunders.
 
 ## Puzzles
