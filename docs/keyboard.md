@@ -130,4 +130,4 @@ Type `:` and a command, then Enter.
 | `e7e8q` | Promotion |
 | Quick session | Type the move and Enter; `s` shows the answer and moves on; Enter / `n` for the next item; on the results screen Enter starts another |
 | Academy | `j`/`k` move, Enter opens or starts; concept card: `h`/`l` or arrows step the example, `[` `]` switch example, `1`-`9` follow a related concept, `s` start lesson, ⌫ back |
-| Lesson | Click squares (tap, place, moves) or type a move; `1`-`9` choose; Enter/Space continue; ⌫ leave |
+| Lesson | Click squares (tap, place, moves) or type a move; `1`-`9` choose; `h` next hint (costs credit); Enter/Space continue; ⌫ leave. A wrong answer can be retried twice; timed steps (Master) count down |

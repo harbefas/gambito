@@ -1,25 +1,29 @@
 {
  "id": "xadrez",
  "title": "Xadrez — do zero ao GM",
- "description": "Táticas, padrões de mate e finais: uma lição por conceito, com exemplos reais do Lichess e posições verificadas na tablebase.",
+ "description": "Táticas, padrões de mate e finais em três níveis (Aprender, Praticar, Dominar), com lições de contraste, checkpoints por unidade, dicas e exemplos reais do Lichess e posições verificadas na tablebase.",
  "stages": [
   {
    "id": "1",
    "title": "Etapa 1 — Fundamentos",
    "units": [
     {
-     "id": "e1-tactic",
-     "title": "Etapa 1 · Táticas",
+     "id": "e1-endgame",
+     "title": "Etapa 1 · Finais",
      "lessons": [
-      "l-ataque-a-f2-e-f7",
-      "l-ataque-descoberto",
-      "l-ataque-duplo",
-      "l-cravada",
-      "l-en-passant",
-      "l-espeto",
-      "l-garfo",
-      "l-peca-pendurada",
-      "l-promocao"
+      "l-mate-com-dama",
+      "l-mate-com-dama-praticar",
+      "l-mate-com-dama-dominar",
+      "l-mate-com-torre",
+      "l-mate-com-torre-praticar",
+      "l-mate-com-torre-dominar",
+      "l-oposicao",
+      "l-oposicao-praticar",
+      "l-oposicao-dominar",
+      "l-regra-do-quadrado",
+      "l-regra-do-quadrado-praticar",
+      "l-regra-do-quadrado-dominar",
+      "cp-e1-endgame"
      ]
     },
     {
@@ -27,17 +31,48 @@
      "title": "Etapa 1 · Padrões de mate",
      "lessons": [
       "l-mate-do-canto",
-      "l-mate-do-corredor"
+      "l-mate-do-canto-praticar",
+      "l-mate-do-canto-dominar",
+      "l-mate-do-corredor",
+      "l-mate-do-corredor-praticar",
+      "l-mate-do-corredor-dominar",
+      "cp-e1-mate"
      ]
     },
     {
-     "id": "e1-endgame",
-     "title": "Etapa 1 · Finais",
+     "id": "e1-tactic",
+     "title": "Etapa 1 · Táticas",
      "lessons": [
-      "l-mate-com-dama",
-      "l-mate-com-torre",
-      "l-oposicao",
-      "l-regra-do-quadrado"
+      "l-ataque-a-f2-e-f7",
+      "l-ataque-a-f2-e-f7-praticar",
+      "l-ataque-a-f2-e-f7-dominar",
+      "l-ataque-descoberto",
+      "l-ataque-descoberto-praticar",
+      "l-ataque-descoberto-dominar",
+      "l-ataque-duplo",
+      "l-ataque-duplo-praticar",
+      "l-ataque-duplo-dominar",
+      "l-cravada",
+      "l-cravada-praticar",
+      "l-cravada-dominar",
+      "l-en-passant",
+      "l-en-passant-praticar",
+      "l-en-passant-dominar",
+      "l-espeto",
+      "l-espeto-praticar",
+      "l-espeto-dominar",
+      "c-cravada-x-espeto",
+      "l-garfo",
+      "l-garfo-praticar",
+      "l-garfo-dominar",
+      "c-garfo-x-ataque-duplo",
+      "l-peca-pendurada",
+      "l-peca-pendurada-praticar",
+      "l-peca-pendurada-dominar",
+      "l-promocao",
+      "l-promocao-praticar",
+      "l-promocao-dominar",
+      "cp-e1-tactic"
      ]
     }
    ]
@@ -47,20 +82,26 @@
    "title": "Etapa 2 — Tática sólida e repertório",
    "units": [
     {
-     "id": "e2-tactic",
-     "title": "Etapa 2 · Táticas",
+     "id": "e2-endgame",
+     "title": "Etapa 2 · Finais",
      "lessons": [
-      "l-atracao",
-      "l-desvio",
-      "l-eliminacao-do-defensor",
-      "l-lance-intermediario",
-      "l-peao-avancado",
-      "l-peca-presa",
-      "l-rei-exposto",
-      "l-sacrificio",
-      "l-sobrecarga",
-      "l-xeque-descoberto",
-      "l-xeque-duplo"
+      "l-casas-chave",
+      "l-casas-chave-praticar",
+      "l-casas-chave-dominar",
+      "l-lucena",
+      "l-lucena-praticar",
+      "l-lucena-dominar",
+      "l-philidor",
+      "l-philidor-praticar",
+      "l-philidor-dominar",
+      "c-lucena-x-philidor",
+      "l-rei-ativo",
+      "l-rei-ativo-praticar",
+      "l-rei-ativo-dominar",
+      "l-zugzwang",
+      "l-zugzwang-praticar",
+      "l-zugzwang-dominar",
+      "cp-e2-endgame"
      ]
     },
     {
@@ -68,29 +109,88 @@
      "title": "Etapa 2 · Padrões de mate",
      "lessons": [
       "l-mate-da-opera",
+      "l-mate-da-opera-praticar",
+      "l-mate-da-opera-dominar",
       "l-mate-das-dragonas",
+      "l-mate-das-dragonas-praticar",
+      "l-mate-das-dragonas-dominar",
       "l-mate-de-anastasia",
+      "l-mate-de-anastasia-praticar",
+      "l-mate-de-anastasia-dominar",
       "l-mate-de-boden",
+      "l-mate-de-boden-praticar",
+      "l-mate-de-boden-dominar",
       "l-mate-de-morphy",
+      "l-mate-de-morphy-praticar",
+      "l-mate-de-morphy-dominar",
       "l-mate-de-pillsbury",
+      "l-mate-de-pillsbury-praticar",
+      "l-mate-de-pillsbury-dominar",
       "l-mate-de-dama-colada",
+      "l-mate-de-dama-colada-praticar",
+      "l-mate-de-dama-colada-dominar",
       "l-mate-do-gancho",
+      "l-mate-do-gancho-praticar",
+      "l-mate-do-gancho-dominar",
       "l-mate-do-triangulo",
+      "l-mate-do-triangulo-praticar",
+      "l-mate-do-triangulo-dominar",
       "l-mate-dos-dois-bispos",
+      "l-mate-dos-dois-bispos-praticar",
+      "l-mate-dos-dois-bispos-dominar",
       "l-mate-dos-porcos-cegos",
+      "l-mate-dos-porcos-cegos-praticar",
+      "l-mate-dos-porcos-cegos-dominar",
       "l-mate-sufocado",
-      "l-mate-arabe"
+      "l-mate-sufocado-praticar",
+      "l-mate-sufocado-dominar",
+      "c-mate-do-corredor-x-mate-sufocado",
+      "l-mate-arabe",
+      "l-mate-arabe-praticar",
+      "l-mate-arabe-dominar",
+      "cp-e2-mate"
      ]
     },
     {
-     "id": "e2-endgame",
-     "title": "Etapa 2 · Finais",
+     "id": "e2-tactic",
+     "title": "Etapa 2 · Táticas",
      "lessons": [
-      "l-casas-chave",
-      "l-lucena",
-      "l-philidor",
-      "l-rei-ativo",
-      "l-zugzwang"
+      "l-atracao",
+      "l-atracao-praticar",
+      "l-atracao-dominar",
+      "l-desvio",
+      "l-desvio-praticar",
+      "l-desvio-dominar",
+      "c-desvio-x-atracao",
+      "l-eliminacao-do-defensor",
+      "l-eliminacao-do-defensor-praticar",
+      "l-eliminacao-do-defensor-dominar",
+      "l-lance-intermediario",
+      "l-lance-intermediario-praticar",
+      "l-lance-intermediario-dominar",
+      "l-peao-avancado",
+      "l-peao-avancado-praticar",
+      "l-peao-avancado-dominar",
+      "l-peca-presa",
+      "l-peca-presa-praticar",
+      "l-peca-presa-dominar",
+      "l-rei-exposto",
+      "l-rei-exposto-praticar",
+      "l-rei-exposto-dominar",
+      "l-sacrificio",
+      "l-sacrificio-praticar",
+      "l-sacrificio-dominar",
+      "l-sobrecarga",
+      "l-sobrecarga-praticar",
+      "l-sobrecarga-dominar",
+      "l-xeque-descoberto",
+      "l-xeque-descoberto-praticar",
+      "l-xeque-descoberto-dominar",
+      "c-ataque-descoberto-x-xeque-descoberto",
+      "l-xeque-duplo",
+      "l-xeque-duplo-praticar",
+      "l-xeque-duplo-dominar",
+      "cp-e2-tactic"
      ]
     }
    ]
@@ -100,15 +200,25 @@
    "title": "Etapa 3 — Estratégia e cálculo",
    "units": [
     {
-     "id": "e3-tactic",
-     "title": "Etapa 3 · Táticas",
+     "id": "e3-endgame",
+     "title": "Etapa 3 · Finais",
      "lessons": [
-      "l-desobstrucao",
-      "l-interferencia",
-      "l-lance-defensivo",
-      "l-lance-silencioso",
-      "l-raio-x",
-      "l-subpromocao"
+      "l-bispo-errado",
+      "l-bispo-errado-praticar",
+      "l-bispo-errado-dominar",
+      "l-dama-contra-peao-na-setima",
+      "l-dama-contra-peao-na-setima-praticar",
+      "l-dama-contra-peao-na-setima-dominar",
+      "l-lado-curto-e-lado-longo",
+      "l-lado-curto-e-lado-longo-praticar",
+      "l-lado-curto-e-lado-longo-dominar",
+      "l-peao-passado-afastado",
+      "l-peao-passado-afastado-praticar",
+      "l-peao-passado-afastado-dominar",
+      "l-triangulacao",
+      "l-triangulacao-praticar",
+      "l-triangulacao-dominar",
+      "cp-e3-endgame"
      ]
     },
     {
@@ -116,19 +226,40 @@
      "title": "Etapa 3 · Padrões de mate",
      "lessons": [
       "l-caixa-de-mate",
+      "l-caixa-de-mate-praticar",
+      "l-caixa-de-mate-dominar",
       "l-mate-de-balestra",
-      "l-mate-de-vukovic"
+      "l-mate-de-balestra-praticar",
+      "l-mate-de-balestra-dominar",
+      "l-mate-de-vukovic",
+      "l-mate-de-vukovic-praticar",
+      "l-mate-de-vukovic-dominar",
+      "cp-e3-mate"
      ]
     },
     {
-     "id": "e3-endgame",
-     "title": "Etapa 3 · Finais",
+     "id": "e3-tactic",
+     "title": "Etapa 3 · Táticas",
      "lessons": [
-      "l-bispo-errado",
-      "l-dama-contra-peao-na-setima",
-      "l-lado-curto-e-lado-longo",
-      "l-peao-passado-afastado",
-      "l-triangulacao"
+      "l-desobstrucao",
+      "l-desobstrucao-praticar",
+      "l-desobstrucao-dominar",
+      "l-interferencia",
+      "l-interferencia-praticar",
+      "l-interferencia-dominar",
+      "l-lance-defensivo",
+      "l-lance-defensivo-praticar",
+      "l-lance-defensivo-dominar",
+      "l-lance-silencioso",
+      "l-lance-silencioso-praticar",
+      "l-lance-silencioso-dominar",
+      "l-raio-x",
+      "l-raio-x-praticar",
+      "l-raio-x-dominar",
+      "l-subpromocao",
+      "l-subpromocao-praticar",
+      "l-subpromocao-dominar",
+      "cp-e3-tactic"
      ]
     }
    ]
@@ -142,8 +273,15 @@
      "title": "Etapa 4 · Finais",
      "lessons": [
       "l-casas-correspondentes",
+      "l-casas-correspondentes-praticar",
+      "l-casas-correspondentes-dominar",
       "l-fortaleza",
-      "l-vancura"
+      "l-fortaleza-praticar",
+      "l-fortaleza-dominar",
+      "l-vancura",
+      "l-vancura-praticar",
+      "l-vancura-dominar",
+      "cp-e4-endgame"
      ]
     }
    ]

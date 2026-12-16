@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Real socket test for the course: isolated daemon, one full tactic lesson and one endgame lesson (with its drill) played to the end.
+Plays tier lessons too: wrong move > refutation > retry > hint, a contrast lesson, a checkpoint, replay XP.
 Usage: tests/course.py [path/to/gambito]   Answers come from content/courses/xadrez/lessons.json; Stockfish plays the drill."""
 import json, os, socket, subprocess, sys, tempfile, time
 
@@ -37,19 +38,40 @@ try:
         except AssertionError: print("forged drill outcome rejected")
         while v["status"] == "playing": v = call("drill_move", session=v["session"], notation=best(v["fen"]))
         return call("lesson_answer", session=sid, answer={"drill_session": v["session"]})
-    for lid in ("l-garfo", "l-lucena"):
+    def legal(fen):
+        helper.stdin.write(f"position fen {fen}\ngo perft 1\n"); helper.stdin.flush(); out = []
+        for l in helper.stdout:
+            if l.startswith("Nodes searched"): return out
+            if ": 1" in l and len(l.split(":")[0]) in (4, 5): out.append(l.split(":")[0])
+    def play(lid, probe=False):
         d = call("lesson_start", lesson=lid); sid, r, L = d["session"], {"next": d["step"]}, lessons[lid]
+        assert d["lesson"]["checkpoint"] == bool(L.get("checkpoint")) and (not L.get("checkpoint") or not d["lesson"]["concepts"]), d["lesson"]
+        probed = not probe
         while r["next"]:
             src = L["steps"][r["next"]["index"]]
             if src["type"] == "explain": r = call("lesson_answer", session=sid, answer={})
             elif src["type"] == "choice": r = call("lesson_answer", session=sid, answer={"choice": src["answer"]})
             elif src["type"] in ("tap", "place"): r = call("lesson_answer", session=sid, answer={"square": src["answers"][0]})
             elif src["type"] == "move":
+                if not probed:  # wrong move > explained refutation > retry; a hint; then the right line
+                    probed = True
+                    assert r["next"]["hints"] == len(src["hints"])
+                    for u in legal(src["fen"]):
+                        w = call("lesson_answer", session=sid, answer={"move": u})
+                        if not w["correct"]: break
+                        raise SystemExit("the probe move was the right one; rerun")
+                    assert w["retry"] and w["retries_left"] == 1 and "expected" not in w and w["refutation"].startswith("Depois de "), w
+                    h = call("lesson_answer", session=sid, answer={"hint": True}); assert h["hint"] == src["hints"][0] and h["hints_left"] == len(src["hints"]) - 1, h
                 for k in range(0, len(src["line"]), 2):
                     r = call("lesson_answer", session=sid, answer={"move": src["line"][k]}); assert r["correct"], r
             else: r = play_drill(sid, src)
-        fin = call("lesson_finish", session=sid); print("FINISH", lid, fin["correct"], fin["total"], fin["xp"])
-        assert fin["xp"]["gained"] >= 10
+        fin = call("lesson_finish", session=sid); print("FINISH", lid, fin["correct"], fin["total"], fin["percent"], fin["xp"])
+        return fin
+    for lid in ("l-garfo", "l-lucena", "l-garfo-praticar", "c-cravada-x-espeto", "cp-e1-mate"):
+        fin = play(lid, probe=lid == "l-garfo-praticar")
+        assert fin["xp"]["gained"] >= 10 and not fin["replay"]
+        if lid == "l-garfo-praticar": assert fin["percent"] < 100 and not fin["perfect"], "a hint and a retry cost credit"
+    again = play("l-garfo"); assert again["replay"] and again["xp"]["gained"] == 2, again
     print("course progress:", json.dumps(call("course_get", course="xadrez")["course"]["stages"][0]["units"][0]["lessons"][:2])[:200])
     print("xp today", xp0, "->", call("xp_status")["today"])
 finally:
