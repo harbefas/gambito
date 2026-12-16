@@ -77,6 +77,13 @@ Press `t` in a chapter to train it as a guess-the-move exercise: opponent moves 
 
 Cards use a small spaced-review queue. `s` starts a 20-minute session; `r` opens a card, Enter submits a move, and `1`/`3` grade it Again or Good. A different move is reported as different from the stored line, which lets you explore alternatives without labeling them as blunders.
 
+## Progress
+
+`r` opens the progress page: your stage (1-6, Fundamentos to GM), the latest position-test score per area, mistake stats of the last 30 days and weekly volume (games, solved puzzles, review cards). Data lives in `training.json`.
+
+- **Mistakes** (`m`): inaccuracies, mistakes and blunders from your finished games that have Lichess analysis (load it with `r` on the game; the page also notices them within a minute). Tag each with one category (`tactic-missed`, `blunder`, `calculation`, `plan`, `endgame`, `opening`, `time`); a suggestion from simple rules is shown and `a` accepts it.
+- **Tests**: a PGN where each game is one position: `[FEN]`, `[Area "tactics|calculation|strategy|endgame|opening"]`, optional `[Test "Name"]` and `[TimeLimit "30"]`; the mainline move and root variations are the accepted answers. Import with `i`, start with `t`. `tests/data/sample-test.pgn` is a 5-position sample. Protocol: `train_mistakes`, `train_tag_mistake`, `train_stats`, `train_stage_set`, `train_progress`, `train_test_import|list|start|answer|results`.
+
 ## Puzzles
 
 `z` opens the puzzle themes in Lichess's categories (Recommended, Phases, Motifs, Advanced, Mates, Mate themes, Special moves, Goals, Lengths, Origin, and By opening). `[` `]` switch category, arrows or `hjkl` pick a theme, `d` cycles the difficulty and Enter opens the next puzzle on the board.

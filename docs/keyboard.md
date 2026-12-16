@@ -25,7 +25,7 @@ Navigation follows one rule: **Backspace goes back one level**, **Esc cancels**,
 |---|---|
 | `s` / `c` | Find opponent / play computer |
 | `l` | Sign in, or sign out (Enter confirms) |
-| `t` / `o` / `z` / `p` | TV / openings / puzzles / profile |
+| `t` / `o` / `z` / `p` / `r` | TV / openings / puzzles / profile / progress |
 | `g` | Drills and sparring |
 | `j` `k`, Enter | Games in progress, then news |
 | `x` | Delete the selected analysis board or puzzle |
@@ -79,6 +79,7 @@ Navigation follows one rule: **Backspace goes back one level**, **Esc cancels**,
 | Puzzles | `[` `]` category, arrows or `hjkl` pick, Enter start, `d` difficulty |
 | Drills | `j` `k` pick, Enter open or start, `n` next due, `e` classic endgames, `p` spar, `m` type FEN / move; in a drill `y` retry, `n` next, `r` give up, `a` analyse, `s` save to study |
 | Profile | `1`–`4` tabs, `j` `k` select, Enter open, `s` `r` `o` filters, `x` delete board, `l` sign out |
+| Progress | `1`-`6` stage, `j` `k` pick test, `t` / Enter start, `m` mistakes, `i` import path; in a test `m` type move (or click), `s` skip; in mistakes `1`-`7` tag, `a` / Enter accept suggestion, `0` clear, `f` untagged / all |
 | Study | `j` `k` select, Enter open, `e` starter chapters, `s` session, `m` add move, `r` review, `t` train (guess the move), `v` reveal, `a` analyse |
 
 ## Commands
