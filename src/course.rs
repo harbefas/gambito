@@ -106,7 +106,7 @@ struct UnitState { unlocked: bool, complete: bool, nodes: Vec<Node> }
 #[derive(Default)]
 pub struct Library { pub courses: Vec<Course>, pub concepts: BTreeMap<String, Concept>, pub lessons: BTreeMap<String, Lesson>, pub errors: Vec<String> }
 
-fn parse_pos(fen: &str) -> Result<Chess> { Ok(fen.parse::<Fen>()?.into_position(CastlingMode::Standard)?) }
+fn parse_pos(fen: &str) -> Result<Chess> { if fen == "startpos" { return Ok(Chess::default()); } Ok(fen.parse::<Fen>()?.into_position(CastlingMode::Standard)?) }
 fn fen_of(pos: &Chess) -> String { Fen::from_position(pos, EnPassantMode::Legal).to_string() }
 fn parse_move(pos: &Chess, text: &str) -> Result<Move> {
     let clean = text.trim().trim_end_matches(['!', '?']).replace("0-0", "O-O");
@@ -304,7 +304,7 @@ impl Library {
     }
 }
 
-fn fens(fen: &str, line: &[String]) -> Result<Vec<String>> {
+pub(crate) fn fens(fen: &str, line: &[String]) -> Result<Vec<String>> {
     let mut pos = parse_pos(fen)?; let mut out = vec![fen_of(&pos)];
     for s in line { let m = parse_move(&pos, s)?; pos.play_unchecked(m); out.push(fen_of(&pos)); }
     Ok(out)
@@ -461,12 +461,14 @@ pub fn refutation(played: &str, mover_white: bool, after_played: &Value, after_g
     Some(format!("Depois de {played}?{line} Avaliação para você: {} em vez de {}.", fmt(bad), fmt(good)))
 }
 
-pub struct Courses { lib: Library, path: PathBuf, progress: Mutex<Progress>, sessions: Mutex<Vec<Session>>, serial: Mutex<u64> }
+pub struct Courses { lib: Library, refs: crate::reference::Refs, path: PathBuf, progress: Mutex<Progress>, sessions: Mutex<Vec<Session>>, serial: Mutex<u64> }
 impl Courses {
     pub fn load(data: &Path) -> Result<Self> {
         let path = data.join("course.json");
         let progress = if path.exists() { serde_json::from_slice(&std::fs::read(&path)?).context("Invalid course progress file; kept for recovery")? } else { Progress { version: 1, ..Default::default() } };
-        Ok(Self { lib: Library::load(data), path, progress: Mutex::new(progress), sessions: Mutex::new(vec![]), serial: Mutex::new(0) })
+        let mut lib = Library::load(data);
+        let refs = crate::reference::Refs::load(data, include_str!("../content/courses/xadrez/reference.json"), &mut lib.errors)?;
+        Ok(Self { lib, refs, path, progress: Mutex::new(progress), sessions: Mutex::new(vec![]), serial: Mutex::new(0) })
     }
     fn save(&self, p: &Progress) -> Result<()> {
         crate::private_dir(self.path.parent().context("Missing data folder")?)?;
@@ -603,6 +605,11 @@ impl Courses {
                 self.save(&p)?;
                 let concepts: Vec<Value> = lesson.concepts.iter().map(|c| { let pr = p.concepts.get(c).cloned().unwrap_or_default(); let mut v = json!({"id":c,"name":self.lib.concepts.get(c).map(|x| x.name.clone()),"attempts":pr.attempts,"correct":pr.correct}); v.as_object_mut().unwrap().extend(pr.view(now).as_object().unwrap().clone()); v }).collect();
                 Ok(json!({"lesson":lesson.id,"review":custom.is_some(),"correct":s.correct,"total":s.scored,"misses":s.misses,"perfect":s.misses == 0 && s.scored > 0,"replay":replay,"percent":pct,"concepts":concepts,"mastered":mastered,"unit_completed":unit_completed}))
+            }
+            cmd if cmd.starts_with("ref_") || cmd.starts_with("note_") || cmd.starts_with("book_") || cmd == "search_all" => {
+                let p = self.progress.lock().await;
+                let levels = self.lib.concepts.keys().map(|id| (id.clone(), p.concepts.get(id).map_or(0, |c| c.mastery(now)))).collect();
+                self.refs.handle(req, &crate::reference::Ctx { course: self.lib.courses.first(), concepts: &self.lib.concepts, lessons: &self.lib.lessons, levels }).await
             }
             _ => bail!("Unknown course command"),
         }

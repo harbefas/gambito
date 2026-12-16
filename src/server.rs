@@ -155,6 +155,19 @@ impl App {
         }
     }
 
+    /// What the stage exams can tick on their own: the latest test result per area, the drill sets, the Lichess rating history (best effort).
+    async fn exam_facts(&self) -> Value {
+        let games = self.finished_games().await;
+        let reviews = self.studies.lock().await.review_times();
+        let areas = self.training.lock().await.handle(&json!({"cmd": "train_progress"}), &games, &reviews).map(|v| v["areas"].clone()).unwrap_or(Value::Null);
+        let sets = self.drills.handle(&json!({"cmd": "drill_sets"})).await.map(|v| v["sets"].clone()).unwrap_or(Value::Null);
+        let history = match Self::username(&*self.state.lock().await) {
+            Ok(user) => tokio::time::timeout(Duration::from_secs(5), self.cached_get(&format!("/api/user/{user}/rating-history"))).await.ok().and_then(|r| r.ok()).unwrap_or(Value::Null),
+            Err(_) => Value::Null,
+        };
+        json!({"areas": areas, "sets": sets, "history": history, "today": crate::xp::Clock::system().now_ms / 86_400_000})
+    }
+
     async fn cached_get(&self, path: &str) -> Result<Value> {
         self.cached(path, PROFILE_TTL, async {
             self.any_api().await?.get(path).await
@@ -939,6 +952,14 @@ impl App {
         let id = req["game"].as_str().unwrap_or("");
         match req["cmd"].as_str().unwrap_or("") {
             cmd if cmd.starts_with("drill_") => self.drill(&req).await,
+            "ref_stage" => { let mut r = req.clone(); r["facts"] = self.exam_facts().await; self.course.handle(&r).await }
+            "search_all" => {
+                let list = self.studies.lock().await.handle(&json!({"cmd":"study_list"}))?;
+                let mut req = req.clone();
+                req["studies"] = json!(list["library"]["chapters"].as_array().into_iter().flatten().map(|c| json!({"id":c["id"],"title":c["title"]})).collect::<Vec<_>>());
+                self.course.handle(&req).await
+            }
+            cmd if cmd.starts_with("ref_") || cmd.starts_with("note_") || cmd.starts_with("book_") => self.course.handle(&req).await,
             "course_list" | "course_get" | "course_review" | "course_season_seen" | "concept_list" | "concept_get" | "lesson_start" | "lesson_finish" => self.course.handle(&req).await,
             // A drill step is judged by the drills engine, never by the client: the daemon injects the session's outcome.
             "lesson_answer" => {
