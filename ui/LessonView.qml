@@ -3,6 +3,8 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 // Lesson player: explain, tap, move (with automatic replies), choice, place and drill steps, then a results screen like QuickView.
+// A wrong answer can be retried twice (the daemon explains a wrong move with an engine line); h reveals the next hint (costs credit);
+// steps with a time_limit (Master tier) count down and are given up when the clock runs out.
 // The daemon judges every answer (lesson_answer); the drill step runs through the drills engine and the daemon reads its outcome.
 ColumnLayout {
     id: root
@@ -28,6 +30,8 @@ ColumnLayout {
     property string message: ""
     property bool bad: false
     property var result: null
+    property int hintsUsed: 0
+    property int timeLeft: 0
     readonly property string type: step ? step.type : ""
     readonly property bool playing: type === "move" || type === "drill"
     readonly property bool typing: input.activeFocus
@@ -36,7 +40,8 @@ ColumnLayout {
     function say(text, isBad) { message = text; bad = !!isBad; }
     function squareName(i) { return "abcdefgh"[i % 8] + (8 - Math.floor(i / 8)); }
     function show(s) {
-        step = s; pending = null; origin = -1; drill = null; message = ""; bad = false; phase = "step";
+        step = s; pending = null; origin = -1; drill = null; message = ""; bad = false; phase = "step"; hintsUsed = 0; timeLeft = s.time_limit || 0;
+        if (s.time_limit) send("lesson_answer", {session: session, answer: {ready: true}});
         fen = s.fen || ""; arrows = s.arrows || []; highlights = s.highlights || [];
         if (s.type === "drill") { busy = true; send("drill_start", {fen: s.fen, side: s.side, goal: s.goal, moves: s.moves || 0, title: s.prompt || "Lesson drill"}); }
         else if (playing) input.forceActiveFocus();
@@ -46,6 +51,7 @@ ColumnLayout {
         send("lesson_start", app.lessonRequest || {});
     }
     function answer(a) { if (busy || phase !== "step") return; busy = true; send("lesson_answer", {session: session, answer: a}); }
+    function hint() { if (busy || phase !== "step" || !step || !step.hints || hintsUsed >= step.hints) return; send("lesson_answer", {session: session, answer: {hint: true}}); }
     function proceed() {
         if (phase !== "feedback") return;
         if (lastStep) { busy = true; send("lesson_finish", {session: session}); return; }
@@ -91,12 +97,15 @@ ColumnLayout {
                 if (d.status !== "playing") root.answer({drill_session: d.session});
             }
             else if (cmd === "lesson_answer") {
+                if (d.ready) return;
+                if (d.hint !== undefined) { root.hintsUsed = d.hints_used; root.say("Hint " + d.hints_used + ": " + d.hint, false); return; }
+                if (d.retry) { root.say("Not quite. Try again (" + d.retries_left + " left)." + (d.refutation ? " " + d.refutation : ""), true); root.origin = -1; return; }
                 if (d.fen) root.fen = d.reply ? d.reply.fen : d.fen;
                 if (d.correct === true) root.say(d.reply ? "Correct. Reply: " + d.reply.san + "." : "Correct.", false);
-                else if (d.correct === false) root.say((d.expected ? "Not quite. Answer: " + (Array.isArray(d.expected) ? d.expected.join(", ") : d.expected) + ". " : "Not quite. ") + (d.explanation || ""), true);
+                else if (d.correct === false) root.say((d.timeout ? "Time is up. " : "") + (d.refutation ? d.refutation + " " : "") + (d.expected ? (d.timeout ? "" : "Not quite. ") + "Answer: " + (Array.isArray(d.expected) ? d.expected.join(", ") : d.expected) + ". " : "Not quite. ") + (d.explanation || ""), true);
                 if (d.correct === true && d.explanation && d.step_done) root.say(root.message + " " + d.explanation, false);
                 if (!d.step_done) return;
-                if (d.correct === true) root.correct++;
+                if (d.correct === true && !d.retry) root.correct++;
                 root.pending = d.next; root.lastStep = !!d.finished; root.phase = "feedback"; root.origin = -1;
                 if (root.type === "explain") root.proceed();
             }
@@ -111,6 +120,7 @@ ColumnLayout {
             if (root.phase === "done") { if (enter) { app.view = "concepts"; return true; } return false; }
             if (root.phase === "feedback" && (enter || key === " ")) { root.proceed(); return true; }
             if (root.phase === "step" && root.type === "explain" && (enter || key === " ")) { root.answer({}); return true; }
+            if (root.phase === "step" && key === "h") { root.hint(); return true; }
             if (root.phase === "step" && root.type === "choice" && key >= "1" && key <= "9") { root.answer({choice: Number(key) - 1}); return true; }
             if (root.phase === "step" && root.playing && (enter || key === "m")) { input.forceActiveFocus(); return true; }
             return false;
@@ -122,6 +132,10 @@ ColumnLayout {
         if (drill) app.send("drill_close", {session: drill.session, quiet: true});
     }
 
+    Timer {
+        interval: 1000; repeat: true; running: root.phase === "step" && root.timeLeft > 0
+        onTriggered: { root.timeLeft--; if (root.timeLeft === 0) { root.busy = true; root.send("lesson_answer", {session: root.session, answer: {timeout: true}}); } }
+    }
     PageHeader {
         theme: root.app; title: root.lesson ? root.lesson.title : "Lesson"
         subtitle: root.phase === "done" ? "Lesson complete." : root.step ? "Step " + (root.step.index + 1) + " of " + root.step.total : ""
@@ -155,6 +169,8 @@ ColumnLayout {
                 ActionButton { required property int index; required property string modelData
                     Layout.fillWidth: true; theme: root.app; label: modelData; hint: String(index + 1); onClicked: root.answer({choice: index}) }
             }
+            Text { Layout.fillWidth: true; visible: root.phase === "step" && root.timeLeft > 0; color: root.timeLeft <= 5 ? root.app.danger : root.app.muted; font.pixelSize: 13
+                text: "Time left: " + Math.floor(root.timeLeft / 60) + ":" + String(root.timeLeft % 60).padStart(2, "0") }
             Text { Layout.fillWidth: true; visible: !!root.message; wrapMode: Text.WordWrap; text: root.message; color: root.bad ? root.app.danger : root.app.winColor; font.pixelSize: 14 }
             ThemedTextField {
                 id: input
@@ -165,6 +181,7 @@ ColumnLayout {
                 Keys.onEscapePressed: event => { focus = false; root.focusScope.forceActiveFocus(); event.accepted = true; }
             }
             RowLayout { spacing: 6
+                ActionButton { theme: root.app; compact: true; visible: root.phase === "step" && !!root.step && !!root.step.hints && root.hintsUsed < root.step.hints; label: "Hint"; hint: "h"; onClicked: root.hint() }
                 ActionButton { theme: root.app; compact: true; kind: "primary"; visible: root.phase === "step" && root.type === "explain"; label: "Continue"; hint: "Enter"; onClicked: root.answer({}) }
                 ActionButton { theme: root.app; compact: true; kind: "primary"; visible: root.phase === "feedback"; label: root.lastStep ? "Finish" : "Next"; hint: "Enter"; onClicked: root.proceed() }
             }
@@ -178,7 +195,8 @@ ColumnLayout {
             anchors.centerIn: parent; width: Math.min(parent.width - 24, 420); spacing: 14
             Text { Layout.alignment: Qt.AlignHCenter; color: root.app.accent; font { pixelSize: 44; weight: Font.Bold } text: "+" + root.xpShown + " XP" }
             Text { Layout.alignment: Qt.AlignHCenter; color: root.app.fg; font.pixelSize: 15; text: root.result ? root.result.correct + " of " + root.result.total + " correct (" + root.result.percent + "%)" : "" }
-            Text { Layout.alignment: Qt.AlignHCenter; visible: !!root.result && root.result.perfect; color: root.app.winColor; font { pixelSize: 16; weight: Font.DemiBold } text: "Perfect lesson! +10 XP bonus" }
+            Text { Layout.alignment: Qt.AlignHCenter; visible: !!root.result && root.result.perfect && !root.result.replay; color: root.app.winColor; font { pixelSize: 16; weight: Font.DemiBold } text: "Perfect lesson! +10 XP bonus" }
+            Text { Layout.alignment: Qt.AlignHCenter; visible: !!root.result && root.result.replay; color: root.app.muted; font.pixelSize: 13; text: "Replay: full XP is only earned the first time." }
             ActionButton { Layout.alignment: Qt.AlignHCenter; theme: root.app; kind: "primary"; label: "Back to the course"; hint: "Enter"; onClicked: root.app.view = "concepts" }
         }
     }

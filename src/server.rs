@@ -948,7 +948,16 @@ impl App {
                     let state = self.drills.handle(&json!({"cmd":"drill_state","session":session})).await?;
                     if let Some(o) = state["result"]["outcome"].as_str() { req["answer"]["drill_outcome"] = json!(o); }
                 }
-                self.course.handle(&req).await
+                let mut reply = self.course.handle(&req).await?;
+                // A wrong move: ask the engine for the opponent's best reply and the evaluation swing (plain message without the engine).
+                if let (Some(after), Some(good)) = (reply["after_fen"].as_str().map(str::to_owned), reply["good_fen"].as_str().map(str::to_owned)) {
+                    let api = self.api.read().await.clone();
+                    let eval = |fen: String| { let api = api.clone(); async move { tokio::time::timeout(Duration::from_secs(10), self.engine.eval(&fen, api, 12, |_| {})).await.ok().and_then(Result::ok) } };
+                    if let (Some(bad), Some(best)) = (eval(after).await, eval(good).await)
+                        && let Some(text) = crate::course::refutation(reply["san"].as_str().unwrap_or(""), reply["mover"] == "white", &bad, &best) { reply["refutation"] = json!(text); }
+                }
+                if let Some(o) = reply.as_object_mut() { for k in ["after_fen", "good_fen", "mover"] { o.remove(k); } }
+                Ok(reply)
             }
             "study_analyse" => {
                 let fen = {

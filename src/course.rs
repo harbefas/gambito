@@ -3,7 +3,8 @@
 //! merged at load) and `$GAMBITO_CONTENT_DIR`. Progress (`course.json`): attempts/correct per concept, completions per lesson.
 //! Everything is validated at load: a bad example, step or lesson is dropped and reported in `errors`, never a crash.
 //!
-//! XP (through the xp.rs ledger, kind "lesson"): lesson finished 10, perfect lesson (no wrong step) +10. A drill step also earns
+//! XP (through the xp.rs ledger, kind "lesson"): lesson finished 10, perfect lesson (full credit on every step) +10; replaying a finished lesson gives 2.
+//! Credit per scored step: first try without hints 2 (full), a hint or a retry (up to 2) 1 (half), revealed or timed out 0. Concept progress counts only full credit. A drill step also earns
 //! the usual drill XP (success 12, other end 3) because the drill itself runs through the drills commands.
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
@@ -27,15 +28,19 @@ pub struct Arrow { pub from: String, pub to: String }
 #[serde(tag = "type", rename_all = "lowercase")]
 pub enum Step {
     Explain { text: String, #[serde(default)] fen: Option<String>, #[serde(default)] arrows: Vec<Arrow>, #[serde(default)] highlights: Vec<String> },
-    Tap { prompt: String, fen: String, answers: Vec<String>, #[serde(default)] explanation: String },
-    Move { prompt: String, fen: String, line: Vec<String>, #[serde(default)] explanation: String },
-    Choice { prompt: String, #[serde(default)] fen: Option<String>, options: Vec<String>, answer: usize, #[serde(default)] explanation: String },
-    Place { prompt: String, fen: String, piece: String, answers: Vec<String>, #[serde(default)] explanation: String },
+    Tap { prompt: String, fen: String, answers: Vec<String>, #[serde(default)] explanation: String, #[serde(default)] hints: Vec<String>, #[serde(default)] time_limit: Option<u32> },
+    Move { prompt: String, fen: String, line: Vec<String>, #[serde(default)] explanation: String, #[serde(default)] hints: Vec<String>, #[serde(default)] alts: Vec<String>, #[serde(default)] time_limit: Option<u32> },
+    Choice { prompt: String, #[serde(default)] fen: Option<String>, options: Vec<String>, answer: usize, #[serde(default)] explanation: String, #[serde(default)] time_limit: Option<u32> },
+    Place { prompt: String, fen: String, piece: String, answers: Vec<String>, #[serde(default)] explanation: String, #[serde(default)] time_limit: Option<u32> },
     Drill { #[serde(default)] prompt: String, fen: String, side: String, goal: String, #[serde(default)] moves: Option<u32>, #[serde(default)] explanation: String },
 }
 #[derive(Clone, Serialize, Deserialize, Default)]
 #[serde(default)]
-pub struct Lesson { pub id: String, pub title: String, pub concepts: Vec<String>, pub steps: Vec<Step> }
+pub struct Lesson { pub id: String, pub title: String, pub concepts: Vec<String>, pub tier: String, pub checkpoint: bool, pub steps: Vec<Step> }
+impl Step {
+    fn time_limit(&self) -> Option<u32> { match self { Step::Tap { time_limit, .. } | Step::Move { time_limit, .. } | Step::Choice { time_limit, .. } | Step::Place { time_limit, .. } => *time_limit, _ => None } }
+    fn hints(&self) -> &[String] { match self { Step::Tap { hints, .. } | Step::Move { hints, .. } => hints, _ => &[] } }
+}
 #[derive(Clone, Serialize, Deserialize, Default)]
 #[serde(default)]
 pub struct Unit { pub id: String, pub title: String, pub lessons: Vec<String> }
@@ -89,7 +94,11 @@ fn validate_step(s: &Step) -> Result<()> {
             for h in highlights { square(h)?; }
         }
         Step::Tap { fen, answers, .. } => { parse_pos(fen)?; squares(answers)?; }
-        Step::Move { fen, line, .. } => { if line.is_empty() { bail!("empty line"); } play_line(fen, line)?; }
+        Step::Move { fen, line, alts, .. } => {
+            if line.is_empty() { bail!("empty line"); }
+            play_line(fen, line)?;
+            for a in alts { parse_move(&parse_pos(fen)?, a)?; }
+        }
         Step::Choice { fen, options, answer, .. } => { if let Some(f) = fen { parse_pos(f)?; } if options.len() < 2 || *answer >= options.len() { bail!("choice needs 2+ options and an answer index inside them"); } }
         Step::Place { fen, piece, answers, .. } => { parse_pos(fen)?; if piece.len() != 1 || !"KQRBNPkqrbnp".contains(piece.as_str()) { bail!("bad piece {piece}"); } squares(answers)?; }
         Step::Drill { fen, side, goal, moves, .. } => {
@@ -99,6 +108,8 @@ fn validate_step(s: &Step) -> Result<()> {
             if *moves == Some(0) { bail!("drill moves must be positive"); }
         }
     }
+    if s.hints().iter().any(|h| h.trim().is_empty()) { bail!("empty hint"); }
+    if s.time_limit() == Some(0) { bail!("time_limit must be positive"); }
     Ok(())
 }
 
@@ -173,6 +184,7 @@ impl Library {
         let ids: BTreeSet<String> = self.concepts.keys().cloned().collect();
         for c in self.concepts.values_mut() { c.related.retain(|r| { let ok = ids.contains(r) && *r != c.id; if !ok { errors.push(format!("concept {}: unknown related {r}", c.id)); } ok }); }
         self.lessons.retain(|id, l| {
+            if !["", "learn", "practice", "master"].contains(&l.tier.as_str()) { errors.push(format!("lesson {id}: bad tier {}", l.tier)); return false; }
             if !slug_ok(id) || l.title.is_empty() || l.steps.is_empty() { errors.push(format!("lesson {id}: needs a slug id, title and steps")); return false; }
             if let Some(c) = l.concepts.iter().find(|c| !ids.contains(*c)) { errors.push(format!("lesson {id}: unknown concept {c}")); return false; }
             for (n, s) in l.steps.iter().enumerate() { if let Err(e) = validate_step(s) { errors.push(format!("lesson {id} step {}: {e:#}", n + 1)); return false; } }
@@ -206,70 +218,142 @@ fn step_view(s: &Step, index: usize, total: usize) -> Result<Value> {
         Step::Drill { prompt, fen, side, goal, moves, .. } => json!({"type":"drill","prompt":prompt,"fen":fen,"side":side,"goal":goal,"moves":moves}),
     };
     v["index"] = json!(index); v["total"] = json!(total);
+    if !s.hints().is_empty() { v["hints"] = json!(s.hints().len()); }
+    if let Some(t) = s.time_limit() { v["time_limit"] = json!(t); }
     Ok(v)
 }
 fn color_of(fen: &str) -> Result<&'static str> { Ok(if parse_pos(fen)?.turn().is_white() { "white" } else { "black" }) }
 
-pub struct Session { id: String, lesson: String, concepts: Vec<String>, idx: usize, ply: usize, correct: u32, scored: u32, misses: u32 }
+/// A wrong answer may be retried this many times before the solution is revealed.
+pub const RETRIES: u32 = 2;
+/// Seconds of slack on a timed step (round trips, the board animation).
+const GRACE_MS: u64 = 3000;
+/// What the judging of one answer found.
+enum Verdict { Free, Right, Wrong, Going }
+/// The reply that reveals a step's solution (shown after the last retry, a timeout, or a drill).
+fn reveal(step: &Step, ply: usize) -> Result<Value> {
+    Ok(match step {
+        Step::Tap { answers, explanation, .. } | Step::Place { answers, explanation, .. } => json!({"correct":false,"explanation":explanation,"expected":answers}),
+        Step::Choice { options, answer, explanation, .. } => json!({"correct":false,"explanation":explanation,"expected":options[*answer]}),
+        Step::Move { fen, line, explanation, .. } => {
+            let pos = play_line(fen, &line[..ply])?;
+            let mut shown = pos.clone(); shown.play_unchecked(parse_move(&pos, &line[ply])?);
+            json!({"correct":false,"explanation":explanation,"expected":line[ply],"fen":fen_of(&shown)})
+        }
+        Step::Drill { explanation, .. } => json!({"correct":false,"explanation":explanation}),
+        Step::Explain { .. } => json!({}),
+    })
+}
+
+pub struct Session { id: String, lesson: String, concepts: Vec<String>, idx: usize, ply: usize, correct: u32, scored: u32, misses: u32, wrong: u32, hints_used: usize, started: Option<u64>, points: u32 }
 impl Session {
-    pub fn new(id: String, lesson: &Lesson) -> Self { Self { id, lesson: lesson.id.clone(), concepts: lesson.concepts.clone(), idx: 0, ply: 0, correct: 0, scored: 0, misses: 0 } }
+    pub fn new(id: String, lesson: &Lesson) -> Self { Self { id, lesson: lesson.id.clone(), concepts: lesson.concepts.clone(), idx: 0, ply: 0, correct: 0, scored: 0, misses: 0, wrong: 0, hints_used: 0, started: None, points: 0 } }
     pub fn finished(&self, lesson: &Lesson) -> bool { self.idx >= lesson.steps.len() }
-    /// Judges one answer to the current step. Returns the reply and whether the step was scored: Some(correct) when the step ended.
-    pub fn answer(&mut self, lesson: &Lesson, a: &Value) -> Result<(Value, Option<bool>)> {
+    /// Credit of the lesson in percent (a step is worth 2 points: first try without hints; 1: hints or a retry; 0: revealed).
+    fn percent(&self) -> u32 { if self.scored == 0 { 100 } else { 100 * self.points / (2 * self.scored) } }
+    /// Judges one answer to the current step. Returns the reply and, when a scored step ended, its credit (2 full, 1 with hints or retries, 0 missed).
+    /// Special answers: `{hint:true}` reveals the next hint, `{ready:true}` starts the clock of a timed step, `{timeout:true}` gives a timed step up.
+    pub fn answer(&mut self, lesson: &Lesson, a: &Value, now: u64) -> Result<(Value, Option<u32>)> {
         let step = lesson.steps.get(self.idx).context("The lesson has no more steps")?;
         let text = |k: &str| a[k].as_str().unwrap_or("");
-        let (mut reply, correct, done): (Value, Option<bool>, bool) = match step {
-            Step::Explain { .. } => (json!({}), None, true),
+        if a["ready"] == true { self.started = Some(now); return Ok((json!({"ready":true,"step_done":false}), None)); }
+        if a["hint"] == true {
+            let hints = step.hints();
+            if self.ply > 0 || self.hints_used >= hints.len() { bail!("No more hints"); }
+            self.hints_used += 1;
+            return Ok((json!({"hint":hints[self.hints_used - 1],"hints_used":self.hints_used,"hints_left":hints.len() - self.hints_used,"step_done":false}), None));
+        }
+        let limit_ms = step.time_limit().map(|t| t as u64 * 1000);
+        let timeout = a["timeout"] == true;
+        if timeout && !limit_ms.zip(self.started).is_some_and(|(l, s)| now + 1500 >= s + l) { bail!("Time is not up"); }
+        let late = limit_ms.zip(self.started).is_some_and(|(l, s)| now > s + l + GRACE_MS);
+        let (mut reply, verdict): (Value, Verdict) = if timeout || late {
+            let mut r = reveal(step, self.ply)?; r["timeout"] = json!(true); (r, Verdict::Wrong)
+        } else { match step {
+            Step::Explain { .. } => (json!({}), Verdict::Free),
             Step::Tap { answers, explanation, .. } | Step::Place { answers, explanation, .. } => {
                 let sq = square(text("square"))?.to_string();
                 let ok = answers.iter().any(|x| *x == sq);
-                (json!({"correct":ok,"explanation":explanation,"expected":answers}), Some(ok), true)
+                (json!({"correct":ok,"explanation":explanation,"expected":answers}), if ok { Verdict::Right } else { Verdict::Wrong })
             }
             Step::Choice { options, answer, explanation, .. } => {
                 let pick = a["choice"].as_u64().context("Choose an option")? as usize;
                 if pick >= options.len() { bail!("No such option"); }
-                (json!({"correct":pick == *answer,"explanation":explanation,"expected":options[*answer]}), Some(pick == *answer), true)
+                (json!({"correct":pick == *answer,"explanation":explanation,"expected":options[*answer]}), if pick == *answer { Verdict::Right } else { Verdict::Wrong })
             }
             Step::Drill { explanation, .. } => {
                 let outcome = a["drill_outcome"].as_str().context("Finish the drill first")?;
-                (json!({"correct":outcome == "success","explanation":explanation,"outcome":outcome}), Some(outcome == "success"), true)
+                (json!({"correct":outcome == "success","explanation":explanation,"outcome":outcome}), if outcome == "success" { Verdict::Right } else { Verdict::Wrong })
             }
-            Step::Move { fen, line, explanation, .. } => {
-                let mut pos = play_line(fen, &line[..self.ply])?;
+            Step::Move { fen, line, explanation, alts, .. } => {
+                let pos = play_line(fen, &line[..self.ply])?;
                 let mv = parse_move(&pos, text("move"))?;
                 let want = parse_move(&pos, &line[self.ply])?;
                 let san = san_of(&pos, &mv);
                 let mut after = pos.clone(); after.play_unchecked(mv.clone());
-                // Any move that mates is as good as the stored one.
-                let ok = mv == want || after.is_checkmate();
-                if !ok {
+                // Any move that mates is as good as the stored one; `alts` are other first moves that are equally correct.
+                let alt = self.ply == 0 && alts.iter().any(|x| parse_move(&pos, x).is_ok_and(|m| m == mv));
+                if mv != want && !after.is_checkmate() && !alt {
                     let mut shown = pos.clone(); shown.play_unchecked(want);
-                    (json!({"correct":false,"explanation":explanation,"expected":line[self.ply],"san":san,"fen":fen_of(&shown)}), Some(false), true)
+                    (json!({"correct":false,"san":san,"after_fen":fen_of(&after),"good_fen":fen_of(&shown),"mover":color_of(&fen_of(&pos))?}), Verdict::Wrong)
                 } else {
                     self.ply += 1;
                     let mut r = json!({"correct":true,"san":san,"fen":fen_of(&after)});
-                    if after.is_checkmate() { self.ply = line.len(); }
+                    if after.is_checkmate() || (alt && mv != want) { self.ply = line.len(); }
                     else if self.ply < line.len() {
                         let reply = parse_move(&after, &line[self.ply])?;
-                        pos = after.clone(); pos.play_unchecked(reply.clone()); self.ply += 1;
-                        r["reply"] = json!({"san":line[self.ply - 1],"fen":fen_of(&pos)});
+                        let mut shown = after.clone(); shown.play_unchecked(reply);
+                        self.ply += 1;
+                        r["reply"] = json!({"san":line[self.ply - 1],"fen":fen_of(&shown)});
                     }
-                    let done = self.ply >= line.len();
-                    if done { r["explanation"] = json!(explanation); }
-                    r["step_done"] = json!(done);
-                    (r, if done { Some(true) } else { None }, done)
+                    if self.ply >= line.len() { r["explanation"] = json!(explanation); (r, Verdict::Right) } else { (r, Verdict::Going) }
                 }
             }
+        } };
+        let retryable = !timeout && !late && !matches!(step, Step::Drill { .. });
+        if matches!(verdict, Verdict::Wrong) && retryable && self.wrong < RETRIES {
+            self.wrong += 1;
+            reply["retry"] = json!(true); reply["retries_left"] = json!(RETRIES - self.wrong); reply["step_done"] = json!(false);
+            if let Some(o) = reply.as_object_mut() { o.remove("expected"); o.remove("explanation"); if !o.contains_key("after_fen") { o.remove("fen"); } }
+            return Ok((reply, None));
+        }
+        let credit = match verdict {
+            Verdict::Free | Verdict::Going => None,
+            Verdict::Right => Some(if self.wrong == 0 && self.hints_used == 0 { 2 } else { 1 }),
+            Verdict::Wrong => Some(0),
         };
-        if reply.get("step_done").is_none() { reply["step_done"] = json!(done); }
+        if matches!(verdict, Verdict::Wrong) && !(timeout || late) {
+            // Final miss: show the solution (the wrong-move details stay for the daemon's refutation).
+            let mut shown = reveal(step, self.ply)?;
+            if let (Some(r), Some(s)) = (reply.as_object_mut(), shown.as_object_mut()) { for (k, v) in s.iter() { r.insert(k.clone(), v.clone()); } }
+            if matches!(step, Step::Drill { .. }) { reply["correct"] = json!(false); }
+        }
+        let done = !matches!(verdict, Verdict::Going);
+        reply["step_done"] = json!(done);
         if done {
-            self.idx += 1; self.ply = 0;
-            if let Some(c) = correct { self.scored += 1; if c { self.correct += 1; } else { self.misses += 1; } }
+            self.idx += 1; self.ply = 0; self.wrong = 0; self.hints_used = 0; self.started = None;
+            if let Some(c) = credit { self.scored += 1; self.points += c; if c == 2 { self.correct += 1; } else { self.misses += 1; } }
             reply["finished"] = json!(self.finished(lesson));
             reply["next"] = match lesson.steps.get(self.idx) { Some(s) => step_view(s, self.idx, lesson.steps.len())?, None => Value::Null };
         }
-        Ok((reply, if done { correct } else { None }))
+        Ok((reply, credit))
     }
+}
+
+/// One-sentence explanation of a wrong move from two engine evaluations (white's point of view): the position after the move played,
+/// and after the move the lesson wanted. Portuguese, like the rest of the content; SAN stays English.
+pub fn refutation(played: &str, mover_white: bool, after_played: &Value, after_good: &Value) -> Option<String> {
+    let cp = |e: &Value| crate::study::eval_cp(e).map(|c| if mover_white { c } else { -c });
+    let fmt = |c: i64| if c.abs() >= 9000 { if c > 0 { "mate a seu favor".to_string() } else { "mate contra você".to_string() } } else { format!("{:+.1}", c as f64 / 100.0) };
+    let (bad, good) = (cp(after_played)?, cp(after_good)?);
+    let pv: Vec<&str> = after_played["pv"].as_array()?.iter().filter_map(|m| m.as_str()).collect();
+    let dots = if mover_white { "…" } else { "" };
+    let line = match pv.as_slice() {
+        [] => String::new(),
+        [one] => format!(" A melhor resposta é {dots}{one}."),
+        [first, rest @ ..] => format!(" A melhor resposta é {dots}{first} (linha: {dots}{first} {}).", rest.iter().take(3).copied().collect::<Vec<_>>().join(" ")),
+    };
+    Some(format!("Depois de {played}?{line} Avaliação para você: {} em vez de {}.", fmt(bad), fmt(good)))
 }
 
 pub struct Courses { lib: Library, path: PathBuf, progress: Mutex<Progress>, sessions: Mutex<Vec<Session>>, serial: Mutex<u64> }
@@ -288,7 +372,7 @@ impl Courses {
         json!({"id":c.id,"name":c.name,"area":c.area,"stage":c.stage,"theme":c.theme,"examples":c.examples.len(),"lessons":self.lib.lessons_of(&c.id).len(),"attempts":pr.attempts,"correct":pr.correct})
     }
     fn course_view(&self, c: &Course, p: &Progress) -> Value {
-        let lesson = |id: &String| { let l = &self.lib.lessons[id]; let pr = p.lessons.get(id).cloned().unwrap_or_default(); json!({"id":l.id,"title":l.title,"concepts":l.concepts,"steps":l.steps.len(),"completed":pr.completed,"best":pr.best}) };
+        let lesson = |id: &String| { let l = &self.lib.lessons[id]; let pr = p.lessons.get(id).cloned().unwrap_or_default(); json!({"id":l.id,"title":l.title,"concepts":l.concepts,"tier":l.tier,"checkpoint":l.checkpoint,"steps":l.steps.len(),"completed":pr.completed,"best":pr.best}) };
         let stages: Vec<Value> = c.stages.iter().map(|s| json!({"id":s.id,"title":s.title,"units":s.units.iter().map(|u| json!({"id":u.id,"title":u.title,"lessons":u.lessons.iter().map(lesson).collect::<Vec<_>>()})).collect::<Vec<_>>()})).collect();
         json!({"id":c.id,"title":c.title,"description":c.description,"stages":stages})
     }
@@ -337,16 +421,16 @@ impl Courses {
                 let s = Session::new(id.clone(), lesson);
                 let mut q = self.sessions.lock().await;
                 q.push(s); if q.len() > MAX_SESSIONS { q.remove(0); }
-                Ok(json!({"session":id,"lesson":{"id":lesson.id,"title":lesson.title,"concepts":lesson.concepts},"step":step_view(&lesson.steps[0], 0, lesson.steps.len())?,"total":lesson.steps.len()}))
+                Ok(json!({"session":id,"lesson":{"id":lesson.id,"title":lesson.title,"concepts":if lesson.checkpoint { vec![] } else { lesson.concepts.clone() },"tier":lesson.tier,"checkpoint":lesson.checkpoint},"step":step_view(&lesson.steps[0], 0, lesson.steps.len())?,"total":lesson.steps.len()}))
             }
             "lesson_answer" => {
                 let mut q = self.sessions.lock().await;
                 let s = q.iter_mut().find(|s| s.id == text("session")).context("Lesson session not found")?;
                 let lesson = self.lib.lessons.get(&s.lesson).context("Lesson not found")?;
-                let (reply, scored) = s.answer(lesson, &req["answer"].is_object().then(|| req["answer"].clone()).unwrap_or(req.clone()))?;
-                if let Some(ok) = scored {
+                let (reply, scored) = s.answer(lesson, &req["answer"].is_object().then(|| req["answer"].clone()).unwrap_or(req.clone()), now)?;
+                if let Some(credit) = scored {
                     let mut p = self.progress.lock().await;
-                    for c in &s.concepts { let e = p.concepts.entry(c.clone()).or_default(); e.attempts += 1; e.correct += ok as u32; e.last_at = now; }
+                    for c in &s.concepts { let e = p.concepts.entry(c.clone()).or_default(); e.attempts += 1; e.correct += (credit == 2) as u32; e.last_at = now; }
                     self.save(&p)?;
                 }
                 Ok(reply)
@@ -357,12 +441,12 @@ impl Courses {
                 let lesson = self.lib.lessons.get(&q[at].lesson).context("Lesson not found")?;
                 if !q[at].finished(lesson) { bail!("The lesson is not finished"); }
                 let s = q.remove(at);
-                let pct = if s.scored == 0 { 100 } else { 100 * s.correct / s.scored };
+                let pct = s.percent();
                 let mut p = self.progress.lock().await;
-                let e = p.lessons.entry(lesson.id.clone()).or_default(); e.completed += 1; e.best = e.best.max(pct); e.last_at = now;
+                let e = p.lessons.entry(lesson.id.clone()).or_default(); let replay = e.completed > 0; e.completed += 1; e.best = e.best.max(pct); e.last_at = now;
                 self.save(&p)?;
                 let concepts: Vec<Value> = lesson.concepts.iter().map(|c| { let pr = p.concepts.get(c).cloned().unwrap_or_default(); json!({"id":c,"name":self.lib.concepts.get(c).map(|x| x.name.clone()),"attempts":pr.attempts,"correct":pr.correct}) }).collect();
-                Ok(json!({"lesson":lesson.id,"correct":s.correct,"total":s.scored,"misses":s.misses,"perfect":s.misses == 0 && s.scored > 0,"percent":pct,"concepts":concepts}))
+                Ok(json!({"lesson":lesson.id,"correct":s.correct,"total":s.scored,"misses":s.misses,"perfect":s.misses == 0 && s.scored > 0,"replay":replay,"percent":pct,"concepts":concepts}))
             }
             _ => bail!("Unknown course command"),
         }
@@ -422,33 +506,112 @@ mod tests {
     #[test]
     fn full_lesson_flow() {
         let l = lesson(); let mut s = Session::new("s".into(), &l);
-        let (r, sc) = s.answer(&l, &json!({})).unwrap(); assert_eq!((sc, r["next"]["type"].as_str()), (None, Some("move")));
-        // wrong move ends the step and shows the expected one
-        let mut bad = Session::new("b".into(), &l); bad.idx = 1;
-        let (r, sc) = bad.answer(&l, &json!({"move":"Nf2"})).unwrap(); assert_eq!(sc, Some(false)); assert_eq!(r["expected"], "Nd2+"); assert_eq!(bad.misses, 1);
+        let (r, sc) = s.answer(&l, &json!({}), 0).unwrap(); assert_eq!((sc, r["next"]["type"].as_str()), (None, Some("move")));
         // right move plays the opponent's reply automatically; the step ends on the last solver move
-        let (r, sc) = s.answer(&l, &json!({"move":"Nd2+"})).unwrap(); assert_eq!((sc, r["step_done"].as_bool(), r["reply"]["san"].as_str()), (None, Some(false), Some("Ka1")));
-        let (r, sc) = s.answer(&l, &json!({"move":"d2f3"})).unwrap(); assert_eq!((sc, r["step_done"].as_bool(), r["next"]["type"].as_str()), (Some(true), Some(true), Some("tap")));
-        let (r, sc) = s.answer(&l, &json!({"square":"d2"})).unwrap(); assert_eq!((sc, r["correct"].as_bool()), (Some(true), Some(true)));
-        let (r, sc) = s.answer(&l, &json!({"choice":0})).unwrap(); assert_eq!((sc, r["expected"].as_str()), (Some(false), Some("b")));
-        let (_, sc) = s.answer(&l, &json!({"square":"f3"})).unwrap(); assert_eq!(sc, Some(true));
-        assert!(s.answer(&l, &json!({})).is_err(), "drill needs its outcome");
-        let (r, sc) = s.answer(&l, &json!({"drill_outcome":"success"})).unwrap(); assert_eq!((sc, r["finished"].as_bool(), r["next"].is_null()), (Some(true), Some(true), true));
-        assert_eq!((s.correct, s.scored, s.misses), (4, 5, 1));
-        assert!(s.answer(&l, &json!({})).is_err());
+        let (r, sc) = s.answer(&l, &json!({"move":"Nd2+"}), 0).unwrap(); assert_eq!((sc, r["step_done"].as_bool(), r["reply"]["san"].as_str()), (None, Some(false), Some("Ka1")));
+        let (r, sc) = s.answer(&l, &json!({"move":"d2f3"}), 0).unwrap(); assert_eq!((sc, r["step_done"].as_bool(), r["next"]["type"].as_str()), (Some(2), Some(true), Some("tap")));
+        let (r, sc) = s.answer(&l, &json!({"square":"d2"}), 0).unwrap(); assert_eq!((sc, r["correct"].as_bool()), (Some(2), Some(true)));
+        // a choice missed three times (2 retries) is revealed
+        for left in [1, 0] { let (r, sc) = s.answer(&l, &json!({"choice":0}), 0).unwrap(); assert_eq!((sc, r["retry"].as_bool(), r["retries_left"].as_u64(), r.get("expected")), (None, Some(true), Some(left), None)); }
+        let (r, sc) = s.answer(&l, &json!({"choice":0}), 0).unwrap(); assert_eq!((sc, r["expected"].as_str(), r["step_done"].as_bool()), (Some(0), Some("b"), Some(true)));
+        let (_, sc) = s.answer(&l, &json!({"square":"f3"}), 0).unwrap(); assert_eq!(sc, Some(2));
+        assert!(s.answer(&l, &json!({}), 0).is_err(), "drill needs its outcome");
+        let (r, sc) = s.answer(&l, &json!({"drill_outcome":"success"}), 0).unwrap(); assert_eq!((sc, r["finished"].as_bool(), r["next"].is_null()), (Some(2), Some(true), true));
+        assert_eq!((s.correct, s.scored, s.misses, s.points, s.percent()), (4, 5, 1, 8, 80));
+        assert!(s.answer(&l, &json!({}), 0).is_err());
     }
+    fn at(l: &Lesson, i: usize) -> Session { let mut s = Session::new("s".into(), l); s.idx = i; s }
     #[test]
     fn answers_are_checked_per_step_type() {
-        let l = lesson(); let at = |i: usize| { let mut s = Session::new("s".into(), &l); s.idx = i; s };
-        assert_eq!(at(2).answer(&l, &json!({"square":"a1"})).unwrap().1, Some(false));
-        assert!(at(2).answer(&l, &json!({"square":"zz"})).is_err());
-        assert!(at(3).answer(&l, &json!({"choice":9})).is_err());
-        assert_eq!(at(4).answer(&l, &json!({"square":"d2"})).unwrap().1, Some(true));
-        assert_eq!(at(5).answer(&l, &json!({"drill_outcome":"fail"})).unwrap().1, Some(false));
-        assert!(at(1).answer(&l, &json!({"move":"Qxq9"})).is_err());
+        let l = lesson();
+        assert_eq!(at(&l, 2).answer(&l, &json!({"square":"a1"}), 0).unwrap().1, None, "a wrong tap is retried");
+        assert!(at(&l, 2).answer(&l, &json!({"square":"zz"}), 0).is_err());
+        assert!(at(&l, 3).answer(&l, &json!({"choice":9}), 0).is_err());
+        assert_eq!(at(&l, 4).answer(&l, &json!({"square":"d2"}), 0).unwrap().1, Some(2));
+        assert_eq!(at(&l, 5).answer(&l, &json!({"drill_outcome":"fail"}), 0).unwrap().1, Some(0), "drills are not retried");
+        assert!(at(&l, 1).answer(&l, &json!({"move":"Qxq9"}), 0).is_err());
         // a mating alternative to the stored move is accepted
         let mate: Lesson = serde_json::from_value(json!({"id":"m","title":"m","steps":[{"type":"move","prompt":"p","fen":"k7/8/1K6/8/8/8/8/6RR w - - 0 1","line":["Rg8#"]}]})).unwrap();
-        let mut s = Session::new("s".into(), &mate); assert_eq!(s.answer(&mate, &json!({"move":"Rh8#"})).unwrap().1, Some(true));
-        let mut s = Session::new("s".into(), &mate); assert_eq!(s.answer(&mate, &json!({"move":"Rd1"})).unwrap().1, Some(false));
+        assert_eq!(at(&mate, 0).answer(&mate, &json!({"move":"Rh8#"}), 0).unwrap().1, Some(2));
+        assert_eq!(at(&mate, 0).answer(&mate, &json!({"move":"Rd1"}), 0).unwrap().1, None);
+    }
+    #[test]
+    fn retries_then_reveal_with_details_for_the_refutation() {
+        let l = lesson(); let mut s = at(&l, 1);
+        let (r, sc) = s.answer(&l, &json!({"move":"Nf2"}), 0).unwrap();
+        assert_eq!((sc, r["retry"].as_bool(), r["retries_left"].as_u64(), r["san"].as_str(), r["mover"].as_str()), (None, Some(true), Some(1), Some("Nf2"), Some("black")));
+        assert!(r["after_fen"].is_string() && r.get("expected").is_none(), "the answer stays hidden while retrying");
+        s.answer(&l, &json!({"move":"Nf2"}), 0).unwrap();
+        let (r, sc) = s.answer(&l, &json!({"move":"Nf2"}), 0).unwrap();
+        assert_eq!((sc, r["expected"].as_str(), r["step_done"].as_bool(), s.misses), (Some(0), Some("Nd2+"), Some(true), 1));
+        assert!(r["good_fen"].is_string() && r["fen"].is_string());
+        // first miss, then right: half credit
+        let mut s = at(&l, 1);
+        s.answer(&l, &json!({"move":"Nf2"}), 0).unwrap(); s.answer(&l, &json!({"move":"Nd2+"}), 0).unwrap();
+        assert_eq!(s.answer(&l, &json!({"move":"Nxf3"}), 0).unwrap().1, Some(1));
+        assert_eq!((s.correct, s.misses, s.percent()), (0, 1, 50));
+    }
+    #[test]
+    fn hints_cost_credit_and_run_out() {
+        let l: Lesson = serde_json::from_value(json!({"id":"h","title":"h","steps":[
+            {"type":"move","prompt":"p","fen":FORK,"line":["Nd2+","Ka1","Nxf3"],"hints":["tema","peça","casa"]},
+            {"type":"tap","prompt":"t","fen":FORK,"answers":["d2"],"hints":["dica"]},
+            {"type":"choice","prompt":"c","options":["a","b"],"answer":0}]})).unwrap();
+        assert_eq!(step_view(&l.steps[0], 0, 3).unwrap()["hints"], 3);
+        let mut s = at(&l, 0);
+        let (r, sc) = s.answer(&l, &json!({"hint":true}), 0).unwrap(); assert_eq!((sc, r["hint"].as_str(), r["hints_left"].as_u64(), r["step_done"].as_bool()), (None, Some("tema"), Some(2), Some(false)));
+        s.answer(&l, &json!({"hint":true}), 0).unwrap(); s.answer(&l, &json!({"hint":true}), 0).unwrap();
+        assert!(s.answer(&l, &json!({"hint":true}), 0).is_err(), "out of hints");
+        s.answer(&l, &json!({"move":"Nd2+"}), 0).unwrap();
+        assert!(s.answer(&l, &json!({"hint":true}), 0).is_err(), "hints belong to the first move");
+        assert_eq!(s.answer(&l, &json!({"move":"Nxf3"}), 0).unwrap().1, Some(1));
+        s.answer(&l, &json!({"hint":true}), 0).unwrap();
+        assert_eq!(s.answer(&l, &json!({"square":"d2"}), 0).unwrap().1, Some(1));
+        assert!(s.answer(&l, &json!({"hint":true}), 0).is_err(), "choice steps have no hints");
+    }
+    #[test]
+    fn alts_are_accepted_as_first_move() {
+        let l: Lesson = serde_json::from_value(json!({"id":"a","title":"a","steps":[{"type":"move","prompt":"p","fen":FORK,"line":["Nd2+","Ka1","Nxf3"],"alts":["Nc3+"]}]})).unwrap();
+        assert!(validate_step(&l.steps[0]).is_ok());
+        let (r, sc) = at(&l, 0).answer(&l, &json!({"move":"Nc3+"}), 0).unwrap();
+        assert_eq!((sc, r["step_done"].as_bool(), r["finished"].as_bool()), (Some(2), Some(true), Some(true)));
+        let bad: Step = serde_json::from_value(json!({"type":"move","prompt":"p","fen":FORK,"line":["Nd2+"],"alts":["Qxx9"]})).unwrap();
+        assert!(validate_step(&bad).is_err());
+    }
+    #[test]
+    fn time_limits() {
+        let l: Lesson = serde_json::from_value(json!({"id":"t","title":"t","tier":"master","steps":[
+            {"type":"tap","prompt":"t","fen":FORK,"answers":["d2"],"time_limit":10},
+            {"type":"tap","prompt":"t","fen":FORK,"answers":["d2"],"time_limit":10},
+            {"type":"choice","prompt":"c","options":["a","b"],"answer":0,"time_limit":10}]})).unwrap();
+        // in time
+        let mut s = at(&l, 0); s.answer(&l, &json!({"ready":true}), 1000).unwrap();
+        assert_eq!(s.answer(&l, &json!({"square":"d2"}), 9000).unwrap().1, Some(2));
+        // too late: counts as a miss and reveals, no retry
+        let mut s = at(&l, 0); s.answer(&l, &json!({"ready":true}), 1000).unwrap();
+        let (r, sc) = s.answer(&l, &json!({"square":"d2"}), 20000).unwrap(); assert_eq!((sc, r["timeout"].as_bool(), r["expected"][0].as_str()), (Some(0), Some(true), Some("d2")));
+        // the client gives up when its clock runs out; an early claim is refused
+        let mut s = at(&l, 1); s.answer(&l, &json!({"ready":true}), 0).unwrap();
+        assert!(s.answer(&l, &json!({"timeout":true}), 5000).is_err());
+        assert_eq!(s.answer(&l, &json!({"timeout":true}), 9000).unwrap().1, Some(0));
+        // untimed steps ignore the clock and refuse a timeout
+        assert!(at(&lesson(), 2).answer(&lesson(), &json!({"timeout":true}), 99999).is_err());
+        assert_eq!(l.tier, "master");
+    }
+    #[test]
+    fn refutation_sentence() {
+        let bad = json!({"cp":-320,"pv":["Qa5+","Bd2","Qxe5"]}); let good = json!({"cp":40,"pv":[]});
+        let t = refutation("Nxe5", true, &bad, &good).unwrap();
+        assert!(t.starts_with("Depois de Nxe5?") && t.contains("…Qa5+ (linha: …Qa5+ Bd2 Qxe5)") && t.contains("-3.2 em vez de +0.4"), "{t}");
+        let t = refutation("Qa5", false, &json!({"cp":300,"pv":["Nxe5"]}), &json!({"cp":-40,"pv":[]})).unwrap();
+        assert!(t.contains("resposta é Nxe5.") && t.contains("-3.0 em vez de +0.4"), "{t}");
+        assert!(refutation("a", true, &json!({"cp":null,"mate":null}), &good).is_none());
+    }
+    #[test]
+    fn tier_is_validated() {
+        let l = lib_with(json!([{"id":"x","name":"X","area":"tactic","stage":1,"definition":"d"}]), json!([
+            {"id":"a","title":"t","concepts":["x"],"tier":"practice","steps":[{"type":"explain","text":"hi"}]},
+            {"id":"b","title":"t","concepts":["x"],"tier":"expert","steps":[{"type":"explain","text":"hi"}]}]));
+        assert_eq!(l.lessons.keys().collect::<Vec<_>>(), vec!["a"]);
     }
 }

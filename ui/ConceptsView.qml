@@ -27,6 +27,7 @@ ColumnLayout {
     readonly property bool typing: search.activeFocus
     readonly property var example: detail && detail.concept.examples.length ? detail.concept.examples[exIdx] : null
     readonly property var links: detail ? detail.related.concat(detail.backlinks.filter(b => !detail.related.some(r => r.id === b.id))) : []
+    readonly property var tierNames: ({learn: "Learn", practice: "Practice", master: "Master"})
     readonly property var areaNames: ({tactic: "Tactics", mate: "Mate patterns", endgame: "Endgames"})
 
     function send(cmd, data) { return app.send(cmd, data || {}); }
@@ -36,7 +37,7 @@ ColumnLayout {
             out.push({kind: "stage", title: s.title});
             for (const u of s.units) {
                 out.push({kind: "unit", title: u.title});
-                for (const l of u.lessons) out.push({kind: "lesson", id: l.id, title: l.title, steps: l.steps, completed: l.completed, best: l.best});
+                for (const l of u.lessons) out.push({kind: "lesson", id: l.id, title: l.title, steps: l.steps, completed: l.completed, best: l.best, tier: l.tier, checkpoint: l.checkpoint});
             }
         }
         rows = out;
@@ -138,7 +139,7 @@ ColumnLayout {
                 font { pixelSize: header ? 13 : 14; weight: header ? Font.DemiBold : Font.Normal }
                 text: header ? modelData.title : modelData.title || modelData.name }
             Text { anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } color: root.app.muted; font.pixelSize: 12
-                text: header ? "" : root.mode === "course" ? (modelData.completed ? "✓ " + modelData.best + "% · " : "") + modelData.steps + " steps"
+                text: header ? "" : root.mode === "course" ? (modelData.completed ? "✓ " + modelData.best + "% · " : "") + (root.tierNames[modelData.tier] ? root.tierNames[modelData.tier] + " · " : modelData.checkpoint ? "Checkpoint · " : "") + modelData.steps + " steps"
                     : (root.areaNames[modelData.area] || modelData.area) + " · stage " + modelData.stage + " · " + modelData.examples + " ex · " + root.pct(modelData) }
             MouseArea { anchors.fill: parent; enabled: !header; onClicked: { root.index = index; root.focusScope.forceActiveFocus(); root.enter(); } }
         }
