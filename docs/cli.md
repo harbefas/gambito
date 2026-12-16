@@ -57,6 +57,8 @@ The daemon listens on `$XDG_RUNTIME_DIR/gambito/socket`. Each line is a UTF-8 JS
 
 **Drills.** `drill_examples`, `drill_import` (`pgn` or `path`, optional `title`), `drill_sets`, `drill_set` (`set`), `drill_next` (`set`), `drill_delete`, `drill_start` (`drill` id, or `fen`/`side`/`goal`/`moves`/`elo`/`skill` for sparring), `drill_move` (`session`, `notation`: SAN or UCI), `drill_resign`, `drill_state`, `drill_close`, `drill_analyse` (returns a `game` id) and `drill_study`. `GAMBITO_DRILL_MOVETIME` (ms) sets the engine's thinking time.
 
+**Training modes.** `train_wp_import` (`pgn`, `path` or `chapter`, optional `name`), `train_wp_list`, `train_wp_delete`, `train_wp_start` (`set`), `train_wp_answer` (`notation` or `skip`), `train_wp_status` (`set` for history), `train_wp_stop`; `train_calc_check` (`line`, plus `set`+`puzzle`, `chapter`+`node`, or `fen`+`solution`; `eval: true` adds an engine score); `train_vis_start` (`set` for a fading-piece puzzle, else a move list with a question; optional `seed`, `moves`, `plies`), `train_vis_check`; `train_checklist` (`checklist`, `checklist_required`, `fade_secs`). Data lives in `modes.json`.
+
 The daemon never executes shell commands from the protocol.
 
 ## Environment

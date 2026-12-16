@@ -27,6 +27,7 @@ Navigation follows one rule: **Backspace goes back one level**, **Esc cancels**,
 | `l` | Sign in, or sign out (Enter confirms) |
 | `t` / `o` / `z` / `p` / `r` | TV / openings / puzzles / profile / progress |
 | `g` | Drills and sparring |
+| `m` | Training modes (Woodpecker, calculation, visualization) |
 | `j` `k`, Enter | Games in progress, then news |
 | `x` | Delete the selected analysis board or puzzle |
 | `v` / `y` / `u` | Puzzle of the day: show move / retry / open on the board |
@@ -45,6 +46,8 @@ Navigation follows one rule: **Backspace goes back one level**, **Esc cancels**,
 | Backspace / `Esc` | Back (before starting a seek) / cancel the active seek |
 
 ## Board
+
+`K` toggles the thinking checklist beside slow games (everywhere).
 
 | Key | Action |
 |---|---|
@@ -77,6 +80,7 @@ Navigation follows one rule: **Backspace goes back one level**, **Esc cancels**,
 | Tournaments (in TV) | `j` `k` select, Enter open, Backspace back, `r` refresh, `a` analysis copy, `L` lichess.org; Backspace from the tournament list returns to TV channels |
 | Openings | Arrows or `hjkl` pick, Enter play, Backspace back (lobby at the starting position), Home start, `a` analyse, `m` database, `s` `r` filters, `1` `2` tabs |
 | Puzzles | `[` `]` category, arrows or `hjkl` pick, Enter start, `d` difficulty |
+| Training modes | `1` `2` `3` mode, `b` require blunder check, `t` fade time; Woodpecker: `j` `k` pick, Enter start, `o` import PGN, `x` delete, `s` skip; Enter focuses the answer field, ctrl+b ticks the blunder check; calculation: `a` next, `e` engine eval; visualization: `a` next, `d` fading pieces / move list |
 | Drills | `j` `k` pick, Enter open or start, `n` next due, `e` classic endgames, `p` spar, `m` type FEN / move; in a drill `y` retry, `n` next, `r` give up, `a` analyse, `s` save to study |
 | Profile | `1`–`4` tabs, `j` `k` select, Enter open, `s` `r` `o` filters, `x` delete board, `l` sign out |
 | Progress | `1`-`6` stage, `j` `k` pick test, `t` / Enter start, `m` mistakes, `i` import path; in a test `m` type move (or click), `s` skip; in mistakes `1`-`7` tag, `a` / Enter accept suggestion, `0` clear, `f` untagged / all |
