@@ -25,6 +25,7 @@ ColumnLayout {
     property int origin: -1
     property int correct: 0
     property int total: 0
+    property var legal: []                 // legal moves (UCI) of the current move-step position
     property var drill: null               // drills engine session of a drill step
     property bool busy: false
     property string message: ""
@@ -40,12 +41,13 @@ ColumnLayout {
     function say(text, isBad) { message = text; bad = !!isBad; }
     function squareName(i) { return "abcdefgh"[i % 8] + (8 - Math.floor(i / 8)); }
     function show(s) {
-        step = s; pending = null; origin = -1; drill = null; message = ""; bad = false; phase = "step"; hintsUsed = 0; timeLeft = s.time_limit || 0;
+        step = s; pending = null; origin = -1; drill = null; legal = s.legal || []; message = ""; bad = false; phase = "step"; hintsUsed = 0; timeLeft = s.time_limit || 0;
         if (s.time_limit) send("lesson_answer", {session: session, answer: {ready: true}});
         fen = s.fen || ""; arrows = s.arrows || []; highlights = s.highlights || [];
         if (s.type === "drill") { busy = true; send("drill_start", {fen: s.fen, side: s.side, goal: s.goal, moves: s.moves || 0, title: s.prompt || "Lesson drill"}); }
-        else if (playing) input.forceActiveFocus();
+        else focusScope.forceActiveFocus();   // the move field takes focus only on m or Enter
     }
+    onPhaseChanged: if (phase !== "step") focusScope.forceActiveFocus()
     function start() {
         phase = "loading"; result = null; correct = 0; total = 0; session = ""; busy = true;
         send("lesson_start", app.lessonRequest || {});
@@ -57,31 +59,43 @@ ColumnLayout {
         if (lastStep) { busy = true; send("lesson_finish", {session: session}); return; }
         show(pending);
     }
-    function legalFrom(f) { return drill ? drill.legal.filter(u => u.slice(0, 2) === f) : []; }
+    function legalMoves() { return drill ? drill.legal || [] : legal; }
+    function legalFrom(f) { return legalMoves().filter(u => u.slice(0, 2) === f); }
     function targets() { return origin < 0 ? [] : legalFrom(squareName(origin)).map(u => (8 - Number(u[3])) * 8 + u.charCodeAt(2) - 97); }
+    function own(sq) {
+        const piece = app.decodeFen(fen)[sq] || "";
+        const side = type === "drill" && drill ? drill.side || step.side : step ? step.side : "";
+        return !!piece && (piece === piece.toUpperCase()) === (side === "white");
+    }
+    // Plays from -> to on a move or drill step; only a legal move is sent (a pawn reaching the last rank promotes to a queen).
+    function tryMove(from, to) {
+        origin = -1;
+        if (from === to || busy || phase !== "step") return;
+        const f = squareName(from) + squareName(to);
+        const c = legalFrom(squareName(from)).filter(u => u.slice(0, 4) === f);
+        if (!c.length) return;
+        const uci = c.find(u => u.length === 5 && u[4] === "q") || c[0];
+        if (type === "drill") { busy = true; send("drill_move", {session: drill.session, notation: uci}); }
+        else answer({move: uci});
+    }
     function clicked(sq) {
         focusScope.forceActiveFocus();
         if (phase !== "step" || busy) return;
         const name = squareName(sq);
         if (type === "tap" || type === "place") { answer({square: name}); return; }
-        if (type === "drill") {
-            if (!drill || drill.status !== "playing") return;
-            if (origin < 0) { if (legalFrom(name).length) origin = sq; return; }
-            const from = squareName(origin); origin = -1;
-            if (from !== name) { busy = true; send("drill_move", {session: drill.session, notation: from + name}); }
-            return;
-        }
-        if (type === "move") {
-            const piece = app.decodeFen(fen)[sq] || "";
-            if (origin < 0) { if (piece && (piece === piece.toUpperCase()) === (step.side === "white")) origin = sq; return; }
-            const from = squareName(origin); origin = -1;
-            if (from !== name) answer({move: from + name});
-        }
+        if (type === "drill" && (!drill || drill.status !== "playing")) return;
+        if (type !== "move" && type !== "drill") return;
+        if (origin === sq) { origin = -1; return; }
+        if (own(sq)) { origin = sq; return; }
+        if (origin >= 0) tryMove(origin, sq);
     }
+    function dragStarted(sq) { focusScope.forceActiveFocus(); if (phase === "step" && !busy && (type === "move" || type === "drill")) origin = sq; }
+    function dropped(from, to) { if (phase === "step" && !busy && (type === "move" || type === "drill")) tryMove(from, to); else origin = -1; }
     function submitText() {
         const t = input.text.trim(); if (!t || busy || phase !== "step") return; input.text = "";
         if (type === "move") answer({move: t});
         else if (type === "drill" && drill && drill.status === "playing") { busy = true; send("drill_move", {session: drill.session, notation: t}); }
+        focusScope.forceActiveFocus();
     }
 
     Connections {
@@ -101,6 +115,7 @@ ColumnLayout {
                 if (d.hint !== undefined) { root.hintsUsed = d.hints_used; root.say("Hint " + d.hints_used + ": " + d.hint, false); return; }
                 if (d.retry) { root.say("Not quite. Try again (" + d.retries_left + " left)." + (d.refutation ? " " + d.refutation : ""), true); root.origin = -1; return; }
                 if (d.fen) root.fen = d.reply ? d.reply.fen : d.fen;
+                if (d.legal) root.legal = d.legal;
                 if (d.correct === true) root.say(d.reply ? "Correct. Reply: " + d.reply.san + "." : "Correct.", false);
                 else if (d.correct === false) root.say((d.timeout ? "Time is up. " : "") + (d.refutation ? d.refutation + " " : "") + (d.expected ? (d.timeout ? "" : "Not quite. ") + "Answer: " + (Array.isArray(d.expected) ? d.expected.join(", ") : d.expected) + ". " : "Not quite. ") + (d.explanation || ""), true);
                 if (d.correct === true && d.explanation && d.step_done) root.say(root.message + " " + d.explanation, false);
@@ -151,10 +166,14 @@ ColumnLayout {
         visible: root.phase === "step" || root.phase === "feedback"
         Layout.fillWidth: true; Layout.fillHeight: true; spacing: 18
         StudyBoard {
+            objectName: "lessonBoard"
             Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumWidth: 220
             app: root.app; fen: root.fen; flipped: !!root.step && root.step.side === "black"
             arrows: root.arrows; highlights: root.highlights; selected: root.origin; targets: root.targets()
+            dragSide: root.phase === "step" && !root.busy && root.playing && root.step ? root.step.side : ""
             onSquareClicked: square => root.clicked(square)
+            onDragStarted: square => root.dragStarted(square)
+            onDropped: (from, to) => root.dropped(from, to)
         }
         ColumnLayout {
             Layout.preferredWidth: 340; Layout.maximumWidth: 340; Layout.fillHeight: true; spacing: 10
@@ -176,7 +195,7 @@ ColumnLayout {
                 id: input
                 objectName: "lessonInput"
                 Layout.fillWidth: true; theme: root.app; visible: root.phase === "step" && root.playing
-                placeholderText: "Move, e.g. Nf3"
+                placeholderText: "Move, e.g. Nf3 (m)"
                 onAccepted: root.submitText()
                 Keys.onEscapePressed: event => { focus = false; root.focusScope.forceActiveFocus(); event.accepted = true; }
             }

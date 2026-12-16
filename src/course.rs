@@ -314,7 +314,7 @@ fn step_view(s: &Step, index: usize, total: usize) -> Result<Value> {
     let mut v = match s {
         Step::Explain { text, fen, arrows, highlights } => json!({"type":"explain","text":text,"fen":fen,"arrows":arrows,"highlights":highlights}),
         Step::Tap { prompt, fen, answers, .. } => json!({"type":"tap","prompt":prompt,"fen":fen,"side":color_of(fen)?,"count":answers.len()}),
-        Step::Move { prompt, fen, line, .. } => json!({"type":"move","prompt":prompt,"fen":fen,"side":color_of(fen)?,"plies":line.len()}),
+        Step::Move { prompt, fen, line, .. } => json!({"type":"move","prompt":prompt,"fen":fen,"side":color_of(fen)?,"plies":line.len(),"legal":legal_uci(fen)?}),
         Step::Choice { prompt, fen, options, .. } => json!({"type":"choice","prompt":prompt,"fen":fen,"options":options}),
         Step::Place { prompt, fen, piece, .. } => json!({"type":"place","prompt":prompt,"fen":fen,"piece":piece}),
         Step::Drill { prompt, fen, side, goal, moves, .. } => json!({"type":"drill","prompt":prompt,"fen":fen,"side":side,"goal":goal,"moves":moves}),
@@ -324,6 +324,8 @@ fn step_view(s: &Step, index: usize, total: usize) -> Result<Value> {
     if let Some(t) = s.time_limit() { v["time_limit"] = json!(t); }
     Ok(v)
 }
+/// Legal moves of a position in UCI, for the client's target dots.
+fn legal_uci(fen: &str) -> Result<Vec<String>> { let pos = parse_pos(fen)?; Ok(pos.legal_moves().iter().map(|m| m.to_uci(CastlingMode::Standard).to_string()).collect()) }
 fn color_of(fen: &str) -> Result<&'static str> { Ok(if parse_pos(fen)?.turn().is_white() { "white" } else { "black" }) }
 
 /// A wrong answer may be retried this many times before the solution is revealed.
@@ -407,6 +409,7 @@ impl Session {
                         let mut shown = after.clone(); shown.play_unchecked(reply);
                         self.ply += 1;
                         r["reply"] = json!({"san":line[self.ply - 1],"fen":fen_of(&shown)});
+                        r["legal"] = json!(legal_uci(&fen_of(&shown))?);
                     }
                     if self.ply >= line.len() { r["explanation"] = json!(explanation); (r, Verdict::Right) } else { (r, Verdict::Going) }
                 }
@@ -687,6 +690,8 @@ mod tests {
         let mate: Lesson = serde_json::from_value(json!({"id":"m","title":"m","steps":[{"type":"move","prompt":"p","fen":"k7/8/1K6/8/8/8/8/6RR w - - 0 1","line":["Rg8#"]}]})).unwrap();
         assert_eq!(at(&mate, 0).answer(&mate, &json!({"move":"Rh8#"}), 0).unwrap().1, Some(2));
         assert_eq!(at(&mate, 0).answer(&mate, &json!({"move":"Rd1"}), 0).unwrap().1, None);
+        let v = step_view(&mate.steps[0], 0, 1).unwrap();
+        assert!(v["legal"].as_array().unwrap().iter().any(|m| m == "g1g8"), "the step lists the legal moves for the board's target dots");
     }
     #[test]
     fn retries_then_reveal_with_details_for_the_refutation() {

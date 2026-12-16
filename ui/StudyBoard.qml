@@ -11,11 +11,19 @@ Item {
     property var targets: []
     property var arrows: []         // [{from: "e2", to: "e4"}]
     property var highlights: []     // square names
+    property string dragSide: ""    // "white" | "black": that side's pieces can be dragged ("" = none)
+    property int dragFrom: -1       // square of the piece being dragged
     signal squareClicked(int square)
+    signal dragStarted(int square)
+    signal dropped(int from, int to)
 
     readonly property var board: fen ? app.decodeFen(fen) : []
     readonly property real cell: Math.min(width, height) / 8
     function displaySquare(index) { return flipped ? 63 - index : index; }
+    function squareAt(x, y) {
+        const c = Math.floor(x / cell), r = Math.floor(y / cell);
+        return c < 0 || c > 7 || r < 0 || r > 7 ? -1 : displaySquare(r * 8 + c);
+    }
     function squareName(index) { return "abcdefgh"[index % 8] + (8 - Math.floor(index / 8)); }
 
     Grid {
@@ -33,9 +41,11 @@ Item {
                 readonly property string piece: root.board[square] || ""
                 readonly property bool target: root.targets.indexOf(square) >= 0
                 width: grid.width / 8; height: width
+                readonly property bool lifted: square === root.dragFrom
                 color: square === root.selected ? root.app.mix(light ? root.app.squareLight : root.app.squareDark, root.app.selection, 0.55) : light ? root.app.squareLight : root.app.squareDark
                 Text {
                     anchors.centerIn: parent
+                    visible: !parent.lifted
                     text: root.app.glyph(parent.piece)
                     color: parent.piece === parent.piece.toUpperCase() ? "#fbf8ee" : "#1f2629"
                     style: Text.Outline
@@ -47,9 +57,47 @@ Item {
                 Rectangle { visible: parent.target && !!parent.piece; anchors.fill: parent; anchors.margins: 2; radius: width / 2; color: "transparent"; border.width: 3; border.color: "#60202820" }
                 Text { visible: index % 8 === 0; anchors { left: parent.left; top: parent.top; leftMargin: 3; topMargin: 1 } text: root.squareName(square)[1]; color: light ? root.app.squareDark : root.app.squareLight; font.pixelSize: Math.max(9, parent.width * 0.18) }
                 Text { visible: index >= 56; anchors { right: parent.right; bottom: parent.bottom; rightMargin: 3 } text: root.squareName(square)[0]; color: light ? root.app.squareDark : root.app.squareLight; font.pixelSize: Math.max(9, parent.width * 0.18) }
-                MouseArea { anchors.fill: parent; onClicked: root.squareClicked(parent.square) }
             }
         }
+    }
+    MouseArea {
+        id: mouse
+        objectName: "boardMouse"
+        anchors.fill: grid
+        property int pressedSquare: -1
+        property real startX: 0
+        property real startY: 0
+        function ownPiece(sq) {
+            const p = sq >= 0 ? root.board[sq] || "" : "";
+            return !!p && root.dragSide !== "" && (p === p.toUpperCase()) === (root.dragSide === "white");
+        }
+        onPressed: mouse => { pressedSquare = root.squareAt(mouse.x, mouse.y); startX = mouse.x; startY = mouse.y; }
+        onPositionChanged: mouse => {
+            ghost.x = mouse.x - ghost.width / 2; ghost.y = mouse.y - ghost.height / 2;
+            if (root.dragFrom < 0 && pressedSquare >= 0 && ownPiece(pressedSquare) && Math.hypot(mouse.x - startX, mouse.y - startY) > root.cell * 0.12) {
+                root.dragFrom = pressedSquare; root.dragStarted(pressedSquare);
+            }
+        }
+        onReleased: mouse => {
+            const to = root.squareAt(mouse.x, mouse.y), from = root.dragFrom;
+            root.dragFrom = -1;
+            if (from >= 0) { if (to >= 0 && to !== from) root.dropped(from, to); }
+            else if (pressedSquare >= 0 && to === pressedSquare) root.squareClicked(to);
+            pressedSquare = -1;
+        }
+        onCanceled: { root.dragFrom = -1; pressedSquare = -1; }
+    }
+    Text {
+        id: ghost
+        visible: root.dragFrom >= 0
+        parent: grid; z: 10; width: root.cell; height: root.cell
+        horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+        text: root.dragFrom >= 0 ? root.app.glyph(root.board[root.dragFrom] || "") : ""
+        readonly property string piece: root.dragFrom >= 0 ? root.board[root.dragFrom] || "" : ""
+        color: piece === piece.toUpperCase() ? "#fbf8ee" : "#1f2629"
+        style: Text.Outline
+        styleColor: piece === piece.toUpperCase() ? "#2b3533" : "#55615c"
+        font { family: "DejaVu Sans"; pixelSize: root.cell * 0.8 }
     }
     Item {
         id: arrowLayer
