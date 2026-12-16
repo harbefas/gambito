@@ -93,7 +93,7 @@ pub fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
 /// Lichess rating-history of `perf`: held at `min` or more for `days` (the rating before the window counts, the points inside must all hold).
 /// None when there is no history of the speed.
 pub fn rating_held(history: &Value, perf: &str, min: u32, days: u32, today: i64) -> (Option<bool>, String) {
-    let Some(points) = history.as_array().and_then(|a| a.iter().find(|p| p["name"] == perf)).and_then(|p| p["points"].as_array()) else { return (None, format!("No {perf} rating history available (sign in and play rated games)")) };
+    let Some(points) = history.as_array().and_then(|a| a.iter().find(|p| p["name"].as_str().is_some_and(|n| n.eq_ignore_ascii_case(perf)))).and_then(|p| p["points"].as_array()) else { return (None, format!("No {perf} rating history available (sign in and play rated games)")) };
     let pts: Vec<(i64, i64)> = points.iter().filter_map(|p| Some((days_from_civil(p[0].as_i64()?, p[1].as_i64()? + 1, p[2].as_i64()?), p[3].as_i64()?))).collect();
     let Some(last) = pts.last() else { return (None, format!("No {perf} rating points yet")) };
     let cutoff = today - days as i64;
