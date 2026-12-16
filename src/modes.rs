@@ -275,7 +275,7 @@ impl Training {
                 Ok(v)
             }
             "train_wp_stop" => { self.run = None; Ok(json!({"active":false})) }
-            "train_settings" => {
+            "train_checklist" => {
                 if let Some(b) = req["checklist"].as_bool() { self.settings.checklist = b; }
                 if let Some(b) = req["checklist_required"].as_bool() { self.settings.checklist_required = b; }
                 if let Some(n) = req["fade_secs"].as_u64() { ensure!((1..=120).contains(&n), "Fade time must be 1-120 seconds"); self.settings.fade_secs = n; }
@@ -289,7 +289,7 @@ impl Training {
     }
     /// Position after the user's typed line, for the engine eval shown by `train_calc_check`.
     pub fn calc_end_fen(&self, req: &Value, studies: &Library) -> Option<String> { calc_check(self, studies, req).ok().map(|r| r.1) }
-    pub fn is_mutation(cmd: &str, reply: &Value) -> bool { matches!(cmd, "train_wp_import" | "train_wp_delete" | "train_settings") || (cmd == "train_wp_answer" && !reply["finished"].is_null()) }
+    pub fn is_mutation(cmd: &str, reply: &Value) -> bool { matches!(cmd, "train_wp_import" | "train_wp_delete" | "train_checklist") || (cmd == "train_wp_answer" && !reply["finished"].is_null()) }
 }
 
 #[cfg(test)]

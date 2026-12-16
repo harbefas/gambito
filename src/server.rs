@@ -943,7 +943,7 @@ impl App {
                 }
                 Ok(reply)
             }
-            cmd if cmd.starts_with("train_") => {
+            cmd if cmd.starts_with("train_wp_") || cmd.starts_with("train_vis_") || cmd == "train_checklist" => {
                 let studies = self.studies.lock().await; let mut t = self.modes.lock().await;
                 let before = t.clone();
                 let result = t.handle(&req, &studies, now_ms()).and_then(|v| {
