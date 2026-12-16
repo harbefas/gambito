@@ -5,6 +5,7 @@ mod game;
 mod lichess;
 mod server;
 mod study;
+mod modes;
 mod training;
 mod update;
 

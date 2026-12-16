@@ -37,6 +37,7 @@ pub struct App {
     studies: Mutex<crate::study::Library>,
     drills: crate::drills::Drills,
     training: Mutex<crate::training::Store>,
+    modes: Mutex<crate::modes::Training>,
     api: RwLock<Option<Api>>,
     tx: broadcast::Sender<Value>,
     streams: Mutex<BTreeMap<String, JoinHandle<()>>>,
@@ -930,6 +931,27 @@ impl App {
                     }
                 }
                 Ok(reply)
+            }
+            "train_calc_check" => {
+                let (mut reply, end) = {
+                    let studies = self.studies.lock().await; let mut t = self.modes.lock().await;
+                    (t.handle(&req, &studies, now_ms())?, t.calc_end_fen(&req, &studies))
+                };
+                if req["eval"] == true && let Some(end) = end {
+                    let api = self.api.read().await.clone();
+                    if let Ok(Ok(e)) = tokio::time::timeout(Duration::from_secs(25), self.engine.eval(&end, api, 14, |_| {})).await { reply["eval"] = e; }
+                }
+                Ok(reply)
+            }
+            cmd if cmd.starts_with("train_") => {
+                let studies = self.studies.lock().await; let mut t = self.modes.lock().await;
+                let before = t.clone();
+                let result = t.handle(&req, &studies, now_ms()).and_then(|v| {
+                    if crate::modes::Training::is_mutation(cmd, &v) { t.save(&crate::data_dir().join("modes.json"))?; }
+                    Ok(v)
+                });
+                if result.is_err() { *t = before; }
+                result
             }
             cmd if cmd.starts_with("train_") => {
                 let games = self.finished_games().await;
@@ -2235,7 +2257,7 @@ async fn client(app: Arc<App>, stream: UnixStream) -> Result<()> {
                                     json!({"type":"reply", "request_id":id, "ok":true, "data":null})
                                 }
                             }
-                        } else if matches!(req["cmd"].as_str(), Some("eval" | "study_eval" | "study_try" | "cancel_eval")) {
+                        } else if matches!(req["cmd"].as_str(), Some("eval" | "study_eval" | "study_try" | "train_calc_check" | "cancel_eval")) {
                             if let Some((old_id, task)) = analysis.take() {
                                 let finished = task.0.is_finished();
                                 drop(task);
@@ -2341,6 +2363,7 @@ pub async fn run() -> Result<()> {
         }),
         studies: Mutex::new(crate::study::Library::load(&crate::data_dir().join("studies.json"))?),
         training: Mutex::new(crate::training::Store::load(&crate::data_dir().join("training.json"))?),
+        modes: Mutex::new(crate::modes::Training::load(&crate::data_dir().join("modes.json"))?),
         api: RwLock::new(None),
         tx,
         streams: Mutex::new(BTreeMap::new()),

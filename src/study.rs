@@ -52,7 +52,7 @@ struct Review { at: u64, chapter: String, topic: String, grade: String }
 #[derive(Clone, Serialize, Deserialize)]
 struct Session { started: u64, minutes: u64, items: Vec<Value>, at: usize, ended: Option<u64> }
 
-fn position(fen: &str) -> Result<Chess> {
+pub(crate) fn position(fen: &str) -> Result<Chess> {
     if fen.is_empty() || fen == "startpos" { return Ok(Chess::default()); }
     Ok(fen.parse::<Fen>()?.into_position(CastlingMode::Standard)?)
 }
@@ -65,19 +65,37 @@ pub fn eval_cp(eval: &Value) -> Option<i64> {
 pub fn verdict(loss: i64) -> &'static str {
     match loss {..=30=>"About as good as the master's move",31..=100=>"Playable, but the master's move is better",101..=250=>"Inaccurate",_=>"Loses material or the position"}
 }
-fn fen(pos: &Chess) -> String { Fen::from_position(pos, EnPassantMode::Legal).to_string() }
+pub(crate) fn fen(pos: &Chess) -> String { Fen::from_position(pos, EnPassantMode::Legal).to_string() }
 fn root_node(initial: &str) -> Result<Node> {
     Ok(Node { parent: None, children: vec![], fen: fen(&position(initial)?), uci: String::new(), san: String::new(), comment: String::new(), nags: vec![], marks: vec![], card: None })
 }
 fn new_chapter(initial: &str) -> Result<Chapter> {
     Ok(Chapter { id: String::new(), book: String::new(), title: "Untitled chapter".into(), tags: String::new(), side: "white".into(), nodes: vec![root_node(initial)?], headers: BTreeMap::new(), bookmark: 0, completed: false, revision: 0, updated: now_ms() })
 }
-fn normalize(pos: &Chess, notation: &str) -> Result<shakmaty::Move> {
+pub(crate) fn normalize(pos: &Chess, notation: &str) -> Result<shakmaty::Move> {
     let clean = notation.trim().trim_end_matches(['!','?']).replace("0-0", "O-O");
     if let Ok(uci) = clean.parse::<UciMove>() { return Ok(uci.to_move(pos)?); }
     Ok(clean.parse::<SanPlus>()?.san.to_move(pos)?)
 }
 impl Chapter {
+    /// Main line below `node` as UCI, with the starting FEN.
+    pub fn line_from(&self, node: usize) -> Result<(String, Vec<String>)> {
+        let mut at=node; let start=self.nodes.get(node).context("Position not found")?.fen.clone(); let mut out=vec![];
+        while let Some(&c)=self.nodes[at].children.first() {out.push(self.nodes[c].uci.clone());at=c;}
+        Ok((start,out))
+    }
+    /// Training puzzles: one per review card (its answer plus the main line below it), else the whole main line. (fen, UCI solution, theme)
+    pub fn puzzles(&self) -> Vec<(String, Vec<String>, String)> {
+        let theme=self.headers.get("Theme").cloned().unwrap_or(self.tags.clone());
+        let cards:Vec<_>=self.nodes.iter().enumerate().filter_map(|(id,n)| {
+            let first=n.card.as_ref()?.answers.first()?.clone();
+            let mut line=vec![first.clone()];
+            if let Some(c)=n.children.iter().find(|c|self.nodes[**c].uci==first) {line.extend(self.line_from(*c).ok()?.1);}
+            Some((self.nodes[id].fen.clone(),line,theme.clone()))
+        }).collect();
+        if !cards.is_empty() {return cards;}
+        match self.line_from(0) {Ok((f,l)) if !l.is_empty() => vec![(f,l,theme)], _ => vec![]}
+    }
     fn add(&mut self, parent: usize, notation: &str) -> Result<usize> {
         let mut pos = position(&self.nodes.get(parent).context("Position not found")?.fen)?;
         let mv = normalize(&pos, notation).with_context(|| format!("Invalid move: {notation}"))?;
