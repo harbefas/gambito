@@ -8,6 +8,7 @@ mod study;
 mod modes;
 mod training;
 mod update;
+mod xp;
 
 use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
@@ -110,6 +111,8 @@ enum Command {
     },
     Watch,
     Status,
+    /// Daily goal and streak, read from xp.json (works without the daemon)
+    Streak,
 }
 
 pub fn config_dir() -> PathBuf {
@@ -209,6 +212,14 @@ async fn main() -> Result<()> {
     let cmd = match args.command {
         Command::Daemon => return server::run().await,
         Command::Update => return update::run().await,
+        Command::Streak => {
+            let clock = xp::Clock::system();
+            let status = xp::Ledger::load(&data_dir().join("xp.json"), &clock)?.status(&clock);
+            if args.json { println!("{status}"); } else {
+                println!("{}  {}/{} XP  streak {} (best {}, freezes {}){}", status["date"].as_str().unwrap_or(""), status["today"], status["goal"], status["streak"], status["best_streak"], status["freezes"], if status["met"] == true { "  goal reached" } else { "" });
+            }
+            return Ok(());
+        }
         Command::Auth => {
             eprintln!(
                 "Lichess token with board:play and challenge:write; paste and finish with Ctrl-D:"

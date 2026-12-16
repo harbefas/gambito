@@ -38,6 +38,8 @@ pub struct App {
     drills: crate::drills::Drills,
     training: Mutex<crate::training::Store>,
     modes: Mutex<crate::modes::Training>,
+    xp: Mutex<crate::xp::Ledger>,
+    xp_sync: Mutex<()>,
     api: RwLock<Option<Api>>,
     tx: broadcast::Sender<Value>,
     streams: Mutex<BTreeMap<String, JoinHandle<()>>>,
@@ -875,7 +877,60 @@ impl App {
     async fn finished_games(&self) -> Vec<Game> {
         self.state.lock().await.games.values().filter(|g| !g.analysis && !matches!(g.status.as_str(), "started" | "created")).cloned().collect()
     }
-    async fn command(
+    /// Wraps every command: XP for finished training actions, plus the xp_* and quick_* commands.
+    async fn command(self: &Arc<Self>, req: Value, progress: tokio::sync::watch::Sender<Option<Value>>) -> Result<Value> {
+        let cmd = req["cmd"].as_str().unwrap_or("").to_owned();
+        if cmd.starts_with("xp_") || cmd.starts_with("quick_") { return self.xp_command(&cmd, &req).await; }
+        let mut reply = self.command_inner(req.clone(), progress).await?;
+        if reply.is_object() {
+            let clock = crate::xp::Clock::system(); let mut x = self.xp.lock().await;
+            if let Some(summary) = x.reward(&clock, &req, &reply) { let _ = x.save(&crate::data_dir().join("xp.json")); reply["xp"] = summary; }
+        }
+        Ok(reply)
+    }
+    async fn xp_save(&self, x: &crate::xp::Ledger) { let _ = x.save(&crate::data_dir().join("xp.json")); }
+    async fn xp_command(&self, cmd: &str, req: &Value) -> Result<Value> {
+        let clock = crate::xp::Clock::system();
+        match cmd {
+            "xp_status" => {
+                let games = self.finished_games().await; let mut x = self.xp.lock().await;
+                if x.scan_games(&clock, &games) > 0 { self.xp_save(&x).await; }
+                Ok(x.status(&clock))
+            }
+            "xp_goal" => { let mut x = self.xp.lock().await; x.set_goal(&clock, req["level"].as_str().unwrap_or(""))?; self.xp_save(&x).await; Ok(x.status(&clock)) }
+            "xp_reminder" => { let mut x = self.xp.lock().await; x.set_reminder(req["enabled"].as_bool(), req["time"].as_str())?; self.xp_save(&x).await; Ok(x.status(&clock)) }
+            "xp_sync" => { self.xp_sync().await?; Ok(self.xp.lock().await.status(&clock)) }
+            "quick_start" => {
+                let seed = clock.now_ms;
+                let cards = self.studies.lock().await.quick_cards(8); let puzzles = self.modes.lock().await.quick_puzzles(8, seed); let positions = self.training.lock().await.quick_positions(4, seed);
+                let mut lists = [cards, puzzles, positions].map(|l| l.into_iter()); let mut items = vec![];
+                while items.len() < 12 { let before = items.len(); for l in lists.iter_mut() { if let Some(i) = l.next() && items.len() < 12 { items.push(i); } } if items.len() == before { break; } }
+                if items.is_empty() { bail!("Nothing to practise yet: import a puzzle set (m), add review cards (d) or import a placement test"); }
+                Ok(json!({"items": items, "status": self.xp.lock().await.status(&clock)}))
+            }
+            "quick_finish" => {
+                let total = req["total"].as_u64().unwrap_or(0).min(30) as u32; let correct = (req["correct"].as_u64().unwrap_or(0) as u32).min(total);
+                if total == 0 { bail!("No items answered"); }
+                let mut x = self.xp.lock().await; let before = x.today_xp(&clock);
+                let perfect = correct == total && total >= 8;
+                let gained = x.award(&clock, clock.now_ms, "session", 5, None) + if perfect { x.award(&clock, clock.now_ms, "perfect", 10, None) } else { 0 };
+                self.xp_save(&x).await;
+                Ok(json!({"xp": x.brief(&clock, gained, before), "perfect": perfect, "bonus": gained, "status": x.status(&clock)}))
+            }
+            _ => bail!("Unknown xp command"),
+        }
+    }
+    /// Pulls Lichess activity done outside Gambito (games, and puzzles with puzzle:read); one sync at a time.
+    async fn xp_sync(&self) -> Result<()> {
+        let Ok(_one) = self.xp_sync.try_lock() else { return Ok(()) };
+        let user = self.state.lock().await.account.as_ref().and_then(|a| a["username"].as_str().map(str::to_owned));
+        let (Some(api), Some(user)) = (self.api.read().await.clone(), user) else { bail!("Sign in to Lichess to sync activity") };
+        let (g, p) = self.xp.lock().await.sync_pointers();
+        let result = crate::xp::fetch(&api, &user, g, p).await;
+        let clock = crate::xp::Clock::system(); let mut x = self.xp.lock().await;
+        match result { Ok(f) => { x.apply(&clock, f); self.xp_save(&x).await; Ok(()) } Err(e) => { x.sync_failed(&clock, &format!("{e:#}")); self.xp_save(&x).await; Err(e) } }
+    }
+    async fn command_inner(
         self: &Arc<Self>,
         req: Value,
         progress: tokio::sync::watch::Sender<Option<Value>>,
@@ -2162,7 +2217,7 @@ fn notify(id: &str, title: String, body: String) {
             && let Ok(exe) = std::env::current_exe()
         {
             let _ = tokio::process::Command::new(exe)
-                .args(["open", &id])
+                .args(if id.is_empty() { vec!["open"] } else { vec!["open", &id] })
                 .spawn();
         }
     });
@@ -2364,6 +2419,8 @@ pub async fn run() -> Result<()> {
         studies: Mutex::new(crate::study::Library::load(&crate::data_dir().join("studies.json"))?),
         training: Mutex::new(crate::training::Store::load(&crate::data_dir().join("training.json"))?),
         modes: Mutex::new(crate::modes::Training::load(&crate::data_dir().join("modes.json"))?),
+        xp: Mutex::new({ let path = crate::data_dir().join("xp.json"); let l = crate::xp::Ledger::load(&path, &crate::xp::Clock::system())?; if !path.exists() { let _ = l.save(&path); } l }),
+        xp_sync: Mutex::new(()),
         api: RwLock::new(None),
         tx,
         streams: Mutex::new(BTreeMap::new()),
@@ -2394,6 +2451,24 @@ pub async fn run() -> Result<()> {
             let games = a.finished_games().await;
             let mut t = a.training.lock().await;
             if t.record(&games) { let _ = t.save(&crate::data_dir().join("training.json")); }
+            drop(t);
+            let mut x = a.xp.lock().await;
+            if x.scan_games(&crate::xp::Clock::system(), &games) > 0 { a.xp_save(&x).await; }
+        }
+    });
+    // Lichess activity outside Gambito, every 15 minutes while signed in.
+    let a = app.clone();
+    tokio::spawn(async move {
+        tokio::time::sleep(Duration::from_secs(20)).await;
+        loop { let _ = a.xp_sync().await; tokio::time::sleep(Duration::from_secs(900)).await; }
+    });
+    // Daily goal reminder (off by default; xp_reminder turns it on).
+    let a = app.clone();
+    tokio::spawn(async move {
+        loop {
+            tokio::time::sleep(Duration::from_secs(30)).await;
+            let mut x = a.xp.lock().await;
+            if let Some(text) = x.reminder_due(&crate::xp::Clock::system()) { a.xp_save(&x).await; notify("", "Gambito".into(), text); }
         }
     });
     eprintln!("Gambito listening on {}", path.display());

@@ -155,6 +155,11 @@ impl Api {
         .json()
         .await?)
     }
+    /// Authenticated NDJSON export (games, puzzle activity), one value per line.
+    pub async fn get_ndjson(&self, path: &str) -> Result<Vec<Value>> {
+        let text = Self::check(self.client.get(format!("{}{path}", self.base)).bearer_auth(&self.token).header("Accept", "application/x-ndjson").timeout(Duration::from_secs(60)).send().await?).await?.text().await?;
+        text.lines().filter(|l| !l.trim().is_empty()).map(|l| Ok(serde_json::from_str(l)?)).collect()
+    }
     /// Non-JSON resources such as Atom feeds.
     pub async fn get_text(&self, path: &str) -> Result<String> {
         Ok(Self::check(

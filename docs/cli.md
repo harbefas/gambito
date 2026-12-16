@@ -59,6 +59,8 @@ The daemon listens on `$XDG_RUNTIME_DIR/gambito/socket`. Each line is a UTF-8 JS
 
 **Training modes.** `train_wp_import` (`pgn`, `path` or `chapter`, optional `name`), `train_wp_list`, `train_wp_delete`, `train_wp_start` (`set`), `train_wp_answer` (`notation` or `skip`), `train_wp_status` (`set` for history), `train_wp_stop`; `train_calc_check` (`line`, plus `set`+`puzzle`, `chapter`+`node`, or `fen`+`solution`; `eval: true` adds an engine score); `train_vis_start` (`set` for a fading-piece puzzle, else a move list with a question; optional `seed`, `moves`, `plies`), `train_vis_check`; `train_checklist` (`checklist`, `checklist_required`, `fade_secs`). Data lives in `modes.json`.
 
+**XP and quick session.** `xp_status` (today, goal, streak, best, freezes, repair, 30-day history, reminder, Lichess sync status), `xp_goal` (`level`: casual, regular, intense), `xp_sync` (Lichess games and puzzles), `xp_reminder` (`enabled`, `time` "HH:MM"), `quick_start` (returns `items`), `quick_finish` (`correct`, `total`; bonus XP). Commands that earn XP add `"xp": {"gained","today","goal","reached","streak"}` to their reply. `gambito streak [--json]` reads `xp.json` directly. `GAMBITO_XP_NOW_MS` pins the XP clock for tests.
+
 The daemon never executes shell commands from the protocol.
 
 ## Environment

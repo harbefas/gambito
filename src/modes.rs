@@ -257,6 +257,18 @@ impl Training {
             _ => bail!("Unknown question kind"),
         }
     }
+    /// Puzzles for a quick session: those missed in the last cycle first, then random ones from your sets.
+    pub fn quick_puzzles(&self, n: usize, seed: u64) -> Vec<Value> {
+        let mut all: Vec<(usize, usize, bool)> = vec![];
+        for (si, s) in self.sets.iter().enumerate() { let missed: Vec<usize> = s.cycles.last().map(|c| c.results.iter().filter(|r| !r.ok).map(|r| r.puzzle).collect()).unwrap_or_default(); for pi in 0..s.puzzles.len() { all.push((si, pi, missed.contains(&pi))); } }
+        let mut out = vec![]; let mut k = seed;
+        while out.len() < n && !all.is_empty() {
+            let pool: Vec<usize> = if all.iter().any(|a| a.2) { (0..all.len()).filter(|i| all[*i].2).collect() } else { (0..all.len()).collect() };
+            k = k.wrapping_add(1); let (si, pi, _) = all.remove(pool[pick(k, pool.len())]); let (s, p) = (&self.sets[si], &self.sets[si].puzzles[pi]);
+            out.push(json!({"type":"puzzle","kind":"puzzle","set":s.id,"puzzle":pi,"fen":p.fen,"side":side(&p.fen),"theme":p.theme,"moves_left":p.solution.len().div_ceil(2)}));
+        }
+        out
+    }
     pub fn handle(&mut self, req: &Value, studies: &Library, now: u64) -> Result<Value> {
         match req["cmd"].as_str().unwrap_or("") {
             "train_wp_import" => self.import(req, studies),

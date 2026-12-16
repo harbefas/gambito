@@ -28,6 +28,7 @@ Navigation follows one rule: **Backspace goes back one level**, **Esc cancels**,
 | `t` / `o` / `z` / `p` / `r` | TV / openings / puzzles / profile / progress |
 | `g` | Drills and sparring |
 | `m` | Training modes (Woodpecker, calculation, visualization) |
+| `e` | Quick session: 10–15 mixed items, then results (XP, combo, daily goal, streak) |
 | `j` `k`, Enter | Games in progress, then news |
 | `x` | Delete the selected analysis board or puzzle |
 | `v` / `y` / `u` | Puzzle of the day: show move / retry / open on the board |
@@ -126,3 +127,4 @@ Type `:` and a command, then Enter.
 | `e4` `Nf3` `O-O` | SAN (English piece letters) |
 | `e2e4` | UCI |
 | `e7e8q` | Promotion |
+| Quick session | Type the move and Enter; `s` shows the answer and moves on; Enter / `n` for the next item; on the results screen Enter starts another |

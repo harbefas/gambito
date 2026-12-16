@@ -17,6 +17,10 @@ Flickable {
     property int pick: -1
     property string puzzleState: ""   // "" | "wrong" | "solved"
     property var blog: null
+    // Daily goal and streak (xp_status).
+    property var xp: null
+    property real xpFrac: xp ? Math.min(1, xp.today / Math.max(1, xp.goal)) : 0
+    Behavior on xpFrac { NumberAnimation { duration: 700; easing.type: Easing.OutCubic } }
     property bool blogError: false
     readonly property string solverColor: puzzle && puzzle.fens[0].split(" ")[1] === "b" ? "black" : "white"
     readonly property bool puzzleTurn: !!puzzle && step < puzzle.solution.length && step % 2 === 0 && puzzleState !== "solved"
@@ -53,6 +57,7 @@ Flickable {
         function onReplied(cmd, data, error) {
             if (cmd === "puzzle") { if (data) lobby.puzzle = data.puzzle; else lobby.puzzleError = true; }
             else if (cmd === "blog") { if (data) lobby.blog = data.blog; else lobby.blogError = true; }
+            else if (cmd === "xp_status" && data) lobby.xp = data;
         }
     }
     function revealCursor() {
@@ -62,7 +67,7 @@ Flickable {
         if (y < contentY) contentY = y;
         else if (y + item.height > contentY + height) contentY = Math.min(contentHeight - height, y + item.height - height);
     }
-    Component.onCompleted: { app.send("puzzle"); app.send("blog"); }
+    Component.onCompleted: { app.send("puzzle"); app.send("blog"); app.send("xp_status"); }
     // Tiling window managers give any pane size: the page scrolls when it can't fit, and its sections reflow.
     // Everything sized here reads only the pane (width, height), never content heights: see the layout loop fix.
     clip: true; contentWidth: width; contentHeight: page.height
@@ -80,7 +85,8 @@ Flickable {
     readonly property real sideWidth: Math.max(240, Math.min(320, width * 0.28))
     // Height left for a board beside the side column: the puzzle card needs 158 px around its board, or 196
     // when a board narrower than its three buttons wraps them onto a second row.
-    readonly property real rowHeight: height - tilesHeight - bannerHeight - gap
+    readonly property real xpHeight: xp ? 60 + page.spacing : 0
+    readonly property real rowHeight: height - tilesHeight - bannerHeight - xpHeight - gap
     readonly property real rowBoard: Math.min(rowWidthBoard, rowHeight - 158 >= 350 ? rowHeight - 158 : rowHeight - 196)
     readonly property real rowWidthBoard: (width - sideWidth - 2 * 12 - 2 * 24) / 2
     // Wide but short panes keep the side column beside the boards and scroll, instead of leaving it empty.
@@ -95,6 +101,36 @@ Flickable {
         height: Math.max(lobby.height, implicitHeight)
         spacing: lobby.width < 560 || lobby.height < 560 ? 12 : 22
 
+        Rectangle {
+            id: xpStrip
+            objectName: "xpStrip"
+            visible: !!lobby.xp
+            Layout.fillWidth: true; Layout.preferredHeight: lobby.xp ? 60 : 0
+            radius: 10; color: lobby.app.panel; border.width: 1; border.color: lobby.app.line
+            RowLayout {
+                anchors { fill: parent; leftMargin: 12; rightMargin: 12 } spacing: 12
+                Canvas {
+                    id: ring
+                    Layout.preferredWidth: 44; Layout.preferredHeight: 44
+                    readonly property real frac: lobby.xpFrac
+                    onFracChanged: requestPaint()
+                    onPaint: {
+                        const c = getContext("2d"); c.reset(); c.lineWidth = 5; c.lineCap = "round";
+                        c.strokeStyle = lobby.app.line; c.beginPath(); c.arc(22, 22, 18, 0, 2 * Math.PI); c.stroke();
+                        if (frac > 0) { c.strokeStyle = lobby.xp && lobby.xp.met ? lobby.app.winColor : lobby.app.accent; c.beginPath(); c.arc(22, 22, 18, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * frac); c.stroke(); }
+                    }
+                    Text { anchors.centerIn: parent; text: lobby.xp ? (lobby.xp.met ? "✓" : lobby.xp.today) : ""; color: lobby.app.fg; font { pixelSize: 13; weight: Font.DemiBold } }
+                }
+                ColumnLayout { spacing: 0
+                    Text { color: lobby.app.fg; font { pixelSize: 15; weight: Font.DemiBold }
+                        text: lobby.xp ? "🔥 " + lobby.xp.streak + " day streak" : "" }
+                    Text { color: lobby.app.muted; font.pixelSize: 12
+                        text: lobby.xp ? lobby.xp.today + " / " + lobby.xp.goal + " XP today" + (lobby.xp.freezes ? " · " + lobby.xp.freezes + " freeze" + (lobby.xp.freezes > 1 ? "s" : "") : "") + (lobby.xp.repair ? " · repair: " + lobby.xp.repair.need + " XP restores " + lobby.xp.repair.restores : "") : "" }
+                }
+                Item { Layout.fillWidth: true }
+                ActionButton { theme: lobby.app; compact: true; kind: "primary"; label: lobby.width < 440 ? "" : "Quick session"; icon: "▶"; hint: "e"; onClicked: lobby.app.view = "quick" }
+            }
+        }
         GridLayout {
             id: tiles
             Layout.fillWidth: true

@@ -296,6 +296,15 @@ impl Library {
         json!({"books":self.books,"chapters":self.chapters.iter().map(Chapter::summary).collect::<Vec<_>>(),"due":due,"session":self.session,
             "stats":{"reviews":self.reviews.len(),"today":self.reviews.iter().filter(|r|now.saturating_sub(r.at)<DAY).count(),"sessions":self.sessions.len(),"topics":topics.into_iter().map(|(topic,(again,total))|json!({"topic":topic,"again":again,"total":total})).collect::<Vec<_>>()}})
     }
+    /// Due review cards for a quick session, most-lapsed first.
+    pub fn quick_cards(&self, n: usize) -> Vec<Value> {
+        let now = now_ms(); let mut due = vec![];
+        for ch in &self.chapters { for (i, node) in ch.nodes.iter().enumerate() { if let Some(c) = &node.card && c.due <= now { due.push((c.lapses, c.due, ch, i, node, c)); } } }
+        due.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
+        due.into_iter().filter_map(|(_, _, ch, i, node, c)| { let pos = position(&node.fen).ok()?; let uci = c.answers.first()?; let san = uci.parse::<UciMove>().ok()?.to_move(&pos).ok().map(|m| SanPlus::from_move(pos.clone(), m).to_string())?;
+            Some(json!({"type": "review", "chapter": ch.id, "node": i, "due": c.due, "fen": node.fen, "side": if pos.turn().is_white() { "white" } else { "black" }, "title": ch.title, "answer_san": san}))
+        }).take(n).collect()
+    }
     pub fn review_times(&self) -> Vec<u64> { self.reviews.iter().map(|r|r.at).collect() }
     pub fn capture(&mut self,game: &Game,ply: usize,book: &str) -> Result<Value> {
         let book=if book.is_empty() {if let Some(b)=self.books.iter().find(|b|b.title=="My games") {b.id.clone()} else {self.book("My games")}} else {book.into()};

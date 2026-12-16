@@ -152,6 +152,15 @@ impl Store {
         }
         Ok(json!({"imported": names}))
     }
+    /// Single-answer test positions for a quick session.
+    pub fn quick_positions(&self, n: usize, seed: u64) -> Vec<Value> {
+        let mut all: Vec<&Pos> = self.tests.iter().flat_map(|t| t.positions.iter()).filter(|p| p.answers.len() == 1 && p.san.len() == 1).collect(); let mut out = vec![]; let mut k = seed;
+        while out.len() < n && !all.is_empty() {
+            k = k.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); let p = all.remove((k >> 33) as usize % all.len());
+            out.push(json!({"type":"position","fen":p.fen,"side":if p.fen.split(' ').nth(1) == Some("b") {"black"} else {"white"},"title":p.title,"area":p.area,"answer":p.answers[0],"answer_san":p.san[0]}));
+        }
+        out
+    }
     fn test_by(&self, key: &str) -> Result<&Test> { self.tests.iter().find(|t| t.id == key || t.name == key).context("Test not found") }
     fn start(&mut self, key: &str) -> Result<Value> {
         let test = self.test_by(key)?.clone(); ensure!(!test.positions.is_empty(), "Test is empty");
