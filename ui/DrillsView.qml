@@ -160,7 +160,7 @@ Item {
                     Text { visible: !!root.session && root.session.eval_label !== undefined && root.session.eval_label !== null; color: root.app.muted; font.pixelSize: 12; text: root.session && root.session.eval_label ? "Engine eval for you: " + root.session.eval_label : "" }
                     Text { objectName: "drillThinking"; visible: root.busy && !root.done; color: root.app.accent; font.pixelSize: 13; text: "Stockfish is thinking…" }
                     Text { visible: !root.busy && !!root.session && root.session.status === "playing"; color: root.app.muted; font.pixelSize: 12; text: "Your move." }
-                    Text { Layout.fillWidth: true; wrapMode: Text.Wrap; color: root.app.muted; font { family: root.app.mono; pixelSize: 12 }; text: root.session ? root.session.sans.join(" ") : "" }
+                    Text { Layout.fillWidth: true; wrapMode: Text.Wrap; color: root.app.muted; font { family: root.app.mono; pixelSize: 12 } text: root.session ? root.session.sans.join(" ") : "" }
                     Rectangle {
                         objectName: "drillResult"; visible: root.done; Layout.fillWidth: true; implicitHeight: banner.implicitHeight + 24; radius: 10
                         readonly property string outcome: root.done && root.session.result ? root.session.result.outcome : ""
