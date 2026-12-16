@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// Academy: the course path (PathView), the course outline (stages, units, lessons) and the concept library (search, filters, live example boards,
+// Academy: the course path (CoursePathView), the course outline (stages, units, lessons) and the concept library (search, filters, live example boards,
 // related concepts and backlinks). Lessons start in LessonView through app.lessonRequest.
 ColumnLayout {
     id: root
@@ -149,7 +149,7 @@ ColumnLayout {
         }
     }
 
-    PathView {
+    CoursePathView {
         id: path
         visible: root.mode === "path"; Layout.fillWidth: true; Layout.fillHeight: true
         app: root.app; focusScope: root.focusScope; course: root.courseData

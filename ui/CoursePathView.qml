@@ -125,11 +125,11 @@ Item {
             }
             Column {
                 visible: row.kind === "node"; spacing: 1; width: Math.max(60, list.width / 2 - root.amp - 48)
-                readonly property bool right: row.kind !== "node" || modelData.off <= 0
-                x: right ? list.width / 2 + (row.kind === "node" ? modelData.off : 0) + 34 : list.width / 2 + (row.kind === "node" ? modelData.off : 0) - 34 - width
+                readonly property bool alignRight: row.kind !== "node" || modelData.off <= 0
+                x: alignRight ? list.width / 2 + (row.kind === "node" ? modelData.off : 0) + 34 : list.width / 2 + (row.kind === "node" ? modelData.off : 0) - 34 - width
                 anchors.verticalCenter: parent.verticalCenter
-                Text { width: parent.width; horizontalAlignment: parent.right ? Text.AlignLeft : Text.AlignRight; elide: Text.ElideRight; color: row.kind === "node" && modelData.state === "locked" ? root.app.muted : root.app.fg; font.pixelSize: 13; text: row.kind === "node" ? modelData.title : "" }
-                Text { width: parent.width; horizontalAlignment: parent.right ? Text.AlignLeft : Text.AlignRight; elide: Text.ElideRight; color: row.kind === "node" && modelData.state === "cracked" ? root.app.danger : root.app.muted; font.pixelSize: 11
+                Text { width: parent.width; horizontalAlignment: parent.alignRight ? Text.AlignLeft : Text.AlignRight; elide: Text.ElideRight; color: row.kind === "node" && modelData.state === "locked" ? root.app.muted : root.app.fg; font.pixelSize: 13; text: row.kind === "node" ? modelData.title : "" }
+                Text { width: parent.width; horizontalAlignment: parent.alignRight ? Text.AlignLeft : Text.AlignRight; elide: Text.ElideRight; color: row.kind === "node" && modelData.state === "cracked" ? root.app.danger : root.app.muted; font.pixelSize: 11
                     text: row.kind !== "node" ? "" : modelData.state === "cracked" ? "Cracked · review (r)" : modelData.checkpoint || !modelData.concepts.length || modelData.state === "locked" ? root.kindName(modelData) : root.kindName(modelData) + " " + root.dots(modelData.mastery) }
             }
             // Stage exam placeholder
