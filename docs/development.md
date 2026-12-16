@@ -80,3 +80,6 @@ Pitfalls:
 - **Missing on Lichess's side:** opening descriptions and popularity charts have no API. News shows titles only, because blog thumbnails are WebP, which this Qt build can't decode.
 - **No editors:** there's no theme or shortcut editor.
 - **Test coverage:** Lichess integration is tested against a simulated server.
+
+## QML tests
+`tests/qml/` holds QtTest cases (lesson board clicks and drags, focus and Enter after feedback, stage/book/timeline/search/note screens fed with a stub app). Build and run: `cmake -S tests/qml -B target/qml-tests && cmake --build target/qml-tests && QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software target/qml-tests/qml-tests -input tests/qml`. (`qmltestrunner` exits silently on a QML compile error, so use this runner.) `tests/reference.py` is the socket test of the reference screens.

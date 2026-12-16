@@ -140,6 +140,7 @@ Flickable {
     Component.onCompleted: {
         app.viewKeys = handleKey;
         load();
+        if (app.studyOpen) { const id = app.studyOpen; app.studyOpen = ""; openChapter(id); }
         Qt.callLater(function() { root.focusScope.forceActiveFocus(); });
     }
     Component.onDestruction: if (app.viewKeys) app.viewKeys = null
@@ -152,6 +153,7 @@ Flickable {
             if (key === "s") { startSession(); return true; }
             if (key === "e") { send("study_examples"); return true; }
         } else if (mode === "chapter" || mode === "review") {
+            if (mode === "chapter" && !training && chapterNote.handleKey(key, event)) return true;
             if (key === "t" && mode === "chapter") { if (training) training = false; else startTraining(); return true; }
             if (training) { if (key === "v") reveal(); return key === "v" || key === "j" || key === "k" || key === "r"; }
             if (key === "j" || event.key === Qt.Key_Down) { node = Math.min(chapter.nodes.length - 1, node + 1); return true; }
@@ -201,6 +203,7 @@ Flickable {
                 }
             }
         }
+        NotePanel { id: chapterNote; visible: root.mode === "chapter" && !root.training && !!root.chapter; app: root.app; focusScope: root.focusScope; noteKey: root.mode === "chapter" && root.chapter ? "study:" + root.chapter.id : "" }
         GridLayout {
             Layout.fillWidth: true; Layout.fillHeight: true; columns: root.narrow ? 1 : 2; columnSpacing: 12; rowSpacing: 12
             Panel {

@@ -54,6 +54,7 @@ Scope {
     // Key handler registered by the loaded ProfileView: (key, event) => handled.
     property var viewKeys: null
     property var lessonRequest: ({})
+    property string studyOpen: ""            // study chapter id to open when the study view loads (from the Academy)
     // Thinking checklist and training options, stored by the daemon (modes.json).
     property bool checklist: false
     property bool checklistRequired: false
@@ -390,7 +391,7 @@ Scope {
                 if (cmd === "eval" && (e.request_id !== evalRequest || !engineOn || !engineAllowed)) return;
                 if (!e.ok && cmd === "eval") { evalData = {error: e.error}; evalPending = false; return; }
                 if (["broadcasts", "broadcast_tournament", "broadcast_round", "broadcast_game"].includes(cmd)) { broadcastReply(e.request_id, cmd, e.ok ? e.data : null, e.ok ? "" : e.error); return; }
-                if (["profile", "perf", "history", "puzzle", "blog", "tv_channels", "crosstable", "puzzle_themes", "puzzle_dashboard"].includes(cmd) || ["study_", "drill_", "train_", "course_", "concept_", "lesson_", "quick_", "xp_"].some(p => cmd.startsWith(p))) { replied(cmd, e.ok ? e.data : null, e.ok ? "" : e.error); if (!e.ok && ["profile", "perf", "history"].includes(cmd)) tell(e.error, true); return; }
+                if (["profile", "perf", "history", "puzzle", "blog", "tv_channels", "crosstable", "puzzle_themes", "puzzle_dashboard"].includes(cmd) || ["study_", "drill_", "train_", "course_", "concept_", "lesson_", "quick_", "xp_", "ref_", "note_", "book_", "search_"].some(p => cmd.startsWith(p))) { replied(cmd, e.ok ? e.data : null, e.ok ? "" : e.error); if (!e.ok && ["profile", "perf", "history"].includes(cmd)) tell(e.error, true); return; }
                 if (cmd === "tv_watch" || cmd === "tv_stop") return;
                 // Only the latest request counts: replies for positions already left are dropped.
                 if (cmd === "explorer") {

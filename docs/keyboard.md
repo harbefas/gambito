@@ -28,7 +28,7 @@ Navigation follows one rule: **Backspace goes back one level**, **Esc cancels**,
 | `t` / `o` / `z` / `p` / `r` | TV / openings / puzzles / profile / progress |
 | `g` | Drills and sparring |
 | `m` | Training modes (Woodpecker, calculation, visualization) |
-| `a` | Academy: path (`1`, opens at the current lesson), course list (`2`) and concept library (`3`: `/` search, `a` area, `t` stage, Enter opens) |
+| `a` | Academy: path (`1`, opens at the current lesson), course list (`2`), concept library (`3`: `/` filter, `a` area, `t` stage, Enter opens), stages (`4`), books (`5`), timeline (`6`); `/` or `F` search everything |
 | `e` | Quick session: 10–15 mixed items, then results (XP, combo, daily goal, streak) |
 | `j` `k`, Enter | Games in progress, then news |
 | `x` | Delete the selected analysis board or puzzle |
@@ -131,4 +131,5 @@ Type `:` and a command, then Enter.
 | Quick session | Type the move and Enter; `s` shows the answer and moves on; Enter / `n` for the next item; on the results screen Enter starts another |
 | Academy path | `j`/`k` or arrows move along the nodes, Enter starts (a locked node says why), `r` reviews a cracked node, `c` jumps to the current lesson; the season screen closes with Enter |
 | Academy | `j`/`k` move, Enter opens or starts; concept card: `h`/`l` or arrows step the example, `[` `]` switch example, `1`-`9` follow a related concept, `s` start lesson, `r` review a cracked concept, ⌫ back |
-| Lesson | Click squares (tap, place, moves) or type a move; `1`-`9` choose; `h` next hint (costs credit); Enter/Space continue; ⌫ leave. A wrong answer can be retried twice; timed steps (Master) count down |
+| Academy reference | `4` stages: `j`/`k` + Enter open "How this course works" or a stage; stage screen: `j`/`k`, Enter opens a concept card, `x`/Space ticks a manual exam item, `p` path, `t` timeline, ⌫ back. Path: `i` opens the node's stage screen. `5` books: `j`/`k` + Enter, chapter list `c` continues where you stopped; reading: `j`/`k` scroll, Space/`b` page, `]` `[` next/previous chapter, `s` opens the game's study chapter, ⌫ back. `6` timeline: `h`/`l` era, `j`/`k` game, Enter opens it on the board (`h`/`l` step), `s` the era's season stage. `N` edits the note of the concept, path node, stage, book chapter or study chapter (Esc saves, empty deletes). `/` or `F` global search: type, Up/Down, Enter opens, Esc closes |
+| Lesson | Click squares (click a piece, then a legal target dot; or drag it and drop; clicking another own piece switches) or press `m`/Enter to type a move (the field is not focused by itself); `1`-`9` choose; `h` next hint (costs credit); Enter/Space continue; ⌫ leave. A wrong answer can be retried twice; timed steps (Master) count down |

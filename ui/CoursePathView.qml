@@ -34,7 +34,7 @@ Item {
                 out.push({kind: "unit", unit: u});
                 for (const l of u.lessons) {
                     const off = Math.round(Math.sin(i * 0.95) * amp); i++;
-                    out.push({kind: "node", id: l.id, title: l.title, state: l.state, tier: l.tier, checkpoint: l.checkpoint, testout: l.testout, mastery: l.mastery, cracked: l.cracked, concepts: l.concepts, best: l.best, steps: l.steps, off: off, prev: prev});
+                    out.push({kind: "node", stage: s.id, id: l.id, title: l.title, state: l.state, tier: l.tier, checkpoint: l.checkpoint, testout: l.testout, mastery: l.mastery, cracked: l.cracked, concepts: l.concepts, best: l.best, steps: l.steps, off: off, prev: prev});
                     prev = off;
                 }
             }
@@ -146,7 +146,7 @@ Item {
         id: footer
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 34; wrapMode: Text.WordWrap; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
         color: root.notice ? root.app.danger : root.app.muted; font.pixelSize: 12
-        text: root.notice || (root.node ? root.node.title + " · " + root.kindName(root.node) + " · " + root.node.state + (root.node.best ? " · best " + root.node.best + "%" : "") + "   Enter start · r review · c current · j/k move" : "")
+        text: root.notice || (root.node ? root.node.title + " · " + root.kindName(root.node) + " · " + root.node.state + (root.node.best ? " · best " + root.node.best + "%" : "") + "   Enter start · r review · c current · i stage · N note · j/k move" : "")
     }
 
     // Season unlock screen
