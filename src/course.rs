@@ -4,6 +4,8 @@
 //! Everything is validated at load: a bad example, step or lesson is dropped and reported in `errors`, never a crash.
 //!
 //! XP (through the xp.rs ledger, kind "lesson"): lesson finished 10, perfect lesson (full credit on every step) +10; replaying a finished lesson gives 2.
+//! Mastery 0-5 per concept with decay (docs/course-format.md, "Mastery"): tier lessons raise it, reviews of due concepts keep it; a due concept is "cracked".
+//! Bonus XP: unit completed 25, concept mastered (level 5) 20, review lesson 5.
 //! Credit per scored step: first try without hints 2 (full), a hint or a retry (up to 2) 1 (half), revealed or timed out 0. Concept progress counts only full credit. A drill step also earns
 //! the usual drill XP (success 12, other end 3) because the drill itself runs through the drills commands.
 use anyhow::{Context, Result, bail};
@@ -46,17 +48,60 @@ impl Step {
 pub struct Unit { pub id: String, pub title: String, pub lessons: Vec<String> }
 #[derive(Clone, Serialize, Deserialize, Default)]
 #[serde(default)]
-pub struct Stage { pub id: String, pub title: String, pub units: Vec<Unit> }
+pub struct Stage { pub id: String, pub title: String, pub season: String, pub intro: String, pub units: Vec<Unit> }
 #[derive(Clone, Serialize, Deserialize, Default)]
 #[serde(default)]
 pub struct Course { pub id: String, pub title: String, pub description: String, pub stages: Vec<Stage> }
 
+/// Passing mark (percent of the possible credit) of a lesson that counts: tier lessons raise mastery, a checkpoint unlocks its unit and the next one.
+pub const UNLOCK_PERCENT: u32 = 80;
+pub const MASTERY_MAX: u8 = 5;
+/// Successful reviews of a due concept at level 4 that crown it (level 5).
+const REVIEWS_TO_CROWN: u32 = 2;
+const DAY_MS: u64 = 86_400_000;
+/// Days until a concept is due again, by its mastery level 0-5.
+const INTERVAL_DAYS: [u64; 6] = [1, 3, 7, 16, 35, 75];
+/// Steps of a review lesson.
+const REVIEW_STEPS: usize = 6;
+fn interval_ms(level: u8) -> u64 { INTERVAL_DAYS[level.min(MASTERY_MAX) as usize] * DAY_MS }
+
 #[derive(Clone, Serialize, Deserialize, Default)]
-struct ConceptProgress { attempts: u32, correct: u32, last_at: u64 }
+#[serde(default)]
+struct ConceptProgress { attempts: u32, correct: u32, last_at: u64, level: u8, due: u64, streak: u32, lapses: u32 }
+impl ConceptProgress {
+    /// Due for review: the stored level stays, the shown one drops by one until reviewed.
+    fn cracked(&self, now: u64) -> bool { self.level > 0 && self.due <= now }
+    fn mastery(&self, now: u64) -> u8 { if self.cracked(now) { self.level - 1 } else { self.level } }
+    /// A finished tier lesson (percent of credit) raises the level: Learn 1 (>= 80%) or 2 (100%), Practice 3, Master 4. Never lowers it.
+    fn advance(&mut self, tier: &str, pct: u32, now: u64) {
+        let to = match tier { "learn" if pct >= 100 => 2, "learn" if pct >= UNLOCK_PERCENT => 1, "practice" if pct >= UNLOCK_PERCENT => 3, "master" if pct >= UNLOCK_PERCENT => 4, _ => 0 };
+        if to > self.level { self.level = to; self.streak = 0; self.due = now + interval_ms(to); }
+    }
+    /// A review of a due concept (ignored when it is not due). Success: due again after the level's interval; at level 4 the second one
+    /// crowns it (returns true). Miss: one level lost (never below 1), half the interval.
+    fn review(&mut self, ok: bool, now: u64) -> bool {
+        if !self.cracked(now) { return false; }
+        if ok {
+            if self.level == 4 { self.streak += 1; if self.streak >= REVIEWS_TO_CROWN { self.level = MASTERY_MAX; self.due = now + interval_ms(MASTERY_MAX); return true; } }
+            self.due = now + interval_ms(self.level);
+        } else {
+            self.lapses += 1; self.streak = 0; if self.level > 1 { self.level -= 1; }
+            self.due = now + (interval_ms(self.level) / 2).max(DAY_MS);
+        }
+        false
+    }
+    fn view(&self, now: u64) -> Value { json!({"level":self.level,"mastery":self.mastery(now),"cracked":self.cracked(now),"due":self.due}) }
+}
 #[derive(Clone, Serialize, Deserialize, Default)]
 struct LessonProgress { completed: u32, best: u32, last_at: u64 }
 #[derive(Clone, Serialize, Deserialize, Default)]
-struct Progress { version: u32, concepts: BTreeMap<String, ConceptProgress>, lessons: BTreeMap<String, LessonProgress> }
+#[serde(default)]
+struct Progress { version: u32, concepts: BTreeMap<String, ConceptProgress>, lessons: BTreeMap<String, LessonProgress>, units_done: BTreeSet<String>, seasons_seen: BTreeSet<String> }
+fn is_done(p: &Progress, id: &str) -> bool { p.lessons.get(id).is_some_and(|l| l.completed > 0) }
+fn is_passed(p: &Progress, id: &str) -> bool { p.lessons.get(id).is_some_and(|l| l.best >= UNLOCK_PERCENT) }
+/// A lesson on the path: `state` is locked | available | done | mastered | cracked; `testout` marks a checkpoint played to jump ahead.
+struct Node { state: &'static str, testout: bool, mastery: u8, cracked: Vec<String> }
+struct UnitState { unlocked: bool, complete: bool, nodes: Vec<Node> }
 
 #[derive(Default)]
 pub struct Library { pub courses: Vec<Course>, pub concepts: BTreeMap<String, Concept>, pub lessons: BTreeMap<String, Lesson>, pub errors: Vec<String> }
@@ -145,6 +190,7 @@ impl Library {
                     for s in c.stages {
                         let Some(bs) = base.stages.iter_mut().find(|x| x.id == s.id) else { base.stages.push(s); continue };
                         if !s.title.is_empty() { bs.title = s.title; }
+                        if !s.season.is_empty() { bs.season = s.season; bs.intro = s.intro; }
                         for u in s.units {
                             let Some(bu) = bs.units.iter_mut().find(|x| x.id == u.id) else { bs.units.push(u); continue };
                             if !u.title.is_empty() { bu.title = u.title; }
@@ -193,6 +239,62 @@ impl Library {
         let lessons: BTreeSet<String> = self.lessons.keys().cloned().collect();
         for c in &mut self.courses { for s in &mut c.stages { for u in &mut s.units { u.lessons.retain(|l| { let ok = lessons.contains(l); if !ok { errors.push(format!("course {} unit {}: lesson {l} missing or invalid", c.id, u.id)); } ok }); } } }
         self.errors = errors;
+    }
+    /// Path state of every unit of a course, in order. Sequential inside a unit (a lesson opens when the one before is done); a unit opens when the
+    /// previous one is passed (its checkpoint >= UNLOCK_PERCENT, or every lesson done when it has none) or when its own checkpoint was passed
+    /// (test-out: opens the whole unit). A checkpoint is always playable, so a locked unit can be tested out of.
+    fn unit_states(&self, c: &Course, p: &Progress, now: u64) -> Vec<UnitState> {
+        let mut out = vec![]; let mut prev_passed = true;
+        for u in c.stages.iter().flat_map(|s| &s.units) {
+            let cp = u.lessons.iter().find(|id| self.lessons[*id].checkpoint);
+            let tested_out = cp.is_some_and(|id| is_passed(p, id));
+            let passed = cp.map_or_else(|| u.lessons.iter().all(|id| is_done(p, id)), |id| is_passed(p, id));
+            let unlocked = prev_passed || tested_out;
+            let nodes = u.lessons.iter().enumerate().map(|(i, id)| {
+                let l = &self.lessons[id]; let done = is_done(p, id);
+                let open = unlocked && (i == 0 || tested_out || is_done(p, &u.lessons[i - 1]));
+                let prog: Vec<ConceptProgress> = if l.checkpoint { vec![] } else { l.concepts.iter().map(|c| p.concepts.get(c).cloned().unwrap_or_default()).collect() };
+                let cracked: Vec<String> = l.concepts.iter().filter(|c| !l.checkpoint && p.concepts.get(*c).is_some_and(|x| x.cracked(now))).cloned().collect();
+                let mastery = prog.iter().map(|x| x.mastery(now)).min().unwrap_or(0);
+                let state = if !(open || l.checkpoint) { "locked" } else if !done { "available" } else if !cracked.is_empty() { "cracked" } else if !prog.is_empty() && prog.iter().all(|x| x.level == MASTERY_MAX) { "mastered" } else { "done" };
+                Node { state, testout: l.checkpoint && !open && !done, mastery, cracked }
+            }).collect();
+            out.push(UnitState { unlocked, complete: u.lessons.iter().all(|id| is_done(p, id)) && passed, nodes });
+            prev_passed = passed;
+        }
+        out
+    }
+    /// A short lesson from a concept's own tier steps (positions with a known answer), shuffled by `seed`, without clocks.
+    fn review_lesson(&self, concept: &str, seed: u64) -> Result<Lesson> {
+        let c = self.concepts.get(concept).context("Concept not found")?;
+        let mut pool: Vec<Step> = self.lessons_of(concept).iter().filter(|l| !l.checkpoint && ["learn", "practice", "master"].contains(&l.tier.as_str()))
+            .flat_map(|l| l.steps.iter().filter(|s| matches!(s, Step::Move { .. } | Step::Tap { .. } | Step::Choice { .. } | Step::Place { .. })).cloned()).collect();
+        if pool.len() < 3 { bail!("Not enough positions to review {}", c.name); }
+        let mut k = seed; let mut steps = vec![];
+        while steps.len() < REVIEW_STEPS && !pool.is_empty() {
+            k = k.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            let mut s = pool.remove((k >> 33) as usize % pool.len());
+            if let Step::Tap { time_limit, .. } | Step::Move { time_limit, .. } | Step::Choice { time_limit, .. } | Step::Place { time_limit, .. } = &mut s { *time_limit = None; }
+            steps.push(s);
+        }
+        Ok(Lesson { id: format!("review-{concept}"), title: format!("Review: {}", c.name), concepts: vec![concept.to_owned()], tier: "review".into(), checkpoint: false, steps })
+    }
+    /// Quick-session items from due concepts (one position each, round robin, most overdue first): the first move of their tier `move` steps.
+    fn due_positions(&self, due: &[String], n: usize, seed: u64) -> Vec<Value> {
+        let mut out = vec![]; let mut k = seed;
+        for id in due {
+            let Some(c) = self.concepts.get(id) else { continue };
+            let moves: Vec<(&String, &String)> = self.lessons_of(id).iter().filter(|l| !l.checkpoint && ["learn", "practice", "master"].contains(&l.tier.as_str()))
+                .flat_map(|l| l.steps.iter().filter_map(|s| if let Step::Move { fen, line, .. } = s { Some((fen, &line[0])) } else { None })).collect();
+            if moves.is_empty() { continue; }
+            k = k.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            let (fen, san) = moves[(k >> 33) as usize % moves.len()];
+            let Ok(pos) = parse_pos(fen) else { continue };
+            let Ok(m) = parse_move(&pos, san) else { continue };
+            out.push(json!({"type":"position","fen":fen,"side":color_of(fen).unwrap_or("white"),"title":c.name,"area":c.area,"answer":m.to_uci(CastlingMode::Standard).to_string(),"answer_san":san_of(&pos, &m),"concept":id}));
+            if out.len() >= n { break; }
+        }
+        out
     }
     pub fn backlinks(&self, id: &str) -> Vec<&Concept> { self.concepts.values().filter(|c| c.related.iter().any(|r| r == id)).collect() }
     fn lessons_of(&self, concept: &str) -> Vec<&Lesson> {
@@ -245,9 +347,9 @@ fn reveal(step: &Step, ply: usize) -> Result<Value> {
     })
 }
 
-pub struct Session { id: String, lesson: String, concepts: Vec<String>, idx: usize, ply: usize, correct: u32, scored: u32, misses: u32, wrong: u32, hints_used: usize, started: Option<u64>, points: u32 }
+pub struct Session { id: String, lesson: String, concepts: Vec<String>, idx: usize, ply: usize, correct: u32, scored: u32, misses: u32, wrong: u32, hints_used: usize, started: Option<u64>, points: u32, custom: Option<Lesson> }
 impl Session {
-    pub fn new(id: String, lesson: &Lesson) -> Self { Self { id, lesson: lesson.id.clone(), concepts: lesson.concepts.clone(), idx: 0, ply: 0, correct: 0, scored: 0, misses: 0, wrong: 0, hints_used: 0, started: None, points: 0 } }
+    pub fn new(id: String, lesson: &Lesson) -> Self { Self { id, lesson: lesson.id.clone(), concepts: lesson.concepts.clone(), idx: 0, ply: 0, correct: 0, scored: 0, misses: 0, wrong: 0, hints_used: 0, started: None, points: 0, custom: None } }
     pub fn finished(&self, lesson: &Lesson) -> bool { self.idx >= lesson.steps.len() }
     /// Credit of the lesson in percent (a step is worth 2 points: first try without hints; 1: hints or a retry; 0: revealed).
     fn percent(&self) -> u32 { if self.scored == 0 { 100 } else { 100 * self.points / (2 * self.scored) } }
@@ -367,18 +469,42 @@ impl Courses {
         crate::private_dir(self.path.parent().context("Missing data folder")?)?;
         let tmp = self.path.with_extension("tmp"); std::fs::write(&tmp, serde_json::to_vec(p)?)?; std::fs::rename(tmp, &self.path)?; Ok(())
     }
-    fn concept_summary(&self, c: &Concept, p: &Progress) -> Value {
+    fn concept_summary(&self, c: &Concept, p: &Progress, now: u64) -> Value {
         let pr = p.concepts.get(&c.id).cloned().unwrap_or_default();
-        json!({"id":c.id,"name":c.name,"area":c.area,"stage":c.stage,"theme":c.theme,"examples":c.examples.len(),"lessons":self.lib.lessons_of(&c.id).len(),"attempts":pr.attempts,"correct":pr.correct})
+        let mut v = json!({"id":c.id,"name":c.name,"area":c.area,"stage":c.stage,"theme":c.theme,"examples":c.examples.len(),"lessons":self.lib.lessons_of(&c.id).len(),"attempts":pr.attempts,"correct":pr.correct});
+        v.as_object_mut().unwrap().extend(pr.view(now).as_object().unwrap().clone()); v
     }
-    fn course_view(&self, c: &Course, p: &Progress) -> Value {
-        let lesson = |id: &String| { let l = &self.lib.lessons[id]; let pr = p.lessons.get(id).cloned().unwrap_or_default(); json!({"id":l.id,"title":l.title,"concepts":l.concepts,"tier":l.tier,"checkpoint":l.checkpoint,"steps":l.steps.len(),"completed":pr.completed,"best":pr.best}) };
-        let stages: Vec<Value> = c.stages.iter().map(|s| json!({"id":s.id,"title":s.title,"units":s.units.iter().map(|u| json!({"id":u.id,"title":u.title,"lessons":u.lessons.iter().map(lesson).collect::<Vec<_>>()})).collect::<Vec<_>>()})).collect();
-        json!({"id":c.id,"title":c.title,"description":c.description,"stages":stages})
+    /// The course with the path state of every lesson, the season of every stage, the lesson to continue with, the concepts due for review
+    /// and the seasons whose unlock screen was not shown yet.
+    fn course_view(&self, c: &Course, p: &Progress, now: u64) -> Value {
+        let states = self.lib.unit_states(c, p, now); let mut ui = 0; let mut current = Value::Null; let mut new_seasons = vec![];
+        let stages: Vec<Value> = c.stages.iter().map(|s| {
+            if states.get(ui).is_some_and(|u| u.unlocked) && !s.units.is_empty() && !p.seasons_seen.contains(&s.id) { new_seasons.push(s.id.clone()); }
+            json!({"id":s.id,"title":s.title,"season":s.season,"intro":s.intro,"unlocked":states.get(ui).is_some_and(|u| u.unlocked) && !s.units.is_empty(),"units":s.units.iter().map(|u| {
+                let st = &states[ui]; ui += 1;
+                let lessons: Vec<Value> = u.lessons.iter().zip(&st.nodes).map(|(id, n)| {
+                    let l = &self.lib.lessons[id]; let pr = p.lessons.get(id).cloned().unwrap_or_default();
+                    if current.is_null() && n.state == "available" && !n.testout { current = json!({"lesson":id,"title":l.title,"unit":u.title,"stage":s.id}); }
+                    json!({"id":l.id,"title":l.title,"concepts":l.concepts,"tier":l.tier,"checkpoint":l.checkpoint,"steps":l.steps.len(),"completed":pr.completed,"best":pr.best,"state":n.state,"testout":n.testout,"mastery":n.mastery,"cracked":n.cracked})
+                }).collect();
+                json!({"id":u.id,"title":u.title,"unlocked":st.unlocked,"complete":st.complete,"lessons":lessons})
+            }).collect::<Vec<_>>()})
+        }).collect();
+        let due: Vec<Value> = self.due_concepts(p, now).iter().filter_map(|id| self.lib.concepts.get(id).map(|k| json!({"id":id,"name":k.name,"mastery":p.concepts[id].mastery(now),"level":p.concepts[id].level}))).collect();
+        json!({"id":c.id,"title":c.title,"description":c.description,"stages":stages,"current":current,"due":due,"new_seasons":new_seasons,"unlock_percent":UNLOCK_PERCENT})
+    }
+    /// Cracked concepts, most overdue first.
+    fn due_concepts(&self, p: &Progress, now: u64) -> Vec<String> {
+        let mut v: Vec<(&String, u64)> = p.concepts.iter().filter(|(id, c)| c.cracked(now) && self.lib.concepts.contains_key(*id)).map(|(id, c)| (id, c.due)).collect();
+        v.sort_by_key(|x| x.1); v.into_iter().map(|x| x.0.clone()).collect()
+    }
+    /// Quick-session items from the concepts due for review.
+    pub async fn due_positions(&self, n: usize, now: u64) -> Vec<Value> {
+        let p = self.progress.lock().await; self.lib.due_positions(&self.due_concepts(&p, now), n, now)
     }
     pub async fn handle(&self, req: &Value) -> Result<Value> {
         let text = |k: &str| req[k].as_str().unwrap_or("");
-        let now = crate::game::now_ms();
+        let now = crate::xp::Clock::system().now_ms;
         match text("cmd") {
             "course_list" => {
                 let p = self.progress.lock().await;
@@ -391,7 +517,7 @@ impl Courses {
             "course_get" => {
                 let p = self.progress.lock().await;
                 let c = self.lib.courses.iter().find(|c| c.id == text("course")).context("Course not found")?;
-                Ok(json!({"course":self.course_view(c, &p),"errors":self.lib.errors}))
+                Ok(json!({"course":self.course_view(c, &p, now),"errors":self.lib.errors}))
             }
             "concept_list" => {
                 let p = self.progress.lock().await;
@@ -401,7 +527,7 @@ impl Courses {
                 list.sort_by(|a, b| (a.stage, &a.area, &a.name).cmp(&(b.stage, &b.area, &b.name)));
                 let areas: BTreeSet<&String> = self.lib.concepts.values().map(|c| &c.area).collect();
                 let stages: BTreeSet<u8> = self.lib.concepts.values().map(|c| c.stage).collect();
-                Ok(json!({"concepts":list.iter().map(|c| self.concept_summary(c, &p)).collect::<Vec<_>>(),"total":self.lib.concepts.len(),"areas":areas,"stages":stages}))
+                Ok(json!({"concepts":list.iter().map(|c| self.concept_summary(c, &p, now)).collect::<Vec<_>>(),"total":self.lib.concepts.len(),"areas":areas,"stages":stages}))
             }
             "concept_get" => {
                 let p = self.progress.lock().await;
@@ -413,12 +539,24 @@ impl Courses {
                 for (e, v) in c.examples.iter().zip(concept["examples"].as_array_mut().into_iter().flatten()) { v["fens"] = json!(fens(&e.fen, &e.solution)?); }
                 Ok(json!({"concept":concept,"related":c.related.iter().map(name).collect::<Vec<_>>(),"backlinks":self.lib.backlinks(&c.id).iter().map(|b| json!({"id":b.id,"name":b.name})).collect::<Vec<_>>(),
                     "lessons":self.lib.lessons_of(&c.id).iter().map(|l| json!({"id":l.id,"title":l.title,"completed":p.lessons.get(&l.id).map_or(0, |x| x.completed)})).collect::<Vec<_>>(),
-                    "progress":{"attempts":pr.attempts,"correct":pr.correct}}))
+                    "progress":{"attempts":pr.attempts,"correct":pr.correct,"level":pr.level,"mastery":pr.mastery(now),"cracked":pr.cracked(now),"due":pr.due}}))
+            }
+            "course_season_seen" => {
+                let mut p = self.progress.lock().await; p.seasons_seen.insert(text("stage").to_owned()); self.save(&p)?; Ok(json!({}))
+            }
+            // A quick-session or review-lesson result for one concept; only a due concept changes.
+            "course_review" => {
+                let mut p = self.progress.lock().await;
+                let e = p.concepts.get_mut(text("concept")).context("Concept not found")?;
+                let crowned = e.review(req["ok"] == true, now); let v = e.view(now);
+                self.save(&p)?;
+                Ok(json!({"concept":text("concept"),"progress":v,"mastered":crowned}))
             }
             "lesson_start" => {
-                let lesson = if !text("lesson").is_empty() { self.lib.lessons.get(text("lesson")) } else { self.lib.lessons_of(text("concept")).first().copied() }.context("Lesson not found")?;
+                let custom = if !text("review").is_empty() { Some(self.lib.review_lesson(text("review"), now)?) } else { None };
+                let lesson = if let Some(l) = &custom { l } else if !text("lesson").is_empty() { self.lib.lessons.get(text("lesson")).context("Lesson not found")? } else { self.lib.lessons_of(text("concept")).first().copied().context("Lesson not found")? };
                 let id = { let mut n = self.serial.lock().await; *n += 1; format!("lesson-session-{}-{}", now, *n) };
-                let s = Session::new(id.clone(), lesson);
+                let mut s = Session::new(id.clone(), lesson); s.custom = custom.clone();
                 let mut q = self.sessions.lock().await;
                 q.push(s); if q.len() > MAX_SESSIONS { q.remove(0); }
                 Ok(json!({"session":id,"lesson":{"id":lesson.id,"title":lesson.title,"concepts":if lesson.checkpoint { vec![] } else { lesson.concepts.clone() },"tier":lesson.tier,"checkpoint":lesson.checkpoint},"step":step_view(&lesson.steps[0], 0, lesson.steps.len())?,"total":lesson.steps.len()}))
@@ -426,7 +564,8 @@ impl Courses {
             "lesson_answer" => {
                 let mut q = self.sessions.lock().await;
                 let s = q.iter_mut().find(|s| s.id == text("session")).context("Lesson session not found")?;
-                let lesson = self.lib.lessons.get(&s.lesson).context("Lesson not found")?;
+                let custom = s.custom.clone();
+                let lesson = custom.as_ref().or_else(|| self.lib.lessons.get(&s.lesson)).context("Lesson not found")?;
                 let (reply, scored) = s.answer(lesson, &req["answer"].is_object().then(|| req["answer"].clone()).unwrap_or(req.clone()), now)?;
                 if let Some(credit) = scored {
                     let mut p = self.progress.lock().await;
@@ -438,15 +577,29 @@ impl Courses {
             "lesson_finish" => {
                 let mut q = self.sessions.lock().await;
                 let at = q.iter().position(|s| s.id == text("session")).context("Lesson session not found")?;
-                let lesson = self.lib.lessons.get(&q[at].lesson).context("Lesson not found")?;
+                let custom = q[at].custom.clone();
+                let lesson = custom.as_ref().or_else(|| self.lib.lessons.get(&q[at].lesson)).context("Lesson not found")?;
                 if !q[at].finished(lesson) { bail!("The lesson is not finished"); }
                 let s = q.remove(at);
                 let pct = s.percent();
                 let mut p = self.progress.lock().await;
-                let e = p.lessons.entry(lesson.id.clone()).or_default(); let replay = e.completed > 0; e.completed += 1; e.best = e.best.max(pct); e.last_at = now;
+                let (mut mastered, mut unit_completed) = (vec![], Value::Null);
+                let mut replay = false;
+                if custom.is_some() {
+                    for c in &lesson.concepts { if let Some(e) = p.concepts.get_mut(c) && e.review(pct >= UNLOCK_PERCENT, now) { mastered.push(c.clone()); } }
+                } else {
+                    let e = p.lessons.entry(lesson.id.clone()).or_default(); replay = e.completed > 0; e.completed += 1; e.best = e.best.max(pct); e.last_at = now;
+                    if !lesson.checkpoint { for c in &lesson.concepts { p.concepts.entry(c.clone()).or_default().advance(&lesson.tier, pct, now); } }
+                    let course = self.lib.courses.iter().find(|c| c.stages.iter().flat_map(|s| &s.units).any(|u| u.lessons.contains(&lesson.id)));
+                    let states = course.map(|c| self.lib.unit_states(c, &p, now)).unwrap_or_default();
+                    let units = course.into_iter().flat_map(|c| c.stages.iter().flat_map(|s| &s.units));
+                    for (u, st) in units.zip(&states) {
+                        if st.complete && u.lessons.contains(&lesson.id) && p.units_done.insert(u.id.clone()) { unit_completed = json!({"id":u.id,"title":u.title}); }
+                    }
+                }
                 self.save(&p)?;
-                let concepts: Vec<Value> = lesson.concepts.iter().map(|c| { let pr = p.concepts.get(c).cloned().unwrap_or_default(); json!({"id":c,"name":self.lib.concepts.get(c).map(|x| x.name.clone()),"attempts":pr.attempts,"correct":pr.correct}) }).collect();
-                Ok(json!({"lesson":lesson.id,"correct":s.correct,"total":s.scored,"misses":s.misses,"perfect":s.misses == 0 && s.scored > 0,"replay":replay,"percent":pct,"concepts":concepts}))
+                let concepts: Vec<Value> = lesson.concepts.iter().map(|c| { let pr = p.concepts.get(c).cloned().unwrap_or_default(); let mut v = json!({"id":c,"name":self.lib.concepts.get(c).map(|x| x.name.clone()),"attempts":pr.attempts,"correct":pr.correct}); v.as_object_mut().unwrap().extend(pr.view(now).as_object().unwrap().clone()); v }).collect();
+                Ok(json!({"lesson":lesson.id,"review":custom.is_some(),"correct":s.correct,"total":s.scored,"misses":s.misses,"perfect":s.misses == 0 && s.scored > 0,"replay":replay,"percent":pct,"concepts":concepts,"mastered":mastered,"unit_completed":unit_completed}))
             }
             _ => bail!("Unknown course command"),
         }
@@ -613,5 +766,81 @@ mod tests {
             {"id":"a","title":"t","concepts":["x"],"tier":"practice","steps":[{"type":"explain","text":"hi"}]},
             {"id":"b","title":"t","concepts":["x"],"tier":"expert","steps":[{"type":"explain","text":"hi"}]}]));
         assert_eq!(l.lessons.keys().collect::<Vec<_>>(), vec!["a"]);
+    }
+    // Path, mastery and review.
+    fn path_lib() -> (Library, Course) {
+        let les = |id: &str, concept: &str, tier: &str, cp: bool| json!({"id":id,"title":id,"concepts":[concept],"tier":tier,"checkpoint":cp,"steps":[{"type":"move","prompt":"p","fen":FORK,"line":["Nd2+","Ka1","Nxf3"]},{"type":"tap","prompt":"t","fen":FORK,"answers":["d2"]},{"type":"choice","prompt":"c","options":["a","b"],"answer":0}]});
+        let mut l = Library::default();
+        l.add("t", Some(&json!({"id":"c","stages":[{"id":"1","units":[{"id":"u1","lessons":["a1","a2","cp1"]},{"id":"u2","lessons":["b1","b2","cp2"]},{"id":"u3","lessons":["c1","cp3"]}]}]}).to_string()),
+            Some(&json!([{"id":"x","name":"X","area":"tactic","stage":1,"definition":"d"},{"id":"y","name":"Y","area":"tactic","stage":1,"definition":"d"}]).to_string()),
+            Some(&json!([les("a1","x","learn",false),les("a2","x","practice",false),les("cp1","x","",true),les("b1","y","learn",false),les("b2","y","master",false),les("cp2","y","",true),les("c1","y","learn",false),les("cp3","y","",true)]).to_string()));
+        l.finish(); assert!(l.errors.is_empty(), "{:?}", l.errors);
+        let c = l.courses[0].clone(); (l, c)
+    }
+    fn done(p: &mut Progress, id: &str, pct: u32) { let e = p.lessons.entry(id.into()).or_default(); e.completed += 1; e.best = e.best.max(pct); }
+    fn states(l: &Library, c: &Course, p: &Progress, now: u64) -> Vec<Vec<&'static str>> { l.unit_states(c, p, now).iter().map(|u| u.nodes.iter().map(|n| n.state).collect()).collect() }
+    #[test]
+    fn unlock_rules_sequential_gated_and_test_out() {
+        let (l, c) = path_lib(); let mut p = Progress::default();
+        let st = states(&l, &c, &p, 0);
+        assert_eq!(st[0], ["available", "locked", "available"], "sequential; the checkpoint is always playable");
+        assert_eq!(st[1], ["locked", "locked", "available"], "unit 2 is locked, only its checkpoint (test-out) opens");
+        assert!(l.unit_states(&c, &p, 0)[1].nodes[2].testout, "a checkpoint of a locked unit is a test-out");
+        done(&mut p, "a1", 100); assert_eq!(states(&l, &c, &p, 0)[0], ["done", "available", "available"]);
+        done(&mut p, "a2", 100); done(&mut p, "cp1", UNLOCK_PERCENT - 1);
+        assert!(!l.unit_states(&c, &p, 0)[1].unlocked, "a checkpoint below the passing mark does not unlock the next unit");
+        done(&mut p, "cp1", UNLOCK_PERCENT);
+        assert_eq!(states(&l, &c, &p, 0)[1], ["available", "locked", "available"]);
+        assert!(l.unit_states(&c, &p, 0)[0].complete && !l.unit_states(&c, &p, 0)[1].complete);
+        // test-out of unit 3 opens it whole and unlocks nothing before it
+        done(&mut p, "cp3", 90); let u = l.unit_states(&c, &p, 0);
+        assert!(u[2].unlocked && u[2].nodes[0].state == "available" && !u[1].complete);
+    }
+    #[test]
+    fn mastery_rises_with_tiers_never_drops_and_decays_to_cracked() {
+        let t0 = 1_000 * DAY_MS; let mut e = ConceptProgress::default();
+        e.advance("learn", 85, t0); assert_eq!((e.level, e.due), (1, t0 + 3 * DAY_MS));
+        e.advance("learn", 100, t0); assert_eq!(e.level, 2);
+        e.advance("learn", 100, t0); e.advance("practice", 79, t0); assert_eq!(e.level, 2, "below the mark changes nothing");
+        e.advance("practice", 80, t0); assert_eq!((e.level, e.due), (3, t0 + 16 * DAY_MS));
+        e.advance("learn", 100, t0 + 1); assert_eq!(e.level, 3, "never lowered");
+        e.advance("master", 90, t0); assert_eq!((e.level, e.due), (4, t0 + 35 * DAY_MS));
+        assert!(!e.cracked(t0 + 35 * DAY_MS - 1) && e.mastery(t0) == 4);
+        let late = t0 + 35 * DAY_MS; assert!(e.cracked(late) && e.mastery(late) == 3, "cracked: one level less shown, stored level kept");
+        assert_eq!(e.level, 4);
+        assert!(!e.review(true, t0), "not due: nothing changes"); assert_eq!(e.due, t0 + 35 * DAY_MS);
+        assert!(!e.review(true, late)); assert_eq!((e.streak, e.due, e.cracked(late)), (1, late + 35 * DAY_MS, false));
+        let late2 = late + 35 * DAY_MS;
+        assert!(e.review(true, late2) && e.level == MASTERY_MAX && e.due == late2 + 75 * DAY_MS, "second review crowns it");
+        assert!(!e.review(true, late2 + 75 * DAY_MS) && e.level == MASTERY_MAX && e.due == late2 + 150 * DAY_MS);
+    }
+    #[test]
+    fn a_missed_review_costs_a_level_and_shrinks_the_interval() {
+        let t0 = 5 * DAY_MS; let mut e = ConceptProgress { level: 3, due: t0, streak: 1, ..Default::default() };
+        e.review(false, t0 + 10); assert_eq!((e.level, e.streak, e.lapses, e.due), (2, 0, 1, t0 + 10 + 7 * DAY_MS / 2));
+        let mut e = ConceptProgress { level: 1, due: t0, ..Default::default() }; e.review(false, t0);
+        assert_eq!((e.level, e.due), (1, t0 + 3 * DAY_MS / 2), "never below level 1, half the interval");
+        let mut e = ConceptProgress { level: 2, due: t0, ..Default::default() }; e.review(true, t0 + 1);
+        assert_eq!((e.level, e.due), (2, t0 + 1 + 7 * DAY_MS), "a hit at a lower level only restores");
+    }
+    #[test]
+    fn path_nodes_show_cracked_and_mastered() {
+        let (l, c) = path_lib(); let mut p = Progress::default(); let t0 = 100 * DAY_MS;
+        for id in ["a1", "a2", "cp1"] { done(&mut p, id, 100); }
+        p.concepts.insert("x".into(), ConceptProgress { level: 5, due: t0 + 10, ..Default::default() });
+        let u = &l.unit_states(&c, &p, t0)[0]; assert_eq!((u.nodes[0].state, u.nodes[0].mastery), ("mastered", 5));
+        let u = &l.unit_states(&c, &p, t0 + 10)[0]; assert_eq!((u.nodes[0].state, u.nodes[0].mastery, u.nodes[0].cracked.clone()), ("cracked", 4, vec!["x".to_string()]));
+        assert_eq!(u.nodes[2].state, "done", "checkpoints hide their concepts and never crack");
+    }
+    #[test]
+    fn review_selection_uses_the_concepts_positions() {
+        let (l, _) = path_lib();
+        let r = l.review_lesson("x", 7).unwrap(); assert_eq!((r.tier.as_str(), r.concepts.clone(), r.steps.len()), ("review", vec!["x".to_string()], 6));
+        assert!(r.steps.iter().all(|s| s.time_limit().is_none() && !matches!(s, Step::Explain { .. } | Step::Drill { .. })));
+        assert!(l.review_lesson("nope", 1).is_err());
+        let due = l.due_positions(&["y".into(), "x".into(), "ghost".into()], 4, 3);
+        assert_eq!(due.len(), 2, "one position per due concept");
+        assert!(due[0]["type"] == "position" && due[0]["concept"] == "y" && due[0]["answer"] == "e4d2" && due[0]["answer_san"] == "Nd2+" && due[0]["side"] == "black", "{}", due[0]);
+        assert_eq!(l.due_positions(&["x".into(), "y".into()], 1, 3).len(), 1);
     }
 }

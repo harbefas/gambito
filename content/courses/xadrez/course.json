@@ -6,6 +6,8 @@
   {
    "id": "1",
    "title": "Etapa 1 — Fundamentos",
+   "season": "Era Romântica",
+   "intro": "Meados do século XIX: Paul Morphy e Adolf Anderssen jogavam ataques abertos, gambitos e sacrifícios, como a Partida Imortal de Anderssen contra Kieseritzky, em 1851. Morphy venceu os principais mestres da Europa em 1858-59.",
    "units": [
     {
      "id": "e1-endgame",
@@ -80,6 +82,8 @@
   {
    "id": "2",
    "title": "Etapa 2 — Tática sólida e repertório",
+   "season": "Steinitz e a escola posicional",
+   "intro": "Wilhelm Steinitz foi o primeiro campeão mundial oficial, em 1886. Ele mostrou que pequenas vantagens de posição se acumulam e que o ataque só funciona quando a posição o justifica.",
    "units": [
     {
      "id": "e2-endgame",
@@ -198,6 +202,8 @@
   {
    "id": "3",
    "title": "Etapa 3 — Estratégia e cálculo",
+   "season": "Hipermodernos",
+   "intro": "Nos anos 1920, Aron Nimzowitsch e Richard Réti passaram a controlar o centro à distância, com peças, em vez de ocupá-lo com peões. Daí vêm a Defesa Nimzo-Índia e a Abertura Réti.",
    "units": [
     {
      "id": "e3-endgame",
@@ -267,6 +273,8 @@
   {
    "id": "4",
    "title": "Etapa 4 — Expert",
+   "season": "Escola soviética",
+   "intro": "Depois da Revolução de 1917, o xadrez virou assunto de Estado na URSS, com escolas e treinadores. Mikhail Botvinnik, campeão mundial a partir de 1948, foi o símbolo da preparação rigorosa e da análise profunda.",
    "units": [
     {
      "id": "e4-endgame",
@@ -285,6 +293,20 @@
      ]
     }
    ]
+  },
+  {
+   "id": "5",
+   "title": "Etapa 5",
+   "season": "Fischer e a Guerra Fria",
+   "intro": "Em 1972, em Reykjavik, Bobby Fischer venceu Boris Spassky e encerrou o domínio soviético no título mundial, em um match visto como um duelo da Guerra Fria.",
+   "units": []
+  },
+  {
+   "id": "6",
+   "title": "Etapa 6",
+   "season": "Era dos engines",
+   "intro": "Em 1997, Garry Kasparov perdeu um match para o computador Deep Blue. Em 2017, o AlphaZero aprendeu xadrez jogando contra si mesmo e surpreendeu os mestres com seu estilo.",
+   "units": []
   }
  ]
 }

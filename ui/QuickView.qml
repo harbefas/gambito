@@ -23,6 +23,7 @@ ColumnLayout {
     property int xpEarned: 0
     property bool reachedGoal: false
     property var result: null
+    property var crowned: []               // concepts mastered through reviews in this session
     property var status: null
     property string message: ""
     property bool bad: false
@@ -37,7 +38,7 @@ ColumnLayout {
 
     function send(cmd, data) { return app.send(cmd, data || {}); }
     function say(text, isBad) { message = text; bad = !!isBad; }
-    function start() { phase = "loading"; items = []; index = 0; correct = 0; combo = 0; bestCombo = 0; xpEarned = 0; reachedGoal = false; result = null; shownXp = 0; barFill = 0; message = ""; send("quick_start"); }
+    function start() { phase = "loading"; items = []; index = 0; correct = 0; combo = 0; bestCombo = 0; xpEarned = 0; reachedGoal = false; crowned = []; result = null; shownXp = 0; barFill = 0; message = ""; send("quick_start"); }
     function load() {
         const it = item; ply = 0; missed = false; message = ""; input.text = ""; fen = it ? it.fen : "";
         phase = "ask"; input.forceActiveFocus();
@@ -45,6 +46,7 @@ ColumnLayout {
     function gain(d) { if (d && d.xp) { xpEarned += d.xp.gained; if (d.xp.reached) reachedGoal = true; } }
     function finishItem(ok) {
         if (ok && !missed) { correct++; combo++; bestCombo = Math.max(bestCombo, combo); } else combo = 0;
+        if (item && item.concept) send("course_review", {concept: item.concept, ok: ok && !missed});
         phase = "feedback"; input.focus = false; focusScope.forceActiveFocus();
     }
     function next() {
@@ -69,6 +71,10 @@ ColumnLayout {
     Connections {
         target: root.app
         function onReplied(cmd, d, error) {
+            if (cmd === "course_review") {
+                if (!error) { root.gain(d); if (d.mastered) root.crowned = root.crowned.concat([(root.items.find(i => i.concept === d.concept) || {title: d.concept}).title]); }
+                return;
+            }
             if (cmd !== "quick_start" && cmd !== "quick_finish" && cmd !== "study_try" && cmd !== "study_grade" && cmd !== "train_vis_check") return;
             root.busy = false;
             if (error) { if (cmd === "quick_start") { root.phase = "empty"; } root.say(error, true); return; }
@@ -131,7 +137,7 @@ ColumnLayout {
             Text { color: root.app.fg; font { pixelSize: 15; weight: Font.DemiBold } Layout.fillWidth: true; wrapMode: Text.WordWrap
                 text: root.item ? (root.item.side === "black" ? "Black" : "White") + " to move" : "" }
             Text { color: root.app.muted; font.pixelSize: 12; Layout.fillWidth: true; wrapMode: Text.WordWrap
-                text: !root.item ? "" : root.item.type === "review" ? "Review: " + root.item.title : root.item.type === "puzzle" ? "Puzzle" + (root.item.theme ? " · " + root.item.theme : "") : "Position" + (root.item.title ? " · " + root.item.title : "") }
+                text: !root.item ? "" : root.item.type === "review" ? "Review: " + root.item.title : root.item.type === "puzzle" ? "Puzzle" + (root.item.theme ? " · " + root.item.theme : "") : (root.item.concept ? "Review" : "Position") + (root.item.title ? " · " + root.item.title : "") }
             Text { Layout.fillWidth: true; visible: !!root.message; wrapMode: Text.WordWrap; text: root.message; color: root.bad ? root.app.danger : root.app.winColor; font.pixelSize: 14
                 Behavior on color { ColorAnimation { duration: 150 } } }
             ThemedTextField {
@@ -160,6 +166,7 @@ ColumnLayout {
             Text { Layout.alignment: Qt.AlignHCenter; color: root.app.fg; font.pixelSize: 15
                 text: root.correct + " of " + root.items.length + " correct (" + root.pct(root.correct, root.items.length) + "%) · best combo " + root.bestCombo }
             Text { Layout.alignment: Qt.AlignHCenter; visible: !!root.result && root.result.perfect; color: root.app.winColor; font { pixelSize: 16; weight: Font.DemiBold } text: "Perfect session! +10 XP bonus" }
+            Text { Layout.alignment: Qt.AlignHCenter; visible: root.crowned.length > 0; color: root.app.mistakeColor; font { pixelSize: 16; weight: Font.DemiBold } text: "★ Concept mastered: " + root.crowned.join(", ") + "  +20 XP" }
             ColumnLayout { Layout.fillWidth: true; spacing: 4
                 Rectangle { Layout.fillWidth: true; height: 12; radius: 6; color: root.app.line
                     Rectangle { height: parent.height; radius: 6; width: parent.width * root.barFill; color: root.status && root.status.met ? root.app.winColor : root.app.accent } }

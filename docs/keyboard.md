@@ -28,7 +28,7 @@ Navigation follows one rule: **Backspace goes back one level**, **Esc cancels**,
 | `t` / `o` / `z` / `p` / `r` | TV / openings / puzzles / profile / progress |
 | `g` | Drills and sparring |
 | `m` | Training modes (Woodpecker, calculation, visualization) |
-| `a` | Academy: course lessons (`1`) and concept library (`2`: `/` search, `a` area, `t` stage, Enter opens) |
+| `a` | Academy: path (`1`, opens at the current lesson), course list (`2`) and concept library (`3`: `/` search, `a` area, `t` stage, Enter opens) |
 | `e` | Quick session: 10–15 mixed items, then results (XP, combo, daily goal, streak) |
 | `j` `k`, Enter | Games in progress, then news |
 | `x` | Delete the selected analysis board or puzzle |
@@ -129,5 +129,6 @@ Type `:` and a command, then Enter.
 | `e2e4` | UCI |
 | `e7e8q` | Promotion |
 | Quick session | Type the move and Enter; `s` shows the answer and moves on; Enter / `n` for the next item; on the results screen Enter starts another |
-| Academy | `j`/`k` move, Enter opens or starts; concept card: `h`/`l` or arrows step the example, `[` `]` switch example, `1`-`9` follow a related concept, `s` start lesson, ⌫ back |
+| Academy path | `j`/`k` or arrows move along the nodes, Enter starts (a locked node says why), `r` reviews a cracked node, `c` jumps to the current lesson; the season screen closes with Enter |
+| Academy | `j`/`k` move, Enter opens or starts; concept card: `h`/`l` or arrows step the example, `[` `]` switch example, `1`-`9` follow a related concept, `s` start lesson, `r` review a cracked concept, ⌫ back |
 | Lesson | Click squares (tap, place, moves) or type a move; `1`-`9` choose; `h` next hint (costs credit); Enter/Space continue; ⌫ leave. A wrong answer can be retried twice; timed steps (Master) count down |

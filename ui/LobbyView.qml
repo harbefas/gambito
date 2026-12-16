@@ -19,6 +19,7 @@ Flickable {
     property var blog: null
     // Daily goal and streak (xp_status).
     property var xp: null
+    property var next: null                 // course_get: {current: {lesson, title}, due: [...]}
     property real xpFrac: xp ? Math.min(1, xp.today / Math.max(1, xp.goal)) : 0
     Behavior on xpFrac { NumberAnimation { duration: 700; easing.type: Easing.OutCubic } }
     property bool blogError: false
@@ -58,6 +59,7 @@ Flickable {
             if (cmd === "puzzle") { if (data) lobby.puzzle = data.puzzle; else lobby.puzzleError = true; }
             else if (cmd === "blog") { if (data) lobby.blog = data.blog; else lobby.blogError = true; }
             else if (cmd === "xp_status" && data) lobby.xp = data;
+            else if (cmd === "course_get" && data) lobby.next = data.course;
         }
     }
     function revealCursor() {
@@ -67,7 +69,7 @@ Flickable {
         if (y < contentY) contentY = y;
         else if (y + item.height > contentY + height) contentY = Math.min(contentHeight - height, y + item.height - height);
     }
-    Component.onCompleted: { app.send("puzzle"); app.send("blog"); app.send("xp_status"); }
+    Component.onCompleted: { app.send("puzzle"); app.send("blog"); app.send("xp_status"); app.send("course_get", {course: "xadrez"}); }
     // Tiling window managers give any pane size: the page scrolls when it can't fit, and its sections reflow.
     // Everything sized here reads only the pane (width, height), never content heights: see the layout loop fix.
     clip: true; contentWidth: width; contentHeight: page.height
@@ -128,6 +130,7 @@ Flickable {
                         text: lobby.xp ? lobby.xp.today + " / " + lobby.xp.goal + " XP today" + (lobby.xp.freezes ? " · " + lobby.xp.freezes + " freeze" + (lobby.xp.freezes > 1 ? "s" : "") : "") + (lobby.xp.repair ? " · repair: " + lobby.xp.repair.need + " XP restores " + lobby.xp.repair.restores : "") : "" }
                 }
                 Item { Layout.fillWidth: true }
+                ActionButton { objectName: "continueButton"; theme: lobby.app; compact: true; visible: !!lobby.next && (!!lobby.next.current || lobby.next.due.length > 0); label: lobby.width < 560 ? "" : lobby.next && lobby.next.due.length ? "Continue · " + lobby.next.due.length + " due" : "Continue"; icon: "↦"; hint: "a"; onClicked: lobby.app.view = "concepts" }
                 ActionButton { theme: lobby.app; compact: true; kind: "primary"; label: lobby.width < 440 ? "" : "Quick session"; icon: "▶"; hint: "e"; onClicked: lobby.app.view = "quick" }
             }
         }

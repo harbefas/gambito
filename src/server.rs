@@ -903,8 +903,8 @@ impl App {
             "xp_sync" => { self.xp_sync().await?; Ok(self.xp.lock().await.status(&clock)) }
             "quick_start" => {
                 let seed = clock.now_ms;
-                let cards = self.studies.lock().await.quick_cards(8); let puzzles = self.modes.lock().await.quick_puzzles(8, seed); let positions = self.training.lock().await.quick_positions(4, seed);
-                let mut lists = [cards, puzzles, positions].map(|l| l.into_iter()); let mut items = vec![];
+                let cards = self.studies.lock().await.quick_cards(8); let puzzles = self.modes.lock().await.quick_puzzles(8, seed); let positions = self.training.lock().await.quick_positions(4, seed); let due = self.course.due_positions(4, clock.now_ms).await;
+                let mut lists = [due, cards, puzzles, positions].map(|l| l.into_iter()); let mut items = vec![];
                 while items.len() < 12 { let before = items.len(); for l in lists.iter_mut() { if let Some(i) = l.next() && items.len() < 12 { items.push(i); } } if items.len() == before { break; } }
                 if items.is_empty() { bail!("Nothing to practise yet: import a puzzle set (m), add review cards (d) or import a placement test"); }
                 Ok(json!({"items": items, "status": self.xp.lock().await.status(&clock)}))
@@ -939,7 +939,7 @@ impl App {
         let id = req["game"].as_str().unwrap_or("");
         match req["cmd"].as_str().unwrap_or("") {
             cmd if cmd.starts_with("drill_") => self.drill(&req).await,
-            "course_list" | "course_get" | "concept_list" | "concept_get" | "lesson_start" | "lesson_finish" => self.course.handle(&req).await,
+            "course_list" | "course_get" | "course_review" | "course_season_seen" | "concept_list" | "concept_get" | "lesson_start" | "lesson_finish" => self.course.handle(&req).await,
             // A drill step is judged by the drills engine, never by the client: the daemon injects the session's outcome.
             "lesson_answer" => {
                 let mut req = req.clone();

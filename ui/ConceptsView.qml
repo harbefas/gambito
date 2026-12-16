@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// Academy: the course outline (stages, units, lessons) and the concept library (search, filters, live example boards,
+// Academy: the course path (PathView), the course outline (stages, units, lessons) and the concept library (search, filters, live example boards,
 // related concepts and backlinks). Lessons start in LessonView through app.lessonRequest.
 ColumnLayout {
     id: root
@@ -11,8 +11,8 @@ ColumnLayout {
     required property Item focusScope
     anchors.fill: parent
     spacing: 10
-    property string mode: "course"          // course | library | detail
-    property string listMode: "course"      // the list a detail goes back to
+    property string mode: "path"            // path | course | library | detail
+    property string listMode: "path"      // the list a detail goes back to
     property var courseData: null
     property var rows: []                   // course outline rows
     property var concepts: []
@@ -44,7 +44,7 @@ ColumnLayout {
         index = Math.max(0, out.findIndex(r => r.kind === "lesson"));
     }
     function loadConcepts() { send("concept_list", {area: area, stage: stage, search: search.text}); }
-    function setMode(m) { mode = m; listMode = m; index = m === "course" ? Math.max(0, rows.findIndex(r => r.kind === "lesson")) : 0; if (m === "library") loadConcepts(); }
+    function setMode(m) { mode = m; listMode = m; if (m === "path") { send("course_get", {course: "xadrez"}); return; } index = m === "course" ? Math.max(0, rows.findIndex(r => r.kind === "lesson")) : 0; if (m === "library") loadConcepts(); }
     function openConcept(id) { send("concept_get", {concept: id}); }
     function startLesson(req) { app.lessonRequest = req; app.view = "lesson"; }
     function move(d) {
@@ -79,6 +79,7 @@ ColumnLayout {
             const enter = event.key === Qt.Key_Return || event.key === Qt.Key_Enter;
             if (event.key === Qt.Key_Backspace) { if (root.mode === "detail") { root.mode = root.listMode; return true; } return false; }
             if (root.mode === "detail") {
+                if (key === "r" && root.detail.progress.cracked) { root.startLesson({review: root.detail.concept.id}); return true; }
                 if (key === "s" && root.detail.lessons.length) { root.startLesson({lesson: root.detail.lessons[0].id}); return true; }
                 if (event.key === Qt.Key_Right || key === "l") { root.setPly(root.ply + 1); return true; }
                 if (event.key === Qt.Key_Left || key === "h") { root.setPly(root.ply - 1); return true; }
@@ -86,8 +87,10 @@ ColumnLayout {
                 if (key >= "1" && key <= "9" && root.links[Number(key) - 1]) { root.openConcept(root.links[Number(key) - 1].id); return true; }
                 return false;
             }
-            if (key === "1") { root.setMode("course"); return true; }
-            if (key === "2") { root.setMode("library"); return true; }
+            if (key === "1") { root.setMode("path"); return true; }
+            if (key === "2") { root.setMode("course"); return true; }
+            if (key === "3") { root.setMode("library"); return true; }
+            if (root.mode === "path") return path.handleKey(key, event);
             if (key === "j" || event.key === Qt.Key_Down) { root.move(1); return true; }
             if (key === "k" || event.key === Qt.Key_Up) { root.move(-1); return true; }
             if (enter) { root.enter(); return true; }
@@ -104,12 +107,13 @@ ColumnLayout {
 
     PageHeader {
         theme: root.app; title: "Academy"
-        subtitle: root.mode === "detail" && root.detail ? root.detail.concept.name : root.mode === "course" ? "Course: lessons by stage." : "Concept library."
+        subtitle: root.mode === "detail" && root.detail ? root.detail.concept.name : root.mode === "path" ? "Path: lessons by season." : root.mode === "course" ? "Course: lessons by stage." : "Concept library."
         onBackRequested: root.app.navigateBack()
     }
     RowLayout { spacing: 6; visible: root.mode !== "detail"
-        ActionButton { theme: root.app; compact: true; kind: root.mode === "course" ? "primary" : "normal"; label: "Course"; hint: "1"; onClicked: root.setMode("course") }
-        ActionButton { theme: root.app; compact: true; kind: root.mode === "library" ? "primary" : "normal"; label: "Library"; hint: "2"; onClicked: root.setMode("library") }
+        ActionButton { theme: root.app; compact: true; kind: root.mode === "path" ? "primary" : "normal"; label: "Path"; hint: "1"; onClicked: root.setMode("path") }
+        ActionButton { theme: root.app; compact: true; kind: root.mode === "course" ? "primary" : "normal"; label: "Course"; hint: "2"; onClicked: root.setMode("course") }
+        ActionButton { theme: root.app; compact: true; kind: root.mode === "library" ? "primary" : "normal"; label: "Library"; hint: "3"; onClicked: root.setMode("library") }
         ThemedTextField {
             id: search
             objectName: "conceptSearch"
@@ -126,7 +130,7 @@ ColumnLayout {
 
     ListView {
         id: list
-        visible: root.mode !== "detail"; Layout.fillWidth: true; Layout.fillHeight: true; clip: true; spacing: 2
+        visible: root.mode === "course" || root.mode === "library"; Layout.fillWidth: true; Layout.fillHeight: true; clip: true; spacing: 2
         model: root.mode === "course" ? root.rows : root.concepts
         delegate: Rectangle {
             required property var modelData
@@ -145,6 +149,13 @@ ColumnLayout {
         }
     }
 
+    PathView {
+        id: path
+        visible: root.mode === "path"; Layout.fillWidth: true; Layout.fillHeight: true
+        app: root.app; focusScope: root.focusScope; course: root.courseData
+        onStart: request => root.startLesson(request)
+    }
+
     // Concept card
     RowLayout {
         visible: root.mode === "detail" && !!root.detail; Layout.fillWidth: true; Layout.fillHeight: true; spacing: 18
@@ -156,7 +167,7 @@ ColumnLayout {
         ColumnLayout {
             Layout.preferredWidth: 380; Layout.maximumWidth: 380; Layout.fillHeight: true; spacing: 8
             Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: root.app.muted; font.pixelSize: 12
-                text: root.detail ? (root.areaNames[root.detail.concept.area] || root.detail.concept.area) + " · stage " + root.detail.concept.stage + " · attempts " + root.detail.progress.attempts + ", correct " + root.detail.progress.correct : "" }
+                text: root.detail ? (root.areaNames[root.detail.concept.area] || root.detail.concept.area) + " · stage " + root.detail.concept.stage + " · attempts " + root.detail.progress.attempts + ", correct " + root.detail.progress.correct + " · mastery " + root.detail.progress.mastery + "/5" + (root.detail.progress.cracked ? " (cracked, due for review)" : "") : "" }
             Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: root.app.fg; font.pixelSize: 14; text: root.detail ? root.detail.concept.definition : "" }
             Text { Layout.fillWidth: true; visible: !!root.example; color: root.app.fg; font { pixelSize: 13; weight: Font.DemiBold }
                 text: root.example ? "Example " + (root.exIdx + 1) + " of " + root.detail.concept.examples.length + (root.example.caption ? " · " + root.example.caption : "") : "" }
@@ -174,6 +185,7 @@ ColumnLayout {
                     ActionButton { required property int index; required property var modelData; theme: root.app; compact: true; label: modelData.name; hint: String(index + 1); onClicked: root.openConcept(modelData.id) } }
             }
             ActionButton { theme: root.app; kind: "primary"; compact: true; visible: !!root.detail && root.detail.lessons.length > 0; label: "Start lesson"; hint: "s"; onClicked: root.startLesson({lesson: root.detail.lessons[0].id}) }
+            ActionButton { theme: root.app; compact: true; visible: !!root.detail && root.detail.progress.cracked; label: "Review"; hint: "r"; onClicked: root.startLesson({review: root.detail.concept.id}) }
             Item { Layout.fillHeight: true }
         }
     }

@@ -196,8 +196,18 @@ ColumnLayout {
             Text { Layout.alignment: Qt.AlignHCenter; color: root.app.accent; font { pixelSize: 44; weight: Font.Bold } text: "+" + root.xpShown + " XP" }
             Text { Layout.alignment: Qt.AlignHCenter; color: root.app.fg; font.pixelSize: 15; text: root.result ? root.result.correct + " of " + root.result.total + " correct (" + root.result.percent + "%)" : "" }
             Text { Layout.alignment: Qt.AlignHCenter; visible: !!root.result && root.result.perfect && !root.result.replay; color: root.app.winColor; font { pixelSize: 16; weight: Font.DemiBold } text: "Perfect lesson! +10 XP bonus" }
+            Text { Layout.alignment: Qt.AlignHCenter; visible: !!root.result && !!root.result.unit_completed; color: root.app.accent; font { pixelSize: 20; weight: Font.Bold }
+                text: root.result && root.result.unit_completed ? "Unit complete: " + root.result.unit_completed.title + "  +25 XP" : ""
+                SequentialAnimation on scale { running: root.phase === "done" && !!root.result && !!root.result.unit_completed; NumberAnimation { to: 1.2; duration: 240; easing.type: Easing.OutBack } NumberAnimation { to: 1.0; duration: 180 } } }
+            Text { Layout.alignment: Qt.AlignHCenter; visible: !!root.result && root.result.mastered.length > 0; color: root.app.mistakeColor; font { pixelSize: 18; weight: Font.Bold }
+                text: root.result && root.result.mastered.length ? "★ Concept mastered: " + root.result.concepts.filter(c => root.result.mastered.indexOf(c.id) >= 0).map(c => c.name).join(", ") + "  +20 XP" : ""
+                SequentialAnimation on scale { running: root.phase === "done" && !!root.result && root.result.mastered.length > 0; NumberAnimation { to: 1.2; duration: 240; easing.type: Easing.OutBack } NumberAnimation { to: 1.0; duration: 180 } } }
+            Text { Layout.alignment: Qt.AlignHCenter; visible: !!root.result && root.result.review; color: root.app.fg; font.pixelSize: 14
+                text: root.result && root.result.review ? (root.result.percent >= 80 ? "Reviewed: mastery restored." : "Not quite: the concept loses a level. Try again soon.") : "" }
+            Text { Layout.alignment: Qt.AlignHCenter; visible: !!root.result && !root.result.review && root.result.concepts.length > 0; color: root.app.muted; font.pixelSize: 12
+                text: root.result ? root.result.concepts.map(c => c.name + " " + c.mastery + "/5").join(" · ") : "" }
             Text { Layout.alignment: Qt.AlignHCenter; visible: !!root.result && root.result.replay; color: root.app.muted; font.pixelSize: 13; text: "Replay: full XP is only earned the first time." }
-            ActionButton { Layout.alignment: Qt.AlignHCenter; theme: root.app; kind: "primary"; label: "Back to the course"; hint: "Enter"; onClicked: root.app.view = "concepts" }
+            ActionButton { Layout.alignment: Qt.AlignHCenter; theme: root.app; kind: "primary"; label: "Back to the path"; hint: "Enter"; onClicked: root.app.view = "concepts" }
         }
     }
     Text { visible: root.phase === "error"; Layout.fillWidth: true; Layout.fillHeight: true; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; wrapMode: Text.WordWrap; color: root.app.muted; font.pixelSize: 15; text: root.message }

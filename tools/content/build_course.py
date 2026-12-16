@@ -20,6 +20,15 @@ gen, out = Path(sys.argv[1]), Path(sys.argv[2])
 pack_dir = Path(sys.argv[3]) if len(sys.argv) > 3 else None
 AREAS = ["tactic", "mate", "endgame"]
 AREA_NAME = {"tactic": "Táticas", "mate": "Padrões de mate", "endgame": "Finais"}
+# Season (era of chess history) of each stage; stages 5 and 6 have no units yet.
+SEASONS = {
+    1: ("Era Romântica", "Meados do século XIX: Paul Morphy e Adolf Anderssen jogavam ataques abertos, gambitos e sacrifícios, como a Partida Imortal de Anderssen contra Kieseritzky, em 1851. Morphy venceu os principais mestres da Europa em 1858-59."),
+    2: ("Steinitz e a escola posicional", "Wilhelm Steinitz foi o primeiro campeão mundial oficial, em 1886. Ele mostrou que pequenas vantagens de posição se acumulam e que o ataque só funciona quando a posição o justifica."),
+    3: ("Hipermodernos", "Nos anos 1920, Aron Nimzowitsch e Richard Réti passaram a controlar o centro à distância, com peças, em vez de ocupá-lo com peões. Daí vêm a Defesa Nimzo-Índia e a Abertura Réti."),
+    4: ("Escola soviética", "Depois da Revolução de 1917, o xadrez virou assunto de Estado na URSS, com escolas e treinadores. Mikhail Botvinnik, campeão mundial a partir de 1948, foi o símbolo da preparação rigorosa e da análise profunda."),
+    5: ("Fischer e a Guerra Fria", "Em 1972, em Reykjavik, Bobby Fischer venceu Boris Spassky e encerrou o domínio soviético no título mundial, em um match visto como um duelo da Guerra Fria."),
+    6: ("Era dos engines", "Em 1997, Garry Kasparov perdeu um match para o computador Deep Blue. Em 2017, o AlphaZero aprendeu xadrez jogando contra si mesmo e surpreendeu os mestres com seu estilo."),
+}
 STAGES = {1: "Etapa 1 — Fundamentos", 2: "Etapa 2 — Tática sólida e repertório", 3: "Etapa 3 — Estratégia e cálculo", 4: "Etapa 4 — Expert"}
 RESULT = {"white": "Brancas ganham", "draw": "Empate", "black": "Pretas ganham"}
 
@@ -666,7 +675,8 @@ units, stages = {}, {}
 for k, ids in sorted(order_of_lessons.items()):
     units[k] = {"id": UNIT(k), "title": UNIT_TITLE[k], "lessons": ids}
 for (st, _), u in units.items():
-    stages.setdefault(st, {"id": str(st), "title": STAGES[st], "units": []})["units"].append(u)
+    stages.setdefault(st, {"id": str(st), "title": STAGES[st], "season": SEASONS[st][0], "intro": SEASONS[st][1], "units": []})["units"].append(u)
+for st in SEASONS: stages.setdefault(st, {"id": str(st), "title": f"Etapa {st}", "season": SEASONS[st][0], "intro": SEASONS[st][1], "units": []})
 course = {"id": "xadrez", "title": "Xadrez — do zero ao GM", "description": "Táticas, padrões de mate e finais em três níveis (Aprender, Praticar, Dominar), com lições de contraste, checkpoints por unidade, dicas e exemplos reais do Lichess e posições verificadas na tablebase.",
           "stages": [stages[k] for k in sorted(stages)]}
 out.mkdir(parents=True, exist_ok=True)
