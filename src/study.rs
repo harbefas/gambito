@@ -225,6 +225,11 @@ fn file_path(value: &str) -> Result<PathBuf> {
     let path=if value.starts_with("file:") {reqwest::Url::parse(value)?.to_file_path().map_err(|_|anyhow::anyhow!("Choose a local file"))?} else {PathBuf::from(value)};
     ensure!(path.extension().is_some_and(|s|s.eq_ignore_ascii_case("pgn")),"Choose a .pgn file"); Ok(path)
 }
+/// Read-only access for the training module: a header and the moves played from the root (main line first).
+impl Chapter {
+    pub fn header(&self,key: &str) -> Option<&str> { self.headers.get(key).map(String::as_str) }
+    pub fn root_moves(&self) -> Vec<(String,String)> { self.nodes[0].children.iter().map(|c|(self.nodes[*c].uci.clone(),self.nodes[*c].san.clone())).collect() }
+}
 impl Library {
     pub fn load(path: &Path) -> Result<Self> {
         if !path.exists() {return Ok(Self {version:1,next_id:1,..Self::default()});}
@@ -273,6 +278,7 @@ impl Library {
         json!({"books":self.books,"chapters":self.chapters.iter().map(Chapter::summary).collect::<Vec<_>>(),"due":due,"session":self.session,
             "stats":{"reviews":self.reviews.len(),"today":self.reviews.iter().filter(|r|now.saturating_sub(r.at)<DAY).count(),"sessions":self.sessions.len(),"topics":topics.into_iter().map(|(topic,(again,total))|json!({"topic":topic,"again":again,"total":total})).collect::<Vec<_>>()}})
     }
+    pub fn review_times(&self) -> Vec<u64> { self.reviews.iter().map(|r|r.at).collect() }
     pub fn capture(&mut self,game: &Game,ply: usize,book: &str) -> Result<Value> {
         let book=if book.is_empty() {if let Some(b)=self.books.iter().find(|b|b.title=="My games") {b.id.clone()} else {self.book("My games")}} else {book.into()};
         let mut ch=parse_pgn(&game.pgn()?)?.remove(0); ch.title=format!("{} × {}",game.white,game.black);ch.tags="My games".into();ch.bookmark=ply.min(game.moves.len());

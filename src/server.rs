@@ -36,6 +36,7 @@ pub struct App {
     state: Mutex<State>,
     studies: Mutex<crate::study::Library>,
     drills: crate::drills::Drills,
+    training: Mutex<crate::training::Store>,
     api: RwLock<Option<Api>>,
     tx: broadcast::Sender<Value>,
     streams: Mutex<BTreeMap<String, JoinHandle<()>>>,
@@ -869,6 +870,10 @@ impl App {
         }
     }
 
+    /// Finished games the user played (and solved puzzles), for the training log.
+    async fn finished_games(&self) -> Vec<Game> {
+        self.state.lock().await.games.values().filter(|g| !g.analysis && !matches!(g.status.as_str(), "started" | "created")).cloned().collect()
+    }
     async fn command(
         self: &Arc<Self>,
         req: Value,
@@ -925,6 +930,18 @@ impl App {
                     }
                 }
                 Ok(reply)
+            }
+            cmd if cmd.starts_with("train_") => {
+                let games = self.finished_games().await;
+                let reviews = self.studies.lock().await.review_times();
+                let mut t = self.training.lock().await;
+                let before = t.clone();
+                let result = t.handle(&req, &games, &reviews).and_then(|v| {
+                    if !matches!(cmd, "train_test_list" | "train_test_results") { t.save(&crate::data_dir().join("training.json"))?; }
+                    Ok(v)
+                });
+                if result.is_err() { *t = before; }
+                result
             }
             cmd if cmd.starts_with("study_") => {
                 let captured = if cmd == "study_capture" {
@@ -2323,6 +2340,7 @@ pub async fn run() -> Result<()> {
             challenges: BTreeMap::new(),
         }),
         studies: Mutex::new(crate::study::Library::load(&crate::data_dir().join("studies.json"))?),
+        training: Mutex::new(crate::training::Store::load(&crate::data_dir().join("training.json"))?),
         api: RwLock::new(None),
         tx,
         streams: Mutex::new(BTreeMap::new()),
@@ -2345,6 +2363,16 @@ pub async fn run() -> Result<()> {
             }
         });
     }
+    // Keeps the training log (games, puzzles, mistakes) current even when the progress page stays closed.
+    let a = app.clone();
+    tokio::spawn(async move {
+        loop {
+            tokio::time::sleep(Duration::from_secs(60)).await;
+            let games = a.finished_games().await;
+            let mut t = a.training.lock().await;
+            if t.record(&games) { let _ = t.save(&crate::data_dir().join("training.json")); }
+        }
+    });
     eprintln!("Gambito listening on {}", path.display());
     let mut term = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;
     loop {

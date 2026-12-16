@@ -1,0 +1,40 @@
+[Event "SAMPLE 1 - back-rank mate in 1"]
+[Test "Sample"]
+[Area "tactics"]
+[SetUp "1"]
+[FEN "6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1"]
+
+1. Ra8# *
+
+[Event "SAMPLE 2 - mate in 1 as Black"]
+[Test "Sample"]
+[Area "tactics"]
+[SetUp "1"]
+[FEN "3r2k1/8/8/8/8/8/5PPP/6K1 b - - 0 1"]
+
+1... Rd1# *
+
+[Event "SAMPLE 3 - queen and king mate in 1"]
+[Test "Sample"]
+[Area "calculation"]
+[TimeLimit "60"]
+[SetUp "1"]
+[FEN "7k/8/6K1/8/8/8/8/5Q2 w - - 0 1"]
+
+1. Qf8# *
+
+[Event "SAMPLE 4 - K+P, king in front of the pawn"]
+[Test "Sample"]
+[Area "endgame"]
+[SetUp "1"]
+[FEN "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1"]
+
+1. Kd6 (1. Kf6) *
+
+[Event "SAMPLE 5 - develop a piece"]
+[Test "Sample"]
+[Area "opening"]
+[SetUp "1"]
+[FEN "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3"]
+
+1. Bb5 (1. Bc4) (1. d4) *

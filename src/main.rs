@@ -5,6 +5,7 @@ mod game;
 mod lichess;
 mod server;
 mod study;
+mod training;
 mod update;
 
 use anyhow::{Context, Result, bail};
