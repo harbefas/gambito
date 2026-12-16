@@ -390,7 +390,7 @@ Scope {
                 if (cmd === "eval" && (e.request_id !== evalRequest || !engineOn || !engineAllowed)) return;
                 if (!e.ok && cmd === "eval") { evalData = {error: e.error}; evalPending = false; return; }
                 if (["broadcasts", "broadcast_tournament", "broadcast_round", "broadcast_game"].includes(cmd)) { broadcastReply(e.request_id, cmd, e.ok ? e.data : null, e.ok ? "" : e.error); return; }
-                if (["profile", "perf", "history", "puzzle", "blog", "tv_channels", "crosstable", "puzzle_themes", "puzzle_dashboard"].includes(cmd) || cmd.startsWith("study_") || cmd.startsWith("drill_") || cmd.startsWith("train_")) { replied(cmd, e.ok ? e.data : null, e.ok ? "" : e.error); if (!e.ok && ["profile", "perf", "history"].includes(cmd)) tell(e.error, true); return; }
+                if (["profile", "perf", "history", "puzzle", "blog", "tv_channels", "crosstable", "puzzle_themes", "puzzle_dashboard"].includes(cmd) || ["study_", "drill_", "train_", "course_", "concept_", "lesson_", "quick_", "xp_"].some(p => cmd.startsWith(p))) { replied(cmd, e.ok ? e.data : null, e.ok ? "" : e.error); if (!e.ok && ["profile", "perf", "history"].includes(cmd)) tell(e.error, true); return; }
                 if (cmd === "tv_watch" || cmd === "tv_stop") return;
                 // Only the latest request counts: replies for positions already left are dropped.
                 if (cmd === "explorer") {
