@@ -26,6 +26,7 @@ Navigation follows one rule: **Backspace goes back one level**, **Esc cancels**,
 | `s` / `c` | Find opponent / play computer |
 | `l` | Sign in, or sign out (Enter confirms) |
 | `t` / `o` / `z` / `p` | TV / openings / puzzles / profile |
+| `g` | Drills and sparring |
 | `j` `k`, Enter | Games in progress, then news |
 | `x` | Delete the selected analysis board or puzzle |
 | `v` / `y` / `u` | Puzzle of the day: show move / retry / open on the board |
@@ -76,6 +77,7 @@ Navigation follows one rule: **Backspace goes back one level**, **Esc cancels**,
 | Tournaments (in TV) | `j` `k` select, Enter open, Backspace back, `r` refresh, `a` analysis copy, `L` lichess.org; Backspace from the tournament list returns to TV channels |
 | Openings | Arrows or `hjkl` pick, Enter play, Backspace back (lobby at the starting position), Home start, `a` analyse, `m` database, `s` `r` filters, `1` `2` tabs |
 | Puzzles | `[` `]` category, arrows or `hjkl` pick, Enter start, `d` difficulty |
+| Drills | `j` `k` pick, Enter open or start, `n` next due, `e` classic endgames, `p` spar, `m` type FEN / move; in a drill `y` retry, `n` next, `r` give up, `a` analyse, `s` save to study |
 | Profile | `1`–`4` tabs, `j` `k` select, Enter open, `s` `r` `o` filters, `x` delete board, `l` sign out |
 | Study | `j` `k` select, Enter open, `e` starter chapters, `s` session, `m` add move, `r` review, `t` train (guess the move), `v` reveal, `a` analyse |
 

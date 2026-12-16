@@ -85,6 +85,18 @@ On the board, the opponent's replies play automatically and wrong moves are refu
 
 When you're signed in, puzzles come from your account and each result is sent to Lichess once, so it counts toward your puzzle rating. A puzzle solved with no mistakes counts as a win; a wrong move or showing the solution counts as a loss.
 
+## Drills and sparring
+
+`g` opens the drills. A drill is a position, your side and a goal; you play it out against a dedicated local Stockfish (full strength, its own process) and the daemon judges the result. `e` loads the classic endgames (K+Q, K+R, Lucena, Philidor, K+P opposition). Enter opens a set, then a drill; `n` starts the next due one (failed drills first, then new ones, then those still learning). A drill passed twice in a row is mastered.
+
+- **win**: checkmate wins. A drill that starts with pawns is also won when every pawn is gone and the engine rates your side at +6.00 or better after your move (Lucena, K+P: promotion counts). Drawn results, being mated or running out of moves fail it.
+- **draw**: stalemate, insufficient material, threefold repetition or the fifty-move rule succeed; so does reaching the move limit with the engine eval within ±1.0. Being mated or a worse eval at the limit fail.
+- **play** (sparring): no judging. The side panel on the drills page starts any FEN against a weakened engine (`UCI_Elo`, 1320-3190); `a` opens the game as an analysis board and `s` saves it as a study chapter.
+
+Click or type moves (`m`); `y` retries, `n` goes to the next drill, `r` gives up (counts as failed). Attempts are stored in `drills.json`.
+
+Import a set from PGN, one game per drill, with `[FEN]`, `[Goal "win|draw|play"]`, `[Side "white|black"]` and optionally `[Moves "40"]`, `[Elo "1500"]`, `[Title]`, `[Source]`; `[Event]` names the set. See `examples/drills-classics.pgn`.
+
 ## Lichess TV
 
 `t` opens every TV channel: Top rated, Bullet, Blitz, Rapid, Classical, UltraBullet, Bot and Computer. You get a large live board, the players' head-to-head score and the move list. `j`/`k` switch channels, Enter opens the game on Gambito's own board (as a spectator; the engine and analysis boards work), and `L` opens it on lichess.org. The stream replays the game from the start and continues live to the result.

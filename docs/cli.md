@@ -55,6 +55,8 @@ The daemon listens on `$XDG_RUNTIME_DIR/gambito/socket`. Each line is a UTF-8 JS
 
 **Evaluation.** `eval` accepts `"depth": 30` (1–245). With `"stream": true`, the requesting connection receives `{"type": "eval", ...}` events with the same `request_id` before the final reply. Each carries the game ID (`for`), ply, score, depth, target depth and principal variation. `cancel_eval` stops that connection's search, and a new `eval` request replaces it. Clients should discard updates for superseded requests.
 
+**Drills.** `drill_examples`, `drill_import` (`pgn` or `path`, optional `title`), `drill_sets`, `drill_set` (`set`), `drill_next` (`set`), `drill_delete`, `drill_start` (`drill` id, or `fen`/`side`/`goal`/`moves`/`elo`/`skill` for sparring), `drill_move` (`session`, `notation`: SAN or UCI), `drill_resign`, `drill_state`, `drill_close`, `drill_analyse` (returns a `game` id) and `drill_study`. `GAMBITO_DRILL_MOVETIME` (ms) sets the engine's thinking time.
+
 The daemon never executes shell commands from the protocol.
 
 ## Environment
@@ -63,7 +65,7 @@ The daemon never executes shell commands from the protocol.
 |---|---|
 | `GAMBITO_SOCKET` | Use another socket path (its directory must be mode 0700) |
 | `GAMBITO_GAME` | Initial game id for the Qt host |
-| `GAMBITO_STOCKFISH` | Engine executable (default `stockfish` on `PATH`) |
+| `GAMBITO_STOCKFISH` | Engine executable (analysis and drills) (default `stockfish` on `PATH`) |
 | `QT_QUICK_BACKEND` | `gambito open` defaults to `software`, which saves about 30 MB per window; set it to override |
 | `GAMBITO_API_URL` | Loopback-only Lichess API for tests |
 

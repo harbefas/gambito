@@ -1,4 +1,5 @@
 mod broadcast;
+mod drills;
 mod engine;
 mod game;
 mod lichess;

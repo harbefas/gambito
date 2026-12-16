@@ -35,6 +35,7 @@ struct State {
 pub struct App {
     state: Mutex<State>,
     studies: Mutex<crate::study::Library>,
+    drills: crate::drills::Drills,
     api: RwLock<Option<Api>>,
     tx: broadcast::Sender<Value>,
     streams: Mutex<BTreeMap<String, JoinHandle<()>>>,
@@ -842,6 +843,32 @@ impl App {
         }
     }
 
+    /// Drill commands; the played game becomes an analysis board or a study chapter here because both live in other stores.
+    async fn drill(&self, req: &Value) -> Result<Value> {
+        let session = req["session"].as_str().unwrap_or("");
+        match req["cmd"].as_str().unwrap_or("") {
+            "drill_analyse" => {
+                let mut s = self.state.lock().await;
+                let mut n = now_ms();
+                while s.games.contains_key(&format!("analysis-{n}")) { n += 1; }
+                let id = format!("analysis-{n}");
+                s.games.insert(id.clone(), self.drills.game(session, id.clone()).await?);
+                if let Err(e) = Self::save(&s) { s.games.remove(&id); return Err(e); }
+                self.publish(&s);
+                Ok(json!({"game":id}))
+            }
+            "drill_study" => {
+                let game = self.drills.game(session, "drill-study".into()).await?;
+                let mut studies = self.studies.lock().await;
+                let before = studies.clone();
+                let result = studies.capture(&game, game.moves.len(), req["book"].as_str().unwrap_or("")).and_then(|v| { studies.save(&crate::data_dir().join("studies.json"))?; Ok(v) });
+                if result.is_err() { *studies = before; }
+                result
+            }
+            _ => self.drills.handle(req).await,
+        }
+    }
+
     async fn command(
         self: &Arc<Self>,
         req: Value,
@@ -849,6 +876,7 @@ impl App {
     ) -> Result<Value> {
         let id = req["game"].as_str().unwrap_or("");
         match req["cmd"].as_str().unwrap_or("") {
+            cmd if cmd.starts_with("drill_") => self.drill(&req).await,
             "study_analyse" => {
                 let fen = {
                     let studies = self.studies.lock().await;
@@ -2303,6 +2331,7 @@ pub async fn run() -> Result<()> {
         login_task: Mutex::new(None),
         reload_lock: Mutex::new(()),
         engine: Default::default(),
+        drills: crate::drills::Drills::load(crate::data_dir().join("drills.json"))?,
         history: Mutex::new(BTreeMap::new()),
         watchers: Mutex::new(BTreeMap::new()),
         profile_cache: Mutex::new(BTreeMap::new()),
