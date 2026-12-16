@@ -1,0 +1,179 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+// Academy: the course outline (stages, units, lessons) and the concept library (search, filters, live example boards,
+// related concepts and backlinks). Lessons start in LessonView through app.lessonRequest.
+ColumnLayout {
+    id: root
+    objectName: "conceptsView"
+    required property var app
+    required property Item focusScope
+    anchors.fill: parent
+    spacing: 10
+    property string mode: "course"          // course | library | detail
+    property string listMode: "course"      // the list a detail goes back to
+    property var courseData: null
+    property var rows: []                   // course outline rows
+    property var concepts: []
+    property var areas: []
+    property string area: ""
+    property int stage: 0
+    property int index: 0
+    property var detail: null
+    property int exIdx: 0
+    property int ply: 0
+    property string error: ""
+    readonly property bool typing: search.activeFocus
+    readonly property var example: detail && detail.concept.examples.length ? detail.concept.examples[exIdx] : null
+    readonly property var links: detail ? detail.related.concat(detail.backlinks.filter(b => !detail.related.some(r => r.id === b.id))) : []
+    readonly property var areaNames: ({tactic: "Tactics", mate: "Mate patterns", endgame: "Endgames"})
+
+    function send(cmd, data) { return app.send(cmd, data || {}); }
+    function buildRows() {
+        const out = [];
+        for (const s of courseData.stages) {
+            out.push({kind: "stage", title: s.title});
+            for (const u of s.units) {
+                out.push({kind: "unit", title: u.title});
+                for (const l of u.lessons) out.push({kind: "lesson", id: l.id, title: l.title, steps: l.steps, completed: l.completed, best: l.best});
+            }
+        }
+        rows = out;
+        index = Math.max(0, out.findIndex(r => r.kind === "lesson"));
+    }
+    function loadConcepts() { send("concept_list", {area: area, stage: stage, search: search.text}); }
+    function setMode(m) { mode = m; listMode = m; index = m === "course" ? Math.max(0, rows.findIndex(r => r.kind === "lesson")) : 0; if (m === "library") loadConcepts(); }
+    function openConcept(id) { send("concept_get", {concept: id}); }
+    function startLesson(req) { app.lessonRequest = req; app.view = "lesson"; }
+    function move(d) {
+        const n = mode === "course" ? rows.length : concepts.length; if (!n) return;
+        let i = index;
+        do { i += d; } while (mode === "course" && i >= 0 && i < n && rows[i].kind !== "lesson");
+        if (i >= 0 && i < n) index = i;
+        list.positionViewAtIndex(index, ListView.Contain);
+    }
+    function enter() {
+        if (mode === "course") { const r = rows[index]; if (r && r.kind === "lesson") startLesson({lesson: r.id}); }
+        else if (mode === "library" && concepts[index]) openConcept(concepts[index].id);
+    }
+    function cycleArea() { const all = [""].concat(areas); area = all[(all.indexOf(area) + 1) % all.length]; index = 0; loadConcepts(); }
+    function cycleStage() { stage = (stage + 1) % 5; index = 0; loadConcepts(); }
+    function setPly(p) { if (example) ply = Math.max(0, Math.min(example.solution.length, p)); }
+    function pct(c) { return c.attempts ? Math.round(100 * c.correct / c.attempts) + "%" : "—"; }
+
+    Connections {
+        target: root.app
+        function onReplied(cmd, d, failure) {
+            if (cmd !== "course_get" && cmd !== "concept_list" && cmd !== "concept_get") return;
+            if (failure) { root.error = failure; return; }
+            root.error = "";
+            if (cmd === "course_get") { root.courseData = d.course; root.buildRows(); if (d.errors.length) root.error = d.errors.length + " content problem(s): " + d.errors[0]; }
+            else if (cmd === "concept_list") { root.concepts = d.concepts; root.areas = d.areas; if (root.index >= d.concepts.length) root.index = 0; }
+            else { root.detail = d; root.exIdx = 0; root.ply = 0; root.mode = "detail"; }
+        }
+    }
+    Component.onCompleted: {
+        app.viewKeys = (key, event) => {
+            const enter = event.key === Qt.Key_Return || event.key === Qt.Key_Enter;
+            if (event.key === Qt.Key_Backspace) { if (root.mode === "detail") { root.mode = root.listMode; return true; } return false; }
+            if (root.mode === "detail") {
+                if (key === "s" && root.detail.lessons.length) { root.startLesson({lesson: root.detail.lessons[0].id}); return true; }
+                if (event.key === Qt.Key_Right || key === "l") { root.setPly(root.ply + 1); return true; }
+                if (event.key === Qt.Key_Left || key === "h") { root.setPly(root.ply - 1); return true; }
+                if (key === "]" || key === "[") { const n = root.detail.concept.examples.length; if (n) { root.exIdx = (root.exIdx + (key === "]" ? 1 : n - 1)) % n; root.ply = 0; } return true; }
+                if (key >= "1" && key <= "9" && root.links[Number(key) - 1]) { root.openConcept(root.links[Number(key) - 1].id); return true; }
+                return false;
+            }
+            if (key === "1") { root.setMode("course"); return true; }
+            if (key === "2") { root.setMode("library"); return true; }
+            if (key === "j" || event.key === Qt.Key_Down) { root.move(1); return true; }
+            if (key === "k" || event.key === Qt.Key_Up) { root.move(-1); return true; }
+            if (enter) { root.enter(); return true; }
+            if (root.mode === "library") {
+                if (key === "/") { search.forceActiveFocus(); return true; }
+                if (key === "a") { root.cycleArea(); return true; }
+                if (key === "t") { root.cycleStage(); return true; }
+            }
+            return false;
+        };
+        send("course_get", {course: "xadrez"});
+    }
+    Component.onDestruction: if (app.viewKeys) app.viewKeys = null
+
+    PageHeader {
+        theme: root.app; title: "Academy"
+        subtitle: root.mode === "detail" && root.detail ? root.detail.concept.name : root.mode === "course" ? "Course: lessons by stage." : "Concept library."
+        onBackRequested: root.app.navigateBack()
+    }
+    RowLayout { spacing: 6; visible: root.mode !== "detail"
+        ActionButton { theme: root.app; compact: true; kind: root.mode === "course" ? "primary" : "normal"; label: "Course"; hint: "1"; onClicked: root.setMode("course") }
+        ActionButton { theme: root.app; compact: true; kind: root.mode === "library" ? "primary" : "normal"; label: "Library"; hint: "2"; onClicked: root.setMode("library") }
+        ThemedTextField {
+            id: search
+            objectName: "conceptSearch"
+            visible: root.mode === "library"; Layout.preferredWidth: 220; theme: root.app; placeholderText: "Search (/)"
+            onTextEdited: root.loadConcepts()
+            Keys.onEscapePressed: event => { focus = false; root.focusScope.forceActiveFocus(); event.accepted = true; }
+            Keys.onReturnPressed: { focus = false; root.focusScope.forceActiveFocus(); }
+        }
+        ActionButton { theme: root.app; compact: true; visible: root.mode === "library"; label: root.area ? root.areaNames[root.area] || root.area : "All areas"; hint: "a"; onClicked: root.cycleArea() }
+        ActionButton { theme: root.app; compact: true; visible: root.mode === "library"; label: root.stage ? "Stage " + root.stage : "All stages"; hint: "t"; onClicked: root.cycleStage() }
+        Item { Layout.fillWidth: true }
+    }
+    Text { visible: !!root.error; Layout.fillWidth: true; wrapMode: Text.WordWrap; color: root.app.danger; font.pixelSize: 12; text: root.error }
+
+    ListView {
+        id: list
+        visible: root.mode !== "detail"; Layout.fillWidth: true; Layout.fillHeight: true; clip: true; spacing: 2
+        model: root.mode === "course" ? root.rows : root.concepts
+        delegate: Rectangle {
+            required property var modelData
+            required property int index
+            readonly property bool header: root.mode === "course" && modelData.kind !== "lesson"
+            width: list.width; height: header ? 30 : 38; radius: 8
+            color: !header && index === root.index ? root.app.raised : "transparent"
+            border.width: !header && index === root.index ? 1 : 0; border.color: root.app.line
+            Text { anchors { left: parent.left; leftMargin: header && modelData.kind === "unit" ? 18 : 12; verticalCenter: parent.verticalCenter } color: header ? (modelData.kind === "stage" ? root.app.fg : root.app.muted) : root.app.fg
+                font { pixelSize: header ? 13 : 14; weight: header ? Font.DemiBold : Font.Normal }
+                text: header ? modelData.title : modelData.title || modelData.name }
+            Text { anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } color: root.app.muted; font.pixelSize: 12
+                text: header ? "" : root.mode === "course" ? (modelData.completed ? "✓ " + modelData.best + "% · " : "") + modelData.steps + " steps"
+                    : (root.areaNames[modelData.area] || modelData.area) + " · stage " + modelData.stage + " · " + modelData.examples + " ex · " + root.pct(modelData) }
+            MouseArea { anchors.fill: parent; enabled: !header; onClicked: { root.index = index; root.focusScope.forceActiveFocus(); root.enter(); } }
+        }
+    }
+
+    // Concept card
+    RowLayout {
+        visible: root.mode === "detail" && !!root.detail; Layout.fillWidth: true; Layout.fillHeight: true; spacing: 18
+        StudyBoard {
+            Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumWidth: 220
+            app: root.app; fen: root.example ? root.example.fens[root.ply] : ""
+            flipped: !!root.example && root.example.fens[0].split(" ")[1] === "b"
+        }
+        ColumnLayout {
+            Layout.preferredWidth: 380; Layout.maximumWidth: 380; Layout.fillHeight: true; spacing: 8
+            Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: root.app.muted; font.pixelSize: 12
+                text: root.detail ? (root.areaNames[root.detail.concept.area] || root.detail.concept.area) + " · stage " + root.detail.concept.stage + " · attempts " + root.detail.progress.attempts + ", correct " + root.detail.progress.correct : "" }
+            Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: root.app.fg; font.pixelSize: 14; text: root.detail ? root.detail.concept.definition : "" }
+            Text { Layout.fillWidth: true; visible: !!root.example; color: root.app.fg; font { pixelSize: 13; weight: Font.DemiBold }
+                text: root.example ? "Example " + (root.exIdx + 1) + " of " + root.detail.concept.examples.length + (root.example.caption ? " · " + root.example.caption : "") : "" }
+            Text { Layout.fillWidth: true; visible: !!root.example; wrapMode: Text.WordWrap; color: root.app.muted; font { family: root.app.mono; pixelSize: 12 }
+                text: root.example ? root.example.solution.map((m, i) => (i === root.ply - 1 ? "[" + m + "]" : m)).join(" ") + (root.example.source ? "\n" + root.example.source : "") : "" }
+            Text { Layout.fillWidth: true; visible: !!root.detail && !root.detail.concept.examples.length; wrapMode: Text.WordWrap; color: root.app.muted; font.pixelSize: 12; text: "No examples yet." + (root.detail && root.detail.concept.study ? " Study: " + root.detail.concept.study : "") }
+            RowLayout { spacing: 6; visible: !!root.example
+                ActionButton { theme: root.app; compact: true; label: "◀"; hint: "h"; onClicked: root.setPly(root.ply - 1) }
+                ActionButton { theme: root.app; compact: true; label: "▶"; hint: "l"; onClicked: root.setPly(root.ply + 1) }
+                ActionButton { theme: root.app; compact: true; label: "Example"; hint: "]"; onClicked: { const n = root.detail.concept.examples.length; root.exIdx = (root.exIdx + 1) % n; root.ply = 0; } }
+            }
+            Text { Layout.fillWidth: true; visible: root.links.length > 0; color: root.app.muted; font.pixelSize: 12; text: "Related and linked from" }
+            Flow { Layout.fillWidth: true; spacing: 6
+                Repeater { model: root.links
+                    ActionButton { required property int index; required property var modelData; theme: root.app; compact: true; label: modelData.name; hint: String(index + 1); onClicked: root.openConcept(modelData.id) } }
+            }
+            ActionButton { theme: root.app; kind: "primary"; compact: true; visible: !!root.detail && root.detail.lessons.length > 0; label: "Start lesson"; hint: "s"; onClicked: root.startLesson({lesson: root.detail.lessons[0].id}) }
+            Item { Layout.fillHeight: true }
+        }
+    }
+}

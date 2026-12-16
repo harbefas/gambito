@@ -36,6 +36,7 @@ pub struct App {
     state: Mutex<State>,
     studies: Mutex<crate::study::Library>,
     drills: crate::drills::Drills,
+    course: crate::course::Courses,
     training: Mutex<crate::training::Store>,
     modes: Mutex<crate::modes::Training>,
     xp: Mutex<crate::xp::Ledger>,
@@ -938,6 +939,17 @@ impl App {
         let id = req["game"].as_str().unwrap_or("");
         match req["cmd"].as_str().unwrap_or("") {
             cmd if cmd.starts_with("drill_") => self.drill(&req).await,
+            "course_list" | "course_get" | "concept_list" | "concept_get" | "lesson_start" | "lesson_finish" => self.course.handle(&req).await,
+            // A drill step is judged by the drills engine, never by the client: the daemon injects the session's outcome.
+            "lesson_answer" => {
+                let mut req = req.clone();
+                if let Some(o) = req["answer"].as_object_mut() { o.remove("drill_outcome"); }
+                if let Some(session) = req["answer"]["drill_session"].as_str() {
+                    let state = self.drills.handle(&json!({"cmd":"drill_state","session":session})).await?;
+                    if let Some(o) = state["result"]["outcome"].as_str() { req["answer"]["drill_outcome"] = json!(o); }
+                }
+                self.course.handle(&req).await
+            }
             "study_analyse" => {
                 let fen = {
                     let studies = self.studies.lock().await;
@@ -2430,6 +2442,7 @@ pub async fn run() -> Result<()> {
         reload_lock: Mutex::new(()),
         engine: Default::default(),
         drills: crate::drills::Drills::load(crate::data_dir().join("drills.json"))?,
+        course: crate::course::Courses::load(&crate::data_dir())?,
         history: Mutex::new(BTreeMap::new()),
         watchers: Mutex::new(BTreeMap::new()),
         profile_cache: Mutex::new(BTreeMap::new()),

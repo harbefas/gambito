@@ -1,0 +1,1938 @@
+[
+ {
+  "id": "ataque-a-f2-e-f7",
+  "name": "Ataque a f2 e f7",
+  "area": "tactic",
+  "stage": 1,
+  "theme": "attackingF2F7",
+  "definition": "As casas f2 e f7 só são defendidas pelo rei no começo da partida: são o alvo das armadilhas e ataques de abertura mais comuns.",
+  "examples": [
+   {
+    "fen": "rnbBk2r/pp1p1ppp/8/2bNp3/4n3/5N2/PPP1PPPP/R2QKB1R b KQkq - 0 7",
+    "solution": [
+     "Bxf2#"
+    ],
+    "source": "Lichess 0Fsue · rating 1174",
+    "link": "https://lichess.org/training/0Fsue"
+   },
+   {
+    "fen": "rn1qkb1r/ppp2ppp/8/4p3/2B5/1Q2P3/PP1P1PbP/R1B1K1NR w KQkq - 0 8",
+    "solution": [
+     "Bxf7+",
+     "Kd7",
+     "Qe6#"
+    ],
+    "source": "Lichess 0IggL · rating 1203",
+    "link": "https://lichess.org/training/0IggL"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": []
+ },
+ {
+  "id": "ataque-descoberto",
+  "name": "Ataque descoberto",
+  "area": "tactic",
+  "stage": 1,
+  "theme": "discoveredAttack",
+  "definition": "Uma peça sai da frente e *descobre* o ataque de outra (dama, torre ou bispo) que estava atrás dela na mesma linha. A peça que sai pode criar uma segunda ameaça — aí são duas ameaças de uma vez.",
+  "examples": [
+   {
+    "fen": "rn2kb1r/ppp1qppp/5n2/8/2bP4/8/PP2QPPP/RNB1KBNR w KQkq - 0 7",
+    "solution": [
+     "Qxe7+",
+     "Bxe7",
+     "Bxc4"
+    ],
+    "source": "Lichess 03aA1 · rating 669",
+    "link": "https://lichess.org/training/03aA1"
+   },
+   {
+    "fen": "2k4r/p1p3b1/Pp1p4/1P1P1b1p/4rBp1/3B2P1/5P1P/2R2RK1 b - - 2 23",
+    "solution": [
+     "Rxf4",
+     "gxf4",
+     "Bxd3"
+    ],
+    "source": "Lichess 03Bwi · rating 1285",
+    "link": "https://lichess.org/training/03Bwi"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": []
+ },
+ {
+  "id": "ataque-duplo",
+  "name": "Ataque duplo",
+  "area": "tactic",
+  "stage": 1,
+  "theme": "fork",
+  "definition": "Um lance que cria duas ameaças ao mesmo tempo (atacar duas peças, ou uma peça e uma ameaça de mate). O garfo é o caso mais conhecido; os exemplos aqui são garfos de dama e de outras peças.",
+  "examples": [
+   {
+    "fen": "1r1q1rk1/1b4b1/4p1Bp/3pP3/p2B2P1/7Q/PPP5/2KR3R b - - 0 23",
+    "solution": [
+     "Qg5+",
+     "Kb1",
+     "Qxg6"
+    ],
+    "source": "Lichess 00UgJ · rating 908",
+    "link": "https://lichess.org/training/00UgJ"
+   },
+   {
+    "fen": "r4rk1/p3ppbp/Pp1q1np1/3PpbB1/2B5/2N2P2/1PPQ2PP/3RR1K1 b - - 0 18",
+    "solution": [
+     "Qc5+",
+     "Kh1",
+     "Qxc4"
+    ],
+    "source": "Lichess 001wr · rating 1033",
+    "link": "https://lichess.org/training/001wr"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": [
+   "garfo"
+  ]
+ },
+ {
+  "id": "cravada",
+  "name": "Cravada",
+  "area": "tactic",
+  "stage": 1,
+  "theme": "pin",
+  "definition": "Uma peça atacada não pode sair da linha porque exporia uma peça mais valiosa atrás dela. Se atrás está o rei, a cravada é *absoluta* (sair é ilegal); se é outra peça, é *relativa* (sair é possível, mas custa caro).",
+  "examples": [
+   {
+    "fen": "1Q6/3kr3/2q4p/2p1pp1P/2Bb4/1P6/P6K/4R3 w - - 5 44",
+    "solution": [
+     "Bb5",
+     "Qxb5",
+     "Qxb5+"
+    ],
+    "source": "Lichess 00ZeT · rating 1280",
+    "link": "https://lichess.org/training/00ZeT"
+   },
+   {
+    "fen": "6k1/1p2ppbp/3p4/5p2/pq1P1B1P/4PN2/P4PP1/K1R5 w - - 0 27",
+    "solution": [
+     "Rc8+",
+     "Bf8",
+     "Bh6",
+     "Qc3+",
+     "Rxc3"
+    ],
+    "source": "Lichess 02jvs · rating 1316",
+    "link": "https://lichess.org/training/02jvs"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": []
+ },
+ {
+  "id": "en-passant",
+  "name": "En passant",
+  "area": "tactic",
+  "stage": 1,
+  "theme": "enPassant",
+  "definition": "Captura especial: um peão que avança duas casas e para ao lado de um peão inimigo pode ser capturado como se tivesse avançado só uma — mas apenas no lance seguinte.",
+  "examples": [
+   {
+    "fen": "r4rk1/1b1nbp2/pq2p2p/1p4p1/3PP3/2NQ1NP1/1PB3PP/R3R1K1 w - - 1 18",
+    "solution": [
+     "e5",
+     "f5",
+     "exf6"
+    ],
+    "source": "Lichess RwkuP · rating 1336",
+    "link": "https://lichess.org/training/RwkuP"
+   },
+   {
+    "fen": "5rk1/4b1p1/Q2p2q1/4p3/2P2pP1/5P1p/PP3R1P/2R3K1 b - g3 0 26",
+    "solution": [
+     "fxg3",
+     "hxg3",
+     "Qxg3+"
+    ],
+    "source": "Lichess OPODR · rating 1350",
+    "link": "https://lichess.org/training/OPODR"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": []
+ },
+ {
+  "id": "espeto",
+  "name": "Espeto",
+  "area": "tactic",
+  "stage": 1,
+  "theme": "skewer",
+  "definition": "O inverso da cravada: ataca-se em linha a peça mais valiosa; quando ela sai, a peça de trás fica exposta e é capturada.",
+  "examples": [
+   {
+    "fen": "2k3r1/p4prp/8/2p5/2N5/1PPp1P2/PB1P1K1P/4R3 b - - 7 23",
+    "solution": [
+     "Rg2+",
+     "Ke3",
+     "Re8+",
+     "Kxd3",
+     "Rxe1"
+    ],
+    "source": "Lichess 02Ps5 · rating 1134",
+    "link": "https://lichess.org/training/02Ps5"
+   },
+   {
+    "fen": "r7/pppq2Qp/2nbkB2/3np3/8/3P4/PPP2PPP/2K2B1R w - - 9 18",
+    "solution": [
+     "Qg4+",
+     "Kxf6",
+     "Qxd7"
+    ],
+    "source": "Lichess 08b0e · rating 1237",
+    "link": "https://lichess.org/training/08b0e"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": []
+ },
+ {
+  "id": "garfo",
+  "name": "Garfo",
+  "area": "tactic",
+  "stage": 1,
+  "theme": "fork",
+  "definition": "Uma peça ataca duas (ou mais) peças inimigas ao mesmo tempo; o adversário só consegue salvar uma. O cavalo é o mestre do garfo, mas qualquer peça — até o peão — pode garfar.",
+  "examples": [
+   {
+    "fen": "2r4k/6RP/8/3p4/pp1qn3/3N1Q2/PPP5/1K5R b - - 0 35",
+    "solution": [
+     "Nd2+",
+     "Ka1",
+     "Nxf3"
+    ],
+    "source": "Lichess 00bTs · rating 1103",
+    "link": "https://lichess.org/training/00bTs"
+   },
+   {
+    "fen": "r4rk1/1Q2bppp/p1N1p3/1p1q4/2pP1n2/2P5/PP3PPP/R4RK1 w - - 2 19",
+    "solution": [
+     "Nxe7+",
+     "Kh8",
+     "Nxd5"
+    ],
+    "source": "Lichess 00BJm · rating 1142",
+    "link": "https://lichess.org/training/00BJm"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": [
+   "ataque-duplo"
+  ]
+ },
+ {
+  "id": "peca-pendurada",
+  "name": "Peça pendurada",
+  "area": "tactic",
+  "stage": 1,
+  "theme": "hangingPiece",
+  "definition": "Peça sem defesa suficiente, que pode simplesmente ser capturada. É o erro mais comum abaixo de 1200 — dos dois lados. A checagem final de cada lance existe para isso.",
+  "examples": [
+   {
+    "fen": "3Q1k2/1r3p2/6p1/q4p2/P1B5/1P5R/1KP5/8 b - - 5 45",
+    "solution": [
+     "Qxd8",
+     "Rh8+",
+     "Ke7",
+     "Rxd8",
+     "Kxd8"
+    ],
+    "source": "Lichess 06yZ3 · rating 1119",
+    "link": "https://lichess.org/training/06yZ3"
+   },
+   {
+    "fen": "8/6p1/3p1k1p/3P4/4P1P1/2b4P/2K5/8 w - - 1 50",
+    "solution": [
+     "Kxc3",
+     "Ke5",
+     "Kd3"
+    ],
+    "source": "Lichess 04Zsc · rating 1217",
+    "link": "https://lichess.org/training/04Zsc"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": []
+ },
+ {
+  "id": "promocao",
+  "name": "Promoção",
+  "area": "tactic",
+  "stage": 1,
+  "theme": "promotion",
+  "definition": "Levar um peão até a última fila e trocá-lo por outra peça (quase sempre a dama). Muitas combinações existem só para abrir caminho a um peão.",
+  "examples": [
+   {
+    "fen": "8/8/5p2/1p5p/2k1KP2/P7/7P/8 b - - 0 36",
+    "solution": [
+     "Kb3",
+     "Kf5",
+     "Kxa3",
+     "Kxf6",
+     "b4",
+     "Ke7",
+     "b3",
+     "f5",
+     "b2",
+     "f6",
+     "b1=Q"
+    ],
+    "source": "Lichess 02TLp · rating 1134",
+    "link": "https://lichess.org/training/02TLp"
+   },
+   {
+    "fen": "R7/8/8/3n1Bp1/3k2P1/1K2p3/p7/8 b - - 0 70",
+    "solution": [
+     "e2",
+     "Rxa2",
+     "e1=Q"
+    ],
+    "source": "Lichess 083g4 · rating 1180",
+    "link": "https://lichess.org/training/083g4"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": []
+ },
+ {
+  "id": "mate-do-canto",
+  "name": "Mate do canto",
+  "area": "mate",
+  "stage": 1,
+  "theme": "cornerMate",
+  "definition": "Rei preso no canto: torre (ou dama) corta a fuga e o cavalo dá o mate, ou o inverso.",
+  "examples": [
+   {
+    "fen": "8/5pkp/P1R2pr1/8/8/5P1n/7P/3R3K b - - 2 37",
+    "solution": [
+     "Nf2#"
+    ],
+    "source": "Lichess 0c0sR · rating 1007",
+    "link": "https://lichess.org/training/0c0sR"
+   },
+   {
+    "fen": "1k5r/p7/1pQP4/2p1Pn2/8/1N4Pq/PP6/3RR1K1 b - - 0 29",
+    "solution": [
+     "Qh2+",
+     "Kf1",
+     "Nxg3#"
+    ],
+    "source": "Lichess 0M2KR · rating 1754",
+    "link": "https://lichess.org/training/0M2KR"
+   }
+  ],
+  "train": "No Gambito: `z` → categoria *Mates* → o padrão; e o set de Woodpecker **Motivos — exemplos** (`m`).",
+  "related": []
+ },
+ {
+  "id": "mate-do-corredor",
+  "name": "Mate do corredor",
+  "area": "mate",
+  "stage": 1,
+  "theme": "backRankMate",
+  "definition": "Torre ou dama dão mate na última fila, com o rei preso pelos próprios peões à frente. A defesa preventiva é abrir \"respiro\" (h3/h6) a tempo.",
+  "examples": [
+   {
+    "fen": "1k5r/ppp5/1r3pRp/4pB2/1n1pPP2/qP1P3P/2PQ1P2/1K4R1 w - - 1 24",
+    "solution": [
+     "Rg8+",
+     "Rxg8",
+     "Rxg8#"
+    ],
+    "source": "Lichess 024fF · rating 774",
+    "link": "https://lichess.org/training/024fF"
+   },
+   {
+    "fen": "5rk1/p4q1p/1p4p1/8/4Q3/P1P1P3/1P4PP/R5K1 b - - 2 23",
+    "solution": [
+     "Qf2+",
+     "Kh1",
+     "Qf1+",
+     "Rxf1",
+     "Rxf1#"
+    ],
+    "source": "Lichess 06X5t · rating 1082",
+    "link": "https://lichess.org/training/06X5t"
+   }
+  ],
+  "train": "No Gambito: `z` → categoria *Mates* → o padrão; e o set de Woodpecker **Motivos — exemplos** (`m`).",
+  "related": []
+ },
+ {
+  "id": "mate-com-dama",
+  "name": "Mate com dama",
+  "area": "endgame",
+  "stage": 1,
+  "theme": "",
+  "definition": "Dama e rei contra o rei sozinho: a dama encurrala o rei na borda (andando como um cavalo à frente dele, a \"caixa\" que encolhe), e o rei vem ajudar para o mate. Cuidado com o afogamento quando o rei inimigo fica sem casas e não está em xeque.",
+  "examples": [
+   {
+    "fen": "8/8/8/4k3/8/8/8/K6Q w - - 0 1",
+    "solution": [
+     "Qf1",
+     "Ke4",
+     "Qf6",
+     "Ke3",
+     "Qh4",
+     "Ke2",
+     "Qg3",
+     "Kf1",
+     "Qh2",
+     "Ke1"
+    ],
+    "source": "Lichess tablebase",
+    "link": null,
+    "caption": "Brancas jogam e dão mate",
+    "side": "white",
+    "goal": "win",
+    "result": "white",
+    "verdict": "tablebase: win (para quem joga)"
+   }
+  ],
+  "study": "Silman, Parte 1 · Gambito `g` → Finais clássicos",
+  "related": []
+ },
+ {
+  "id": "mate-com-torre",
+  "name": "Mate com torre",
+  "area": "endgame",
+  "stage": 1,
+  "theme": "",
+  "definition": "Torre e rei contra o rei sozinho: a torre corta o rei numa faixa do tabuleiro e o rei próprio ganha a oposição para empurrá-lo até a borda. Mais lento que o da dama — e é obrigatório saber.",
+  "examples": [
+   {
+    "fen": "8/8/8/4k3/8/8/8/K6R w - - 0 1",
+    "solution": [
+     "Re1+",
+     "Kd4",
+     "Kb2",
+     "Kd3",
+     "Kb3",
+     "Kd2",
+     "Re4",
+     "Kd3",
+     "Rc4",
+     "Ke2"
+    ],
+    "source": "Lichess tablebase",
+    "link": null,
+    "caption": "Brancas jogam e dão mate",
+    "side": "white",
+    "goal": "win",
+    "result": "white",
+    "verdict": "tablebase: win (para quem joga)"
+   }
+  ],
+  "study": "Silman, Parte 1 · Gambito `g` → Finais clássicos",
+  "related": []
+ },
+ {
+  "id": "oposicao",
+  "name": "Oposição",
+  "area": "endgame",
+  "stage": 1,
+  "theme": "",
+  "definition": "Os dois reis frente a frente, com uma casa entre eles: quem *não* tem a vez de jogar tem a oposição, porque o outro é obrigado a ceder espaço. É a chave dos finais de rei e peão.",
+  "examples": [
+   {
+    "fen": "8/4k3/8/4K3/4P3/8/8/8 w - - 0 1",
+    "solution": [
+     "Kd4",
+     "Kd6",
+     "e5+",
+     "Kc6",
+     "e6",
+     "Kd6",
+     "e7",
+     "Kxe7"
+    ],
+    "source": "Lichess tablebase",
+    "link": null,
+    "caption": "Brancas jogam: as pretas têm a oposição (empate)",
+    "side": "white",
+    "goal": "draw",
+    "result": "draw",
+    "verdict": "tablebase: draw (para quem joga)"
+   },
+   {
+    "fen": "8/4k3/8/4K3/4P3/8/8/8 b - - 0 1",
+    "solution": [
+     "Kd7",
+     "Kf6",
+     "Kd8",
+     "Kf7",
+     "Kc7",
+     "e5",
+     "Kb6",
+     "e6",
+     "Kb5",
+     "e7"
+    ],
+    "source": "Lichess tablebase",
+    "link": null,
+    "caption": "Pretas jogam: as brancas têm a oposição (brancas ganham)",
+    "side": "white",
+    "goal": "win",
+    "result": "white",
+    "verdict": "tablebase: loss (para quem joga)"
+   }
+  ],
+  "study": "Silman, Partes 1–2",
+  "related": []
+ },
+ {
+  "id": "regra-do-quadrado",
+  "name": "Regra do quadrado",
+  "area": "endgame",
+  "stage": 1,
+  "theme": "",
+  "definition": "Para saber se o rei alcança um peão passado sem ajuda: imagine o quadrado com um lado indo do peão até a casa de promoção. Se o rei entra no quadrado (na sua vez de jogar), alcança o peão; se não, o peão promove.",
+  "examples": [
+   {
+    "fen": "8/8/8/p7/8/5K2/8/7k w - - 0 1",
+    "solution": [
+     "Ke2",
+     "a4",
+     "Kd1",
+     "a3",
+     "Kc1",
+     "a2",
+     "Kb2",
+     "a1=B+"
+    ],
+    "source": "Lichess tablebase",
+    "link": null,
+    "caption": "Brancas jogam: o rei entra no quadrado e alcança o peão (empate)",
+    "side": "white",
+    "goal": "draw",
+    "result": "draw",
+    "verdict": "tablebase: draw (para quem joga)"
+   },
+   {
+    "fen": "8/8/8/p7/8/5K2/8/7k b - - 0 1",
+    "solution": [
+     "a4",
+     "Ke2",
+     "a3",
+     "Kd2",
+     "a2",
+     "Kc3",
+     "a1=Q+",
+     "Kb4",
+     "Qc1",
+     "Kb3"
+    ],
+    "source": "Lichess tablebase",
+    "link": null,
+    "caption": "Pretas jogam: o peão anda e o rei fica fora do quadrado (pretas ganham)",
+    "side": "black",
+    "goal": "win",
+    "result": "black",
+    "verdict": "tablebase: win (para quem joga)"
+   }
+  ],
+  "study": "Silman, Parte 1",
+  "related": []
+ },
+ {
+  "id": "atracao",
+  "name": "Atração",
+  "area": "tactic",
+  "stage": 2,
+  "theme": "attraction",
+  "definition": "Forçar — quase sempre com um sacrifício — uma peça inimiga, muitas vezes o rei, a ir para uma casa onde ela fica exposta a um garfo, a um xeque ou ao mate.",
+  "examples": [
+   {
+    "fen": "1r4r1/2q2ppk/2pb1n2/1p2pN1p/4P3/4Q1RP/PP3PP1/R5K1 w - - 0 26",
+    "solution": [
+     "Rxg7+",
+     "Rxg7",
+     "Qh6+",
+     "Kg8",
+     "Qxg7#"
+    ],
+    "source": "Lichess 01tZ5 · rating 1144",
+    "link": "https://lichess.org/training/01tZ5"
+   },
+   {
+    "fen": "r1b1rn1k/p3qp1P/1p4pQ/3pP1N1/3p1P2/1P6/P7/2R3KR w - - 2 32",
+    "solution": [
+     "Qg7+",
+     "Kxg7",
+     "h8=Q#"
+    ],
+    "source": "Lichess 03VYl · rating 1355",
+    "link": "https://lichess.org/training/03VYl"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": []
+ },
+ {
+  "id": "desvio",
+  "name": "Desvio",
+  "area": "tactic",
+  "stage": 2,
+  "theme": "deflection",
+  "definition": "Forçar uma peça defensora a sair da casa ou da linha onde cumpre uma função (defender uma peça, uma casa de mate, uma linha). Geralmente com xeque, captura ou sacrifício.",
+  "examples": [
+   {
+    "fen": "8/4k3/4r3/3K4/8/8/8/7R w - - 21 65",
+    "solution": [
+     "Rh7+",
+     "Kf6",
+     "Rh6+",
+     "Kg5",
+     "Rxe6"
+    ],
+    "source": "Lichess 04xSr · rating 853",
+    "link": "https://lichess.org/training/04xSr"
+   },
+   {
+    "fen": "5rk1/p3Q1pp/2p5/8/4p1B1/6PP/4P1K1/3q4 w - - 4 32",
+    "solution": [
+     "Be6+",
+     "Kh8",
+     "Qxf8#"
+    ],
+    "source": "Lichess 01Qwv · rating 987",
+    "link": "https://lichess.org/training/01Qwv"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": []
+ },
+ {
+  "id": "eliminacao-do-defensor",
+  "name": "Eliminação do defensor",
+  "area": "tactic",
+  "stage": 2,
+  "theme": "capturingDefender",
+  "definition": "Capturar (ou trocar) a peça que defende outra peça ou uma casa-chave; depois disso, o que ela defendia cai.",
+  "examples": [
+   {
+    "fen": "5k2/6pp/p5p1/1r2N3/1P5n/P1P2P2/5P1P/4R1K1 b - - 0 35",
+    "solution": [
+     "Rxe5",
+     "Rxe5",
+     "Nxf3+",
+     "Kf1",
+     "Nxe5"
+    ],
+    "source": "Lichess 033ej · rating 1265",
+    "link": "https://lichess.org/training/033ej"
+   },
+   {
+    "fen": "2r5/pp1k1ppp/4pn2/3p4/3P4/5B1P/PBr2PP1/1RR3K1 b - - 4 21",
+    "solution": [
+     "Rxb2",
+     "Rxb2",
+     "Rxc1+"
+    ],
+    "source": "Lichess 0PQNg · rating 1363",
+    "link": "https://lichess.org/training/0PQNg"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": []
+ },
+ {
+  "id": "lance-intermediario",
+  "name": "Lance intermediário",
+  "area": "tactic",
+  "stage": 2,
+  "theme": "intermezzo",
+  "definition": "Em vez da resposta \"natural\" (por exemplo, recapturar), joga-se antes um lance forçante — um xeque, uma ameaça maior — que muda a conta. Também chamado *zwischenzug*.",
+  "examples": [
+   {
+    "fen": "r2b2k1/5p1p/6p1/8/B7/8/P5PP/3R2K1 b - - 0 25",
+    "solution": [
+     "Bb6+",
+     "Kh1",
+     "Rxa4"
+    ],
+    "source": "Lichess 0CHyU · rating 1116",
+    "link": "https://lichess.org/training/0CHyU"
+   },
+   {
+    "fen": "5rk1/pp3pp1/4p1N1/7q/6QP/1P1p2P1/P1r1p2K/4R3 w - - 0 31",
+    "solution": [
+     "Ne7+",
+     "Kh7",
+     "Qxh5#"
+    ],
+    "source": "Lichess 0GH7T · rating 1139",
+    "link": "https://lichess.org/training/0GH7T"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": []
+ },
+ {
+  "id": "peao-avancado",
+  "name": "Peão avançado",
+  "area": "tactic",
+  "stage": 2,
+  "theme": "advancedPawn",
+  "definition": "Um peão perto da promoção pesa como uma peça a mais: ameaça promover, desvia defensores, sustenta combinações.",
+  "examples": [
+   {
+    "fen": "8/3q4/k7/1p3KP1/8/1Q6/8/8 w - - 3 74",
+    "solution": [
+     "Qe6+",
+     "Qxe6+",
+     "Kxe6",
+     "b4",
+     "g6",
+     "b3",
+     "g7",
+     "b2",
+     "g8=Q"
+    ],
+    "source": "Lichess 03CME · rating 714",
+    "link": "https://lichess.org/training/03CME"
+   },
+   {
+    "fen": "r5k1/6pR/3prPP1/8/1pp1P3/p7/2P5/1K6 w - - 0 39",
+    "solution": [
+     "f7+",
+     "Kf8",
+     "Rh8+",
+     "Ke7",
+     "Rxa8"
+    ],
+    "source": "Lichess 02KwH · rating 1399",
+    "link": "https://lichess.org/training/02KwH"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": []
+ },
+ {
+  "id": "peca-presa",
+  "name": "Peça presa",
+  "area": "tactic",
+  "stage": 2,
+  "theme": "trappedPiece",
+  "definition": "Peça sem casas de fuga seguras; basta atacá-la para ganhá-la. Bispos e cavalos na borda são as vítimas clássicas.",
+  "examples": [
+   {
+    "fen": "r4r2/p3nk2/5p1Q/4pPp1/1P1pP3/3P1R2/P5PP/6K1 b - - 0 29",
+    "solution": [
+     "Rh8",
+     "Qxh8",
+     "Rxh8"
+    ],
+    "source": "Lichess 0KU4f · rating 1273",
+    "link": "https://lichess.org/training/0KU4f"
+   },
+   {
+    "fen": "6k1/3bnppp/p4n2/1pp5/4N3/1B1P1N2/PPP2PPP/6K1 b - - 1 19",
+    "solution": [
+     "Nxe4",
+     "dxe4",
+     "c4",
+     "Bxc4",
+     "bxc4"
+    ],
+    "source": "Lichess 01zU8 · rating 1275",
+    "link": "https://lichess.org/training/01zU8"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": []
+ },
+ {
+  "id": "rei-exposto",
+  "name": "Rei exposto",
+  "area": "tactic",
+  "stage": 2,
+  "theme": "exposedKing",
+  "definition": "Um rei sem a proteção dos seus peões e peças vira alvo de xeques sucessivos; a tática nasce da fraqueza da posição dele.",
+  "examples": [
+   {
+    "fen": "r1b1kb1r/pp4pp/2n1pn2/2p2p2/Q1P5/3q2P1/PP1P1PBP/R1BNK1NR w KQkq - 0 10",
+    "solution": [
+     "Bxc6+",
+     "bxc6",
+     "Qxc6+",
+     "Qd7",
+     "Qxa8"
+    ],
+    "source": "Lichess 01UXl · rating 1093",
+    "link": "https://lichess.org/training/01UXl"
+   },
+   {
+    "fen": "4k3/6Bb/3P1p1P/p1N2p2/8/2K5/r5p1/8 w - - 0 47",
+    "solution": [
+     "d7+",
+     "Ke7",
+     "Bxf6+",
+     "Kxf6",
+     "d8=Q+"
+    ],
+    "source": "Lichess 06nSt · rating 1368",
+    "link": "https://lichess.org/training/06nSt"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": []
+ },
+ {
+  "id": "sacrificio",
+  "name": "Sacrifício",
+  "area": "tactic",
+  "stage": 2,
+  "theme": "sacrifice",
+  "definition": "Entregar material de propósito para obter algo maior: mate, mais material de volta ou uma vantagem decisiva de posição.",
+  "examples": [
+   {
+    "fen": "5r2/R2R1pk1/P7/5p2/6p1/1KP5/5r2/8 w - - 0 45",
+    "solution": [
+     "Rxf7+",
+     "Rxf7",
+     "Rxf7+",
+     "Kxf7",
+     "a7"
+    ],
+    "source": "Lichess 00ZPK · rating 964",
+    "link": "https://lichess.org/training/00ZPK"
+   },
+   {
+    "fen": "1r3r2/5qbk/Rp1p2np/2pNp1p1/1PP1P3/3PB1Pb/2Q4P/4R1KB b - - 2 25",
+    "solution": [
+     "Qf1+",
+     "Rxf1",
+     "Rxf1#"
+    ],
+    "source": "Lichess 02ufd · rating 1013",
+    "link": "https://lichess.org/training/02ufd"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": []
+ },
+ {
+  "id": "sobrecarga",
+  "name": "Sobrecarga",
+  "area": "tactic",
+  "stage": 2,
+  "theme": "",
+  "definition": "Uma peça inimiga tem duas tarefas defensivas ao mesmo tempo e não consegue cumprir as duas: ataca-se uma, ela responde, e a outra fica sem defesa.",
+  "examples": [
+   {
+    "fen": "6k1/1b3p2/p3p1pp/3qP3/3r1P2/1R4PP/4BP2/Q5K1 w - - 1 30",
+    "solution": [
+     "Rxb7",
+     "Qxb7",
+     "Qxd4"
+    ],
+    "source": "Lichess 082WX · rating 1430",
+    "link": "https://lichess.org/training/082WX"
+   },
+   {
+    "fen": "8/1p5k/8/P3q1p1/4b3/3p2PN/1P5K/4Q3 w - - 0 43",
+    "solution": [
+     "Qxe4+",
+     "Qxe4",
+     "Nxg5+",
+     "Kg7",
+     "Nxe4"
+    ],
+    "source": "Lichess 0MOI9 · rating 1548",
+    "link": "https://lichess.org/training/0MOI9"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": []
+ },
+ {
+  "id": "xeque-descoberto",
+  "name": "Xeque descoberto",
+  "area": "tactic",
+  "stage": 2,
+  "theme": "discoveredCheck",
+  "definition": "Ataque descoberto em que a peça descoberta dá xeque. Como o adversário precisa responder ao xeque, a peça que se moveu fica livre para capturar ou ameaçar o que quiser.",
+  "examples": [
+   {
+    "fen": "r1b2rk1/p4Nbp/2p3p1/4p3/8/1Q4P1/P1PqpP2/5RK1 w - - 2 27",
+    "solution": [
+     "Nh6+",
+     "Kh8",
+     "Qg8+",
+     "Rxg8",
+     "Nf7#"
+    ],
+    "source": "Lichess 09XK7 · rating 1338",
+    "link": "https://lichess.org/training/09XK7"
+   },
+   {
+    "fen": "r1bq2kr/pppp2pp/2n5/6b1/4PP2/8/PPP3PP/R2Q1RK1 w - - 0 13",
+    "solution": [
+     "Qd5+",
+     "Kf8",
+     "fxg5+"
+    ],
+    "source": "Lichess 08FKT · rating 1366",
+    "link": "https://lichess.org/training/08FKT"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": []
+ },
+ {
+  "id": "xeque-duplo",
+  "name": "Xeque duplo",
+  "area": "tactic",
+  "stage": 2,
+  "theme": "doubleCheck",
+  "definition": "Duas peças dão xeque ao mesmo tempo (normalmente por um xeque descoberto em que a peça que sai também dá xeque). Não dá para bloquear nem capturar as duas: o rei é obrigado a se mover.",
+  "examples": [
+   {
+    "fen": "r2b2k1/ppp2rpp/3pR3/3P4/2P2B2/8/PP4PP/5RK1 w - - 2 21",
+    "solution": [
+     "Re8+",
+     "Rf8",
+     "Rxf8+",
+     "Kxf8",
+     "Bxd6+"
+    ],
+    "source": "Lichess 0eUUp · rating 1223",
+    "link": "https://lichess.org/training/0eUUp"
+   },
+   {
+    "fen": "2b4r/ppN1kppp/4q3/2p1n3/8/8/PPP2PPP/R2QKB1R b KQ - 2 14",
+    "solution": [
+     "Nf3#"
+    ],
+    "source": "Lichess 0Wjs9 · rating 1243",
+    "link": "https://lichess.org/training/0Wjs9"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": []
+ },
+ {
+  "id": "mate-da-opera",
+  "name": "Mate da Ópera",
+  "area": "mate",
+  "stage": 2,
+  "theme": "operaMate",
+  "definition": "Torre dá mate na última fila, protegida por um bispo de longe. O nome vem da partida de Morphy na Ópera de Paris (1858).",
+  "examples": [
+   {
+    "fen": "5r1k/2p3Rp/3p4/p2Pn3/1p2B3/1P6/PKP1r2P/6R1 w - - 2 29",
+    "solution": [
+     "Rxh7#"
+    ],
+    "source": "Lichess 00Pw1 · rating 998",
+    "link": "https://lichess.org/training/00Pw1"
+   },
+   {
+    "fen": "rn3k1N/p1pn3p/8/3b2B1/3p4/N7/PP4PP/4R1K1 w - - 4 22",
+    "solution": [
+     "Bh6+",
+     "Kg8",
+     "Re8+",
+     "Nf8",
+     "Rxf8#"
+    ],
+    "source": "Lichess 01Gjl · rating 1651",
+    "link": "https://lichess.org/training/01Gjl"
+   }
+  ],
+  "train": "No Gambito: `z` → categoria *Mates* → o padrão; e o set de Woodpecker **Motivos — exemplos** (`m`).",
+  "related": []
+ },
+ {
+  "id": "mate-das-dragonas",
+  "name": "Mate das dragonas",
+  "area": "mate",
+  "stage": 2,
+  "theme": "epauletteMate",
+  "definition": "O rei no meio da borda tem as duas casas ao lado ocupadas pelas próprias peças (as \"dragonas\") e leva mate de frente.",
+  "examples": [
+   {
+    "fen": "r6r/pp2pp1k/3p2pP/2pP1P2/3n4/3P4/qPP2Q2/2K3RR w - - 0 24",
+    "solution": [
+     "fxg6+",
+     "fxg6",
+     "Qf7#"
+    ],
+    "source": "Lichess 08yAx · rating 983",
+    "link": "https://lichess.org/training/08yAx"
+   },
+   {
+    "fen": "3Q4/P5pk/1Bq5/5p1p/5K2/6P1/5P2/8 b - - 2 60",
+    "solution": [
+     "Qe4+",
+     "Kg5",
+     "Qg4#"
+    ],
+    "source": "Lichess 0LHoH · rating 1110",
+    "link": "https://lichess.org/training/0LHoH"
+   }
+  ],
+  "train": "No Gambito: `z` → categoria *Mates* → o padrão; e o set de Woodpecker **Motivos — exemplos** (`m`).",
+  "related": []
+ },
+ {
+  "id": "mate-de-anastasia",
+  "name": "Mate de Anastasia",
+  "area": "mate",
+  "stage": 2,
+  "theme": "anastasiaMate",
+  "definition": "Cavalo e torre (ou dama): o cavalo corta as fugas e a torre dá mate na coluna da borda, com o rei preso também por um peão próprio.",
+  "examples": [
+   {
+    "fen": "8/KP1n2pk/7p/4n2P/3r4/8/P7/1RR5 b - - 2 48",
+    "solution": [
+     "Ra4#"
+    ],
+    "source": "Lichess 0s80I · rating 616",
+    "link": "https://lichess.org/training/0s80I"
+   },
+   {
+    "fen": "r4rk1/pp3ppp/1bppn3/3N4/P1B1P3/3K1P2/1PP2q2/R2Q3R w - - 0 20",
+    "solution": [
+     "Ne7+",
+     "Kh8",
+     "Rxh7+",
+     "Kxh7",
+     "Qh1+",
+     "Qh4",
+     "Qxh4#"
+    ],
+    "source": "Lichess 0kRJr · rating 1364",
+    "link": "https://lichess.org/training/0kRJr"
+   }
+  ],
+  "train": "No Gambito: `z` → categoria *Mates* → o padrão; e o set de Woodpecker **Motivos — exemplos** (`m`).",
+  "related": []
+ },
+ {
+  "id": "mate-de-boden",
+  "name": "Mate de Boden",
+  "area": "mate",
+  "stage": 2,
+  "theme": "bodenMate",
+  "definition": "Dois bispos em diagonais que se cruzam dão mate num rei bloqueado pelas próprias peças — clássico contra o roque grande.",
+  "examples": [
+   {
+    "fen": "r3kb1r/pp3ppp/6b1/3p4/3N3B/2N5/PP1K1PPP/n4B1R w kq - 4 13",
+    "solution": [
+     "Bb5#"
+    ],
+    "source": "Lichess 3DfjA · rating 745",
+    "link": "https://lichess.org/training/3DfjA"
+   },
+   {
+    "fen": "Bn4k1/p1p1bppp/8/2r2b2/8/P1B1P3/1P1N1P1P/2KR4 b - - 0 20",
+    "solution": [
+     "Rxc3+",
+     "bxc3",
+     "Bxa3#"
+    ],
+    "source": "Lichess 3u6EL · rating 910",
+    "link": "https://lichess.org/training/3u6EL"
+   }
+  ],
+  "train": "No Gambito: `z` → categoria *Mates* → o padrão; e o set de Woodpecker **Motivos — exemplos** (`m`).",
+  "related": []
+ },
+ {
+  "id": "mate-de-morphy",
+  "name": "Mate de Morphy",
+  "area": "mate",
+  "stage": 2,
+  "theme": "morphysMate",
+  "definition": "O bispo dá o xeque pela diagonal enquanto a torre, na coluna, prende o rei.",
+  "examples": [
+   {
+    "fen": "4R3/p4R2/1b4pk/8/8/1Br3pP/P2r1PK1/8 w - - 3 30",
+    "solution": [
+     "Rh8+",
+     "Kg5",
+     "h4+",
+     "Kg4",
+     "Be6#"
+    ],
+    "source": "Lichess 13RHJ · rating 1132",
+    "link": "https://lichess.org/training/13RHJ"
+   },
+   {
+    "fen": "r1b2r2/ppqn1pR1/2p1NB1k/4Pp1p/2PP4/P6P/5P2/R3K3 w Q - 4 27",
+    "solution": [
+     "Bg5#"
+    ],
+    "source": "Lichess 1LCvT · rating 1154",
+    "link": "https://lichess.org/training/1LCvT"
+   }
+  ],
+  "train": "No Gambito: `z` → categoria *Mates* → o padrão; e o set de Woodpecker **Motivos — exemplos** (`m`).",
+  "related": []
+ },
+ {
+  "id": "mate-de-pillsbury",
+  "name": "Mate de Pillsbury",
+  "area": "mate",
+  "stage": 2,
+  "theme": "pillsburysMate",
+  "definition": "A torre dá mate enquanto o bispo, pela diagonal longa, prende o rei.",
+  "examples": [
+   {
+    "fen": "8/p3R3/k4p2/3b2p1/7P/7P/PPr2P1B/6KR b - - 0 33",
+    "solution": [
+     "Rc1+",
+     "Re1",
+     "Rxe1#"
+    ],
+    "source": "Lichess 02Ofv · rating 629",
+    "link": "https://lichess.org/training/02Ofv"
+   },
+   {
+    "fen": "rqb3k1/1p2rp1p/p5pB/4b2n/7P/4Q3/PPP3P1/2KR1B1R w - - 0 19",
+    "solution": [
+     "Rd8+",
+     "Re8",
+     "Rxe8#"
+    ],
+    "source": "Lichess 0AvSR · rating 827",
+    "link": "https://lichess.org/training/0AvSR"
+   }
+  ],
+  "train": "No Gambito: `z` → categoria *Mates* → o padrão; e o set de Woodpecker **Motivos — exemplos** (`m`).",
+  "related": []
+ },
+ {
+  "id": "mate-de-dama-colada",
+  "name": "Mate de dama colada",
+  "area": "mate",
+  "stage": 2,
+  "theme": "dovetailMate",
+  "definition": "A dama, protegida, dá mate colada ao rei, cujas fugas estão bloqueadas pelas próprias peças. O Lichess distingue variantes (dovetail e swallow's tail); a ideia é a mesma.",
+  "examples": [
+   {
+    "fen": "4rk2/ppp2p1p/2qp4/8/8/2PK4/PP1P1Q1P/R1B3N1 b - - 0 17",
+    "solution": [
+     "Qe4#"
+    ],
+    "source": "Lichess 03XdS · rating 1167",
+    "link": "https://lichess.org/training/03XdS"
+   },
+   {
+    "fen": "3q2r1/5pk1/4p3/pn1p4/2pP1P2/2n2P1Q/P1NK4/7R w - - 2 34",
+    "solution": [
+     "Qh6#"
+    ],
+    "source": "Lichess 1Mak4 · rating 1328",
+    "link": "https://lichess.org/training/1Mak4"
+   }
+  ],
+  "train": "No Gambito: `z` → categoria *Mates* → o padrão; e o set de Woodpecker **Motivos — exemplos** (`m`).",
+  "related": []
+ },
+ {
+  "id": "mate-do-gancho",
+  "name": "Mate do gancho",
+  "area": "mate",
+  "stage": 2,
+  "theme": "hookMate",
+  "definition": "Torre, cavalo e peão em corrente: a torre dá mate protegida pelo cavalo, que é protegido por um peão, e o rei não tem fuga.",
+  "examples": [
+   {
+    "fen": "2rr4/6p1/5p1p/3pk3/p1n2N2/4PP2/P2R2PP/3R2K1 w - - 0 31",
+    "solution": [
+     "Rxd5+",
+     "Rxd5",
+     "Rxd5#"
+    ],
+    "source": "Lichess 0SVGH · rating 1316",
+    "link": "https://lichess.org/training/0SVGH"
+   },
+   {
+    "fen": "3R4/1p2kp1p/p4Np1/4P3/P4P2/1P4P1/1r3n2/4K3 w - - 7 38",
+    "solution": [
+     "Re8#"
+    ],
+    "source": "Lichess 0wqRJ · rating 1377",
+    "link": "https://lichess.org/training/0wqRJ"
+   }
+  ],
+  "train": "No Gambito: `z` → categoria *Mates* → o padrão; e o set de Woodpecker **Motivos — exemplos** (`m`).",
+  "related": []
+ },
+ {
+  "id": "mate-do-triangulo",
+  "name": "Mate do triângulo",
+  "area": "mate",
+  "stage": 2,
+  "theme": "triangleMate",
+  "definition": "Dama e torre, na mesma fila ou coluna perto do rei, formam um triângulo do qual ele não escapa.",
+  "examples": [
+   {
+    "fen": "4bk2/Q5Rp/p5p1/1p1Pp3/1Pn1Pp2/q6P/6PK/8 w - - 2 42",
+    "solution": [
+     "Qe7#"
+    ],
+    "source": "Lichess 0y3bL · rating 1127",
+    "link": "https://lichess.org/training/0y3bL"
+   },
+   {
+    "fen": "6k1/ppp3b1/3p2pp/4n3/2P4q/4N3/PP1QRrPP/3R2K1 b - - 0 22",
+    "solution": [
+     "Nf3+",
+     "gxf3",
+     "Qxh2#"
+    ],
+    "source": "Lichess 13ZpW · rating 1153",
+    "link": "https://lichess.org/training/13ZpW"
+   }
+  ],
+  "train": "No Gambito: `z` → categoria *Mates* → o padrão; e o set de Woodpecker **Motivos — exemplos** (`m`).",
+  "related": []
+ },
+ {
+  "id": "mate-dos-dois-bispos",
+  "name": "Mate dos dois bispos",
+  "area": "mate",
+  "stage": 2,
+  "theme": "doubleBishopMate",
+  "definition": "Dois bispos em diagonais vizinhas dão mate: um dá o xeque e o outro tira as casas de fuga.",
+  "examples": [
+   {
+    "fen": "2r1kb1r/pbB1pppp/B7/8/3P4/8/PP3P1P/R3K1R1 w Qk - 1 15",
+    "solution": [
+     "Bb5+",
+     "Bc6",
+     "Bxc6#"
+    ],
+    "source": "Lichess 37u9X · rating 830",
+    "link": "https://lichess.org/training/37u9X"
+   },
+   {
+    "fen": "4r2k/3bb2p/3B2p1/4p2P/p3Pp2/5P2/B5PK/8 w - - 0 45",
+    "solution": [
+     "Bxe5+",
+     "Bf6",
+     "Bxf6#"
+    ],
+    "source": "Lichess 2kR2i · rating 938",
+    "link": "https://lichess.org/training/2kR2i"
+   }
+  ],
+  "train": "No Gambito: `z` → categoria *Mates* → o padrão; e o set de Woodpecker **Motivos — exemplos** (`m`).",
+  "related": []
+ },
+ {
+  "id": "mate-dos-porcos-cegos",
+  "name": "Mate dos porcos cegos",
+  "area": "mate",
+  "stage": 2,
+  "theme": "blindSwineMate",
+  "definition": "Duas torres na sétima fila (os \"porcos\") devoram tudo e dão mate no rei preso na oitava.",
+  "examples": [
+   {
+    "fen": "2k5/p2r1pp1/2p1p2p/4P2P/r7/8/PR3P2/KR6 w - - 0 31",
+    "solution": [
+     "Rb8+",
+     "Kc7",
+     "R1b7#"
+    ],
+    "source": "Lichess 0zYMN · rating 724",
+    "link": "https://lichess.org/training/0zYMN"
+   },
+   {
+    "fen": "2r5/1p4p1/p2k1p2/3P4/PP1RP2p/1K3P1P/2r5/3R4 b - - 0 33",
+    "solution": [
+     "R8c3#"
+    ],
+    "source": "Lichess 0sbJD · rating 1015",
+    "link": "https://lichess.org/training/0sbJD"
+   }
+  ],
+  "train": "No Gambito: `z` → categoria *Mates* → o padrão; e o set de Woodpecker **Motivos — exemplos** (`m`).",
+  "related": []
+ },
+ {
+  "id": "mate-sufocado",
+  "name": "Mate sufocado",
+  "area": "mate",
+  "stage": 2,
+  "theme": "smotheredMate",
+  "definition": "O cavalo dá mate num rei cercado por suas próprias peças, sem nenhuma casa de fuga.",
+  "examples": [
+   {
+    "fen": "6k1/5pp1/1p3q1p/p1p1BP2/P1Pp4/1P1n3Q/4r1PP/1R4RK b - - 0 35",
+    "solution": [
+     "Nf2#"
+    ],
+    "source": "Lichess 0XUNv · rating 918",
+    "link": "https://lichess.org/training/0XUNv"
+   },
+   {
+    "fen": "r2qkb1r/pp1npppp/2p2n2/8/4N3/8/PPPPQPPP/R1B1KB1R w KQkq - 1 8",
+    "solution": [
+     "Nd6#"
+    ],
+    "source": "Lichess 0Te90 · rating 1111",
+    "link": "https://lichess.org/training/0Te90"
+   }
+  ],
+  "train": "No Gambito: `z` → categoria *Mates* → o padrão; e o set de Woodpecker **Motivos — exemplos** (`m`).",
+  "related": []
+ },
+ {
+  "id": "mate-arabe",
+  "name": "Mate árabe",
+  "area": "mate",
+  "stage": 2,
+  "theme": "arabianMate",
+  "definition": "Torre e cavalo contra o rei no canto: a torre dá mate colada ao rei, protegida pelo cavalo, que também cobre a fuga.",
+  "examples": [
+   {
+    "fen": "r1bb1r1k/1q5p/p2p1N2/1p2nP2/3pP2B/P7/1PP3QP/6RK w - - 0 29",
+    "solution": [
+     "Qg8+",
+     "Rxg8",
+     "Rxg8#"
+    ],
+    "source": "Lichess 0hAUJ · rating 1155",
+    "link": "https://lichess.org/training/0hAUJ"
+   },
+   {
+    "fen": "2k5/ppp5/7N/3Np3/3Pp3/4Bnrb/PPP2R2/R6K b - - 1 24",
+    "solution": [
+     "Bg2+",
+     "Rxg2",
+     "Rh3+",
+     "Rh2",
+     "Rxh2#"
+    ],
+    "source": "Lichess 0Psvo · rating 1660",
+    "link": "https://lichess.org/training/0Psvo"
+   }
+  ],
+  "train": "No Gambito: `z` → categoria *Mates* → o padrão; e o set de Woodpecker **Motivos — exemplos** (`m`).",
+  "related": []
+ },
+ {
+  "id": "casas-chave",
+  "name": "Casas-chave",
+  "area": "endgame",
+  "stage": 2,
+  "theme": "",
+  "definition": "Num final de rei e peão, as casas-chave são as casas que, se o rei do lado mais forte as ocupar, garantem a promoção — esteja o rei inimigo onde estiver. Para um peão que ainda não passou da metade do tabuleiro, são as três casas duas filas à frente dele.",
+  "examples": [
+   {
+    "fen": "8/8/8/3K4/4P3/8/4k3/8 w - - 0 1",
+    "solution": [
+     "e5",
+     "Kd1",
+     "e6",
+     "Ke1",
+     "e7",
+     "Ke2",
+     "e8=Q+",
+     "Kf3",
+     "Qe1",
+     "Kf4"
+    ],
+    "source": "Lichess tablebase",
+    "link": null,
+    "caption": "Brancas jogam: o rei já está numa casa-chave do peão (brancas ganham)",
+    "side": "white",
+    "goal": "win",
+    "result": "white",
+    "verdict": "tablebase: win (para quem joga)"
+   }
+  ],
+  "study": "Silman, Partes 2–3",
+  "related": []
+ },
+ {
+  "id": "lucena",
+  "name": "Lucena",
+  "area": "endgame",
+  "stage": 2,
+  "theme": "",
+  "definition": "A posição ganhadora clássica de torre e peão contra torre, com o peão na sétima e o rei à frente dele. O método é \"construir a ponte\": levar a torre à quarta fila para proteger o rei dos xeques laterais.",
+  "examples": [
+   {
+    "fen": "1K1k4/1P6/8/8/8/8/r7/5R2 w - - 0 1",
+    "solution": [
+     "Rd1+",
+     "Ke7",
+     "Rd4",
+     "Ke6",
+     "Kc7",
+     "Rc2+",
+     "Kb6",
+     "Rf2",
+     "Rb4",
+     "Rf8"
+    ],
+    "source": "Lichess tablebase",
+    "link": null,
+    "caption": "Brancas jogam e ganham (construir a ponte)",
+    "side": "white",
+    "goal": "win",
+    "result": "white",
+    "verdict": "tablebase: win (para quem joga)"
+   }
+  ],
+  "study": "Silman, Parte 4 · Gambito `g` → Finais clássicos",
+  "related": []
+ },
+ {
+  "id": "philidor",
+  "name": "Philidor",
+  "area": "endgame",
+  "stage": 2,
+  "theme": "",
+  "definition": "A defesa clássica de torre contra torre e peão: a torre do defensor fica na sexta fila (a terceira, do ponto de vista dele) até o peão avançar; aí vai para trás e dá xeques por trás. Empate.",
+  "examples": [
+   {
+    "fen": "4k3/8/r7/3KP3/8/8/8/1R6 b - - 0 1",
+    "solution": [
+     "Ra2",
+     "e6",
+     "Rc2",
+     "e7",
+     "Kxe7",
+     "Ra1",
+     "Rb2",
+     "Rc1",
+     "Ra2",
+     "Rb1"
+    ],
+    "source": "Lichess tablebase",
+    "link": null,
+    "caption": "Pretas jogam e empatam (torre na sexta fila)",
+    "side": "black",
+    "goal": "draw",
+    "result": "draw",
+    "verdict": "tablebase: draw (para quem joga)"
+   }
+  ],
+  "study": "Silman, Parte 4 · Gambito `g` → Finais clássicos",
+  "related": []
+ },
+ {
+  "id": "rei-ativo",
+  "name": "Rei ativo",
+  "area": "endgame",
+  "stage": 2,
+  "theme": "",
+  "definition": "No final o rei deixa de ser alvo e vira peça de ataque: centralizá-lo cedo costuma valer mais que um peão. \"O rei é uma peça forte — use-o!\" é uma das regras de Silman e de Capablanca.",
+  "examples": [],
+  "study": "Capablanca, *Chess Fundamentals*, parte I; Silman, Partes 2–3",
+  "related": []
+ },
+ {
+  "id": "zugzwang",
+  "name": "Zugzwang",
+  "area": "endgame",
+  "stage": 2,
+  "theme": "",
+  "definition": "Situação em que qualquer lance piora a própria posição — o lado que tem de jogar preferiria passar a vez. Decide muitos finais de rei e peões (a oposição é um caso de zugzwang).",
+  "examples": [
+   {
+    "fen": "8/4k3/8/4K3/4P3/8/8/8 b - - 0 1",
+    "solution": [
+     "Kd7",
+     "Kf6",
+     "Kd8",
+     "Kf7",
+     "Kc7",
+     "e5",
+     "Kb6",
+     "e6",
+     "Kb5",
+     "e7"
+    ],
+    "source": "Lichess tablebase",
+    "link": null,
+    "caption": "Pretas jogam e, em zugzwang, perdem (é a mesma posição da [[Oposição]])",
+    "side": "white",
+    "goal": "win",
+    "result": "white",
+    "verdict": "tablebase: loss (para quem joga)"
+   }
+  ],
+  "study": "Silman, Partes 2–4",
+  "related": [
+   "oposicao"
+  ]
+ },
+ {
+  "id": "desobstrucao",
+  "name": "Desobstrução",
+  "area": "tactic",
+  "stage": 3,
+  "theme": "clearance",
+  "definition": "Liberar uma casa, fila, coluna ou diagonal — frequentemente sacrificando a peça que a ocupa — para que outra peça a use com efeito decisivo.",
+  "examples": [
+   {
+    "fen": "3r1rk1/ppp1qp1p/6p1/4P3/1P1n4/P3RB2/1Q3PP1/RN4K1 b - - 2 22",
+    "solution": [
+     "Nxf3+",
+     "Rxf3",
+     "Rd1+"
+    ],
+    "source": "Lichess 07hih · rating 1148",
+    "link": "https://lichess.org/training/07hih"
+   },
+   {
+    "fen": "r6k/pp4p1/3b4/3Q4/3P3q/2N3p1/PP2P1Br/R1B2RK1 b - - 3 18",
+    "solution": [
+     "Rh1+",
+     "Bxh1",
+     "Qh2#"
+    ],
+    "source": "Lichess 0D1A1 · rating 1360",
+    "link": "https://lichess.org/training/0D1A1"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": []
+ },
+ {
+  "id": "interferencia",
+  "name": "Interferência",
+  "area": "tactic",
+  "stage": 3,
+  "theme": "interference",
+  "definition": "Colocar uma peça entre a peça inimiga e aquilo que ela defende, cortando a linha de defesa — muitas vezes com sacrifício.",
+  "examples": [
+   {
+    "fen": "r1bqk2r/p5pp/p1pb1n2/4pp2/R7/2NP1Q2/1PP3PP/2B1K1NR w Kkq - 1 11",
+    "solution": [
+     "Qxc6+",
+     "Bd7",
+     "Qxd6"
+    ],
+    "source": "Lichess 11Y5c · rating 1138",
+    "link": "https://lichess.org/training/11Y5c"
+   },
+   {
+    "fen": "8/4n1k1/4P3/3p2PP/rp1P4/3K4/P4R2/8 b - - 1 47",
+    "solution": [
+     "Ra3+",
+     "Kc2",
+     "Rxa2+",
+     "Kb3",
+     "Rxf2"
+    ],
+    "source": "Lichess 02F4S · rating 1172",
+    "link": "https://lichess.org/training/02F4S"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": []
+ },
+ {
+  "id": "lance-defensivo",
+  "name": "Lance defensivo",
+  "area": "tactic",
+  "stage": 3,
+  "theme": "defensiveMove",
+  "definition": "O único lance que evita a perda: defender também é tática. Treina a ver as ameaças do adversário antes de pensar nas suas.",
+  "examples": [
+   {
+    "fen": "8/8/4k3/K7/4p2p/6pP/P5P1/8 w - - 0 44",
+    "solution": [
+     "Kb4",
+     "Kd5",
+     "Kc3"
+    ],
+    "source": "Lichess 04QLZ · rating 1200",
+    "link": "https://lichess.org/training/04QLZ"
+   },
+   {
+    "fen": "3Q4/1K2k2p/6p1/5p2/8/6PP/8/8 b - - 2 60",
+    "solution": [
+     "Kxd8",
+     "Kc6",
+     "Ke7",
+     "Kd5",
+     "Kf6"
+    ],
+    "source": "Lichess 07IhE · rating 1305",
+    "link": "https://lichess.org/training/07IhE"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": []
+ },
+ {
+  "id": "lance-silencioso",
+  "name": "Lance silencioso",
+  "area": "tactic",
+  "stage": 3,
+  "theme": "quietMove",
+  "definition": "Um lance sem xeque e sem captura que cria uma ameaça impossível de parar ou prepara a combinação. É o lance que a gente não vê porque só procura os forçantes.",
+  "examples": [
+   {
+    "fen": "8/p4p1p/3k1p2/PPp1pP2/4P3/4K2P/6P1/8 b - - 0 31",
+    "solution": [
+     "c4",
+     "Kd2",
+     "Kc5"
+    ],
+    "source": "Lichess 0E2zY · rating 1028",
+    "link": "https://lichess.org/training/0E2zY"
+   },
+   {
+    "fen": "8/3k4/p3p2p/1p2P1p1/1P1K2P1/7P/P7/8 w - - 1 50",
+    "solution": [
+     "Kc5",
+     "Kc7",
+     "a3",
+     "Kb7",
+     "Kd6"
+    ],
+    "source": "Lichess 0Dl01 · rating 1364",
+    "link": "https://lichess.org/training/0Dl01"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": []
+ },
+ {
+  "id": "raio-x",
+  "name": "Raio X",
+  "area": "tactic",
+  "stage": 3,
+  "theme": "xRayAttack",
+  "definition": "Uma peça de longo alcance age *através* de outra na mesma linha: ataca ou defende uma casa que fica atrás de uma peça (própria ou inimiga), e o efeito aparece quando essa peça sai ou é trocada.",
+  "examples": [
+   {
+    "fen": "3r3k/r2P1p1p/6p1/p1R5/2p5/8/P4PPP/3R2K1 w - - 2 30",
+    "solution": [
+     "Rc8",
+     "Rxd7",
+     "Rxd8+",
+     "Rxd8",
+     "Rxd8+"
+    ],
+    "source": "Lichess 0X3Mw · rating 993",
+    "link": "https://lichess.org/training/0X3Mw"
+   },
+   {
+    "fen": "4r1k1/5pb1/p6p/1p3P2/6Q1/8/PP3PPP/2rR2K1 b - - 2 26",
+    "solution": [
+     "Re1+",
+     "Rxe1",
+     "Rxe1#"
+    ],
+    "source": "Lichess 0Zmtp · rating 1120",
+    "link": "https://lichess.org/training/0Zmtp"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": []
+ },
+ {
+  "id": "subpromocao",
+  "name": "Subpromoção",
+  "area": "tactic",
+  "stage": 3,
+  "theme": "underPromotion",
+  "definition": "Promover a cavalo, torre ou bispo em vez de dama — para dar xeque com o cavalo, ou para evitar um afogamento.",
+  "examples": [
+   {
+    "fen": "8/6P1/3n1KBk/8/8/8/8/1q6 w - - 0 53",
+    "solution": [
+     "g8=N#"
+    ],
+    "source": "Lichess 2Qu17 · rating 1321",
+    "link": "https://lichess.org/training/2Qu17"
+   },
+   {
+    "fen": "8/1r6/2p5/2Pk2p1/3P2P1/1pK5/8/5R2 b - - 1 43",
+    "solution": [
+     "b2",
+     "Re1",
+     "b1=N+",
+     "Kd3",
+     "Rb3+"
+    ],
+    "source": "Lichess KNZff · rating 1343",
+    "link": "https://lichess.org/training/KNZff"
+   }
+  ],
+  "train": "No Gambito: `z` (puzzles) → tema do Lichess correspondente; o set de Woodpecker **Motivos — exemplos** (`m`) junta os exemplos de todas as notas.",
+  "related": []
+ },
+ {
+  "id": "caixa-de-mate",
+  "name": "Caixa de mate",
+  "area": "mate",
+  "stage": 3,
+  "theme": "killBoxMate",
+  "definition": "Torre ao lado do rei, apoiada pela dama, que também fecha as fugas — rei e peças formam uma \"caixa\".",
+  "examples": [
+   {
+    "fen": "2b3k1/p4r1p/1p4pQ/3pR3/3B4/2P1K3/P5qP/8 w - - 0 39",
+    "solution": [
+     "Re8+",
+     "Rf8",
+     "Rxf8#"
+    ],
+    "source": "Lichess 17t2T · rating 773",
+    "link": "https://lichess.org/training/17t2T"
+   },
+   {
+    "fen": "1r6/2k1p3/p2p4/N3P3/2pq4/6Q1/P1K3P1/2R5 b - - 5 38",
+    "solution": [
+     "Rb2#"
+    ],
+    "source": "Lichess 18l5B · rating 1361",
+    "link": "https://lichess.org/training/18l5B"
+   }
+  ],
+  "train": "No Gambito: `z` → categoria *Mates* → o padrão; e o set de Woodpecker **Motivos — exemplos** (`m`).",
+  "related": []
+ },
+ {
+  "id": "mate-de-balestra",
+  "name": "Mate de Balestra",
+  "area": "mate",
+  "stage": 3,
+  "theme": "balestraMate",
+  "definition": "O bispo dá o mate de longe enquanto a dama fecha as casas de fuga.",
+  "examples": [
+   {
+    "fen": "r3r1k1/pp3p1p/6b1/5P2/2Bp4/2qP3P/P1P2P2/1RQK3R b - - 0 21",
+    "solution": [
+     "Bh5+",
+     "f3",
+     "Bxf3#"
+    ],
+    "source": "Lichess 3mzk7 · rating 1241",
+    "link": "https://lichess.org/training/3mzk7"
+   },
+   {
+    "fen": "5k2/7p/6p1/1p1B4/1qnQ3P/8/6PK/8 w - - 0 45",
+    "solution": [
+     "Qf6+",
+     "Ke8",
+     "Bc6#"
+    ],
+    "source": "Lichess 1nUo8 · rating 1731",
+    "link": "https://lichess.org/training/1nUo8"
+   }
+  ],
+  "train": "No Gambito: `z` → categoria *Mates* → o padrão; e o set de Woodpecker **Motivos — exemplos** (`m`).",
+  "related": []
+ },
+ {
+  "id": "mate-de-vukovic",
+  "name": "Mate de Vuković",
+  "area": "mate",
+  "stage": 3,
+  "theme": "vukovicMate",
+  "definition": "Torre e cavalo: a torre dá o mate apoiada por uma terceira peça, e o cavalo bloqueia as fugas.",
+  "examples": [
+   {
+    "fen": "6r1/kpN5/2pN1p2/P3p2p/4P1r1/3P4/2P5/1R5K w - - 5 34",
+    "solution": [
+     "Rxb7#"
+    ],
+    "source": "Lichess 1tnzP · rating 1206",
+    "link": "https://lichess.org/training/1tnzP"
+   },
+   {
+    "fen": "8/5k2/1P2R3/3p1p2/3N1P2/2P1p1P1/1r3n2/2K5 b - - 2 58",
+    "solution": [
+     "Nd3+",
+     "Kd1",
+     "Rd2#"
+    ],
+    "source": "Lichess 0RSjb · rating 1757",
+    "link": "https://lichess.org/training/0RSjb"
+   }
+  ],
+  "train": "No Gambito: `z` → categoria *Mates* → o padrão; e o set de Woodpecker **Motivos — exemplos** (`m`).",
+  "related": []
+ },
+ {
+  "id": "bispo-errado",
+  "name": "Bispo errado",
+  "area": "endgame",
+  "stage": 3,
+  "theme": "",
+  "definition": "Bispo e peão de torre (a ou h) não ganham se o bispo não controla a casa de promoção e o rei inimigo chega ao canto: é empate, apesar da peça a mais.",
+  "examples": [
+   {
+    "fen": "7k/8/8/6KP/8/8/8/5B2 w - - 0 1",
+    "solution": [
+     "h6",
+     "Kh7",
+     "Be2",
+     "Kg8",
+     "h7+",
+     "Kxh7"
+    ],
+    "source": "Lichess tablebase",
+    "link": null,
+    "caption": "Brancas jogam: o bispo é de casas brancas e h8 é preta — empate",
+    "side": "white",
+    "goal": "draw",
+    "result": "draw",
+    "verdict": "tablebase: draw (para quem joga)"
+   }
+  ],
+  "study": "Silman, Parte 3",
+  "related": []
+ },
+ {
+  "id": "dama-contra-peao-na-setima",
+  "name": "Dama contra peão na sétima",
+  "area": "endgame",
+  "stage": 3,
+  "theme": "",
+  "definition": "Dama contra um peão na sétima apoiado pelo rei: contra peão central ou de cavalo, a dama ganha (aproxima o rei com xeques); contra peão de torre ou de bispo, o defensor tem truques de afogamento e o normal é empate.",
+  "examples": [
+   {
+    "fen": "K7/8/8/8/8/8/3pk3/7Q w - - 0 1",
+    "solution": [
+     "Qe4+",
+     "Kf1",
+     "Qd3+",
+     "Ke1",
+     "Qe3+",
+     "Kd1",
+     "Kb7",
+     "Kc2",
+     "Qe2",
+     "Kc1"
+    ],
+    "source": "Lichess tablebase",
+    "link": null,
+    "caption": "Peão de dama: brancas jogam e ganham",
+    "side": "white",
+    "goal": "win",
+    "result": "white",
+    "verdict": "tablebase: win (para quem joga)"
+   },
+   {
+    "fen": "K7/8/8/8/8/8/pk6/7Q w - - 0 1",
+    "solution": [
+     "Qd1",
+     "a1=Q+",
+     "Qxa1+",
+     "Kxa1"
+    ],
+    "source": "Lichess tablebase",
+    "link": null,
+    "caption": "Peão de torre: brancas jogam, mas é empate",
+    "side": "white",
+    "goal": "draw",
+    "result": "draw",
+    "verdict": "tablebase: draw (para quem joga)"
+   }
+  ],
+  "study": "Silman, Parte 5",
+  "related": []
+ },
+ {
+  "id": "lado-curto-e-lado-longo",
+  "name": "Lado curto e lado longo",
+  "area": "endgame",
+  "stage": 3,
+  "theme": "",
+  "definition": "Em finais de torre, o defensor deve levar o rei para o lado *curto* (o de menos colunas até a borda) e deixar o lado *longo* para a torre dar xeques laterais de longe.",
+  "examples": [],
+  "study": "Silman, Parte 5; de la Villa, *100 Endgames*",
+  "related": []
+ },
+ {
+  "id": "peao-passado-afastado",
+  "name": "Peão passado afastado",
+  "area": "endgame",
+  "stage": 3,
+  "theme": "",
+  "definition": "Um peão passado longe da ação atrai o rei inimigo para longe; enquanto ele vai buscá-lo, o rei do outro lado come os peões que ficaram. Por isso um peão passado afastado costuma decidir finais de rei e peões.",
+  "examples": [
+   {
+    "fen": "8/5pk1/8/P7/8/8/5PK1/8 w - - 0 1",
+    "solution": [
+     "a6",
+     "Kf6",
+     "a7",
+     "Ke5",
+     "a8=Q",
+     "Kd4",
+     "Qa5",
+     "Kc4",
+     "f4",
+     "Kb3"
+    ],
+    "source": "Lichess tablebase",
+    "link": null,
+    "caption": "Brancas jogam e ganham: o peão de a desvia o rei preto",
+    "side": "white",
+    "goal": "win",
+    "result": "white",
+    "verdict": "tablebase: win (para quem joga)"
+   }
+  ],
+  "study": "Silman, Parte 3",
+  "related": []
+ },
+ {
+  "id": "triangulacao",
+  "name": "Triangulação",
+  "area": "endgame",
+  "stage": 3,
+  "theme": "",
+  "definition": "Manobra do rei em três casas para \"perder um tempo\" e passar a vez ao adversário, colocando-o em zugzwang quando a posição se repete com ele para jogar.",
+  "examples": [],
+  "study": "Silman, Parte 3; Dvoretsky's Endgame Manual, cap. 1",
+  "related": []
+ },
+ {
+  "id": "casas-correspondentes",
+  "name": "Casas correspondentes",
+  "area": "endgame",
+  "stage": 4,
+  "theme": "",
+  "definition": "Generalização da oposição: pares de casas em que, se o rei de um lado está numa, o outro rei precisa estar na correspondente para não perder. Ferramenta para finais de rei e peões complexos.",
+  "examples": [],
+  "study": "Dvoretsky's Endgame Manual, cap. 1",
+  "related": []
+ },
+ {
+  "id": "fortaleza",
+  "name": "Fortaleza",
+  "area": "endgame",
+  "stage": 4,
+  "theme": "",
+  "definition": "Posição em que o lado mais fraco, mesmo com menos material, monta uma defesa que não pode ser rompida — o bispo errado é um exemplo de fortaleza.",
+  "examples": [],
+  "study": "Dvoretsky's Endgame Manual; Müller & Lamprecht",
+  "related": []
+ },
+ {
+  "id": "vancura",
+  "name": "Vancura",
+  "area": "endgame",
+  "stage": 4,
+  "theme": "",
+  "definition": "Defesa contra torre e peão de torre: a torre defensora ataca o peão *de lado*, pela fila, e o mantém sob ataque — o rei atacante não consegue proteger o peão e sair da frente ao mesmo tempo. Empate.",
+  "examples": [],
+  "study": "Dvoretsky's Endgame Manual; Silman, Parte 6",
+  "related": []
+ }
+]

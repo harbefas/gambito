@@ -5,7 +5,8 @@
 //!   guess-the-move correct 2 | review card graded 3 (again 1) | Woodpecker/visualization puzzle solved 5, cycle finished +10
 //!   visualization question 1-2 | calculation check passed 5 | placement-test answer 3 (wrong 1), test finished +10
 //!   drill success 12 (other end 3) | Lichess puzzle solved 5 | finished game bullet 5, blitz 10, rapid 20, classical 30,
-//!   correspondence 20, local 10 (at least 6 plies) | quick session done 5, perfect +10
+//!   correspondence 20, local 10 (at least 6 plies) | quick session done 5, perfect +10 | course lesson finished 10, perfect (no wrong step) +10
+//!   (a drill step in a lesson also earns the drill XP above)
 //! Lichess games/puzzles played outside Gambito are synced (`fetch`/`apply`) and deduped by id with the in-app ones.
 use crate::game::{Game, now_ms};
 use anyhow::{Result, bail};
@@ -37,6 +38,7 @@ pub fn reward(req: &Value, r: &Value) -> Vec<(&'static str, u32)> {
         },
         "train_calc_check" if yes(&r["ok"]) => out.push(("calculation", 5)),
         "train_test_answer" => { out.push(("test", if yes(&r["correct"]) { 3 } else { 1 })); if !r["attempt"].is_null() { out.push(("test-done", 10)); } }
+        "lesson_finish" => { out.push(("lesson", 10)); if yes(&r["perfect"]) { out.push(("lesson-perfect", 10)); } }
         "drill_move" | "drill_resign" => match r["result"]["outcome"].as_str() { Some("success") => out.push(("drill", 12)), Some(_) => out.push(("drill", 3)), None => {} },
         _ => {}
     }
@@ -308,6 +310,8 @@ mod tests {
     fn rewards_and_sync_dedupe_with_in_app_items() {
         assert_eq!(reward(&json!({"cmd":"study_try","mode":"review"}), &json!({"correct":true})), vec![]);
         assert_eq!(reward(&json!({"cmd":"study_try"}), &json!({"correct":true})), vec![("guess", 2)]);
+        assert_eq!(reward(&json!({"cmd":"lesson_finish"}), &json!({"perfect":true})), vec![("lesson", 10), ("lesson-perfect", 10)]);
+        assert_eq!(reward(&json!({"cmd":"lesson_finish"}), &json!({"perfect":false})), vec![("lesson", 10)]);
         assert_eq!(reward(&json!({"cmd":"drill_move"}), &json!({"result":{"outcome":"success"}})), vec![("drill", 12)]);
         assert_eq!(reward(&json!({"cmd":"train_wp_answer"}), &json!({"solved":true,"finished":{}})), vec![("puzzle", 5), ("cycle", 10)]);
         let c = clock(100); let mut l = Ledger::fresh(&c);

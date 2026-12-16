@@ -1,4 +1,5 @@
 mod broadcast;
+mod course;
 mod drills;
 mod engine;
 mod game;

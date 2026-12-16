@@ -1,0 +1,152 @@
+{
+ "id": "xadrez",
+ "title": "Xadrez — do zero ao GM",
+ "description": "Táticas, padrões de mate e finais: uma lição por conceito, com exemplos reais do Lichess e posições verificadas na tablebase.",
+ "stages": [
+  {
+   "id": "1",
+   "title": "Etapa 1 — Fundamentos",
+   "units": [
+    {
+     "id": "e1-tactic",
+     "title": "Etapa 1 · Táticas",
+     "lessons": [
+      "l-ataque-a-f2-e-f7",
+      "l-ataque-descoberto",
+      "l-ataque-duplo",
+      "l-cravada",
+      "l-en-passant",
+      "l-espeto",
+      "l-garfo",
+      "l-peca-pendurada",
+      "l-promocao"
+     ]
+    },
+    {
+     "id": "e1-mate",
+     "title": "Etapa 1 · Padrões de mate",
+     "lessons": [
+      "l-mate-do-canto",
+      "l-mate-do-corredor"
+     ]
+    },
+    {
+     "id": "e1-endgame",
+     "title": "Etapa 1 · Finais",
+     "lessons": [
+      "l-mate-com-dama",
+      "l-mate-com-torre",
+      "l-oposicao",
+      "l-regra-do-quadrado"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2",
+   "title": "Etapa 2 — Tática sólida e repertório",
+   "units": [
+    {
+     "id": "e2-tactic",
+     "title": "Etapa 2 · Táticas",
+     "lessons": [
+      "l-atracao",
+      "l-desvio",
+      "l-eliminacao-do-defensor",
+      "l-lance-intermediario",
+      "l-peao-avancado",
+      "l-peca-presa",
+      "l-rei-exposto",
+      "l-sacrificio",
+      "l-sobrecarga",
+      "l-xeque-descoberto",
+      "l-xeque-duplo"
+     ]
+    },
+    {
+     "id": "e2-mate",
+     "title": "Etapa 2 · Padrões de mate",
+     "lessons": [
+      "l-mate-da-opera",
+      "l-mate-das-dragonas",
+      "l-mate-de-anastasia",
+      "l-mate-de-boden",
+      "l-mate-de-morphy",
+      "l-mate-de-pillsbury",
+      "l-mate-de-dama-colada",
+      "l-mate-do-gancho",
+      "l-mate-do-triangulo",
+      "l-mate-dos-dois-bispos",
+      "l-mate-dos-porcos-cegos",
+      "l-mate-sufocado",
+      "l-mate-arabe"
+     ]
+    },
+    {
+     "id": "e2-endgame",
+     "title": "Etapa 2 · Finais",
+     "lessons": [
+      "l-casas-chave",
+      "l-lucena",
+      "l-philidor",
+      "l-rei-ativo",
+      "l-zugzwang"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "title": "Etapa 3 — Estratégia e cálculo",
+   "units": [
+    {
+     "id": "e3-tactic",
+     "title": "Etapa 3 · Táticas",
+     "lessons": [
+      "l-desobstrucao",
+      "l-interferencia",
+      "l-lance-defensivo",
+      "l-lance-silencioso",
+      "l-raio-x",
+      "l-subpromocao"
+     ]
+    },
+    {
+     "id": "e3-mate",
+     "title": "Etapa 3 · Padrões de mate",
+     "lessons": [
+      "l-caixa-de-mate",
+      "l-mate-de-balestra",
+      "l-mate-de-vukovic"
+     ]
+    },
+    {
+     "id": "e3-endgame",
+     "title": "Etapa 3 · Finais",
+     "lessons": [
+      "l-bispo-errado",
+      "l-dama-contra-peao-na-setima",
+      "l-lado-curto-e-lado-longo",
+      "l-peao-passado-afastado",
+      "l-triangulacao"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "title": "Etapa 4 — Expert",
+   "units": [
+    {
+     "id": "e4-endgame",
+     "title": "Etapa 4 · Finais",
+     "lessons": [
+      "l-casas-correspondentes",
+      "l-fortaleza",
+      "l-vancura"
+     ]
+    }
+   ]
+  }
+ ]
+}

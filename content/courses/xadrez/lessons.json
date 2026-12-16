@@ -1,0 +1,2925 @@
+[
+ {
+  "id": "l-ataque-a-f2-e-f7",
+  "title": "Ataque a f2 e f7",
+  "concepts": [
+   "ataque-a-f2-e-f7"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "As casas f2 e f7 só são defendidas pelo rei no começo da partida: são o alvo das armadilhas e ataques de abertura mais comuns.",
+    "fen": "rnbBk2r/pp1p1ppp/8/2bNp3/4n3/5N2/PPP1PPPP/R2QKB1R b KQkq - 0 7",
+    "arrows": [
+     {
+      "from": "c5",
+      "to": "f2"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "rnbBk2r/pp1p1ppp/8/2bNp3/4n3/5N2/PPP1PPPP/R2QKB1R b KQkq - 0 7",
+    "line": [
+     "Bxf2#"
+    ],
+    "explanation": "Linha: Bxf2#."
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "rn1qkb1r/ppp2ppp/8/4p3/2B5/1Q2P3/PP1P1PbP/R1B1K1NR w KQkq - 0 8",
+    "line": [
+     "Bxf7+",
+     "Kd7",
+     "Qe6#"
+    ],
+    "explanation": "Linha: Bxf7+ Kd7 Qe6#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Brancas jogam e têm uma tática. Qual é o motivo?",
+    "fen": "rn1qkb1r/ppp2ppp/8/4p3/2B5/1Q2P3/PP1P1PbP/R1B1K1NR w KQkq - 0 8",
+    "options": [
+     "Promoção",
+     "Ataque a f2 e f7",
+     "Cravada"
+    ],
+    "answer": 1,
+    "explanation": "Ataque a f2 e f7: As casas f2 e f7 só são defendidas pelo rei no começo da partida: são o alvo das armadilhas e ataques de abertura mais comuns."
+   }
+  ]
+ },
+ {
+  "id": "l-ataque-descoberto",
+  "title": "Ataque descoberto",
+  "concepts": [
+   "ataque-descoberto"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Uma peça sai da frente e *descobre* o ataque de outra (dama, torre ou bispo) que estava atrás dela na mesma linha. A peça que sai pode criar uma segunda ameaça — aí são duas ameaças de uma vez.",
+    "fen": "rn2kb1r/ppp1qppp/5n2/8/2bP4/8/PP2QPPP/RNB1KBNR w KQkq - 0 7",
+    "arrows": [
+     {
+      "from": "e2",
+      "to": "e7"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "rn2kb1r/ppp1qppp/5n2/8/2bP4/8/PP2QPPP/RNB1KBNR w KQkq - 0 7",
+    "line": [
+     "Qxe7+",
+     "Bxe7",
+     "Bxc4"
+    ],
+    "explanation": "Linha: Qxe7+ Bxe7 Bxc4."
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "2k4r/p1p3b1/Pp1p4/1P1P1b1p/4rBp1/3B2P1/5P1P/2R2RK1 b - - 2 23",
+    "line": [
+     "Rxf4",
+     "gxf4",
+     "Bxd3"
+    ],
+    "explanation": "Linha: Rxf4 gxf4 Bxd3."
+   },
+   {
+    "type": "choice",
+    "prompt": "Pretas jogam e têm uma tática. Qual é o motivo?",
+    "fen": "2k4r/p1p3b1/Pp1p4/1P1P1b1p/4rBp1/3B2P1/5P1P/2R2RK1 b - - 2 23",
+    "options": [
+     "En passant",
+     "Promoção",
+     "Ataque descoberto"
+    ],
+    "answer": 2,
+    "explanation": "Ataque descoberto: Uma peça sai da frente e *descobre* o ataque de outra (dama, torre ou bispo) que estava atrás dela na mesma linha. A peça que sai pode criar uma segunda ameaça — aí são duas ameaças de uma vez."
+   }
+  ]
+ },
+ {
+  "id": "l-ataque-duplo",
+  "title": "Ataque duplo",
+  "concepts": [
+   "ataque-duplo"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Um lance que cria duas ameaças ao mesmo tempo (atacar duas peças, ou uma peça e uma ameaça de mate). O garfo é o caso mais conhecido; os exemplos aqui são garfos de dama e de outras peças.",
+    "fen": "1r1q1rk1/1b4b1/4p1Bp/3pP3/p2B2P1/7Q/PPP5/2KR3R b - - 0 23",
+    "arrows": [
+     {
+      "from": "d8",
+      "to": "g5"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "1r1q1rk1/1b4b1/4p1Bp/3pP3/p2B2P1/7Q/PPP5/2KR3R b - - 0 23",
+    "line": [
+     "Qg5+",
+     "Kb1",
+     "Qxg6"
+    ],
+    "explanation": "Linha: Qg5+ Kb1 Qxg6."
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "r4rk1/p3ppbp/Pp1q1np1/3PpbB1/2B5/2N2P2/1PPQ2PP/3RR1K1 b - - 0 18",
+    "line": [
+     "Qc5+",
+     "Kh1",
+     "Qxc4"
+    ],
+    "explanation": "Linha: Qc5+ Kh1 Qxc4."
+   },
+   {
+    "type": "tap",
+    "prompt": "Pretas jogam e dão um garfo. Toque na casa para onde a peça deve ir.",
+    "fen": "1r1q1rk1/1b4b1/4p1Bp/3pP3/p2B2P1/7Q/PPP5/2KR3R b - - 0 23",
+    "answers": [
+     "g5"
+    ],
+    "explanation": "Qg5+: a peça em g5 ataca c1, g4, e5, g6 ao mesmo tempo."
+   }
+  ]
+ },
+ {
+  "id": "l-cravada",
+  "title": "Cravada",
+  "concepts": [
+   "cravada"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Uma peça atacada não pode sair da linha porque exporia uma peça mais valiosa atrás dela. Se atrás está o rei, a cravada é *absoluta* (sair é ilegal); se é outra peça, é *relativa* (sair é possível, mas custa caro).",
+    "fen": "1Q6/3kr3/2q4p/2p1pp1P/2Bb4/1P6/P6K/4R3 w - - 5 44",
+    "arrows": [
+     {
+      "from": "c4",
+      "to": "b5"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "1Q6/3kr3/2q4p/2p1pp1P/2Bb4/1P6/P6K/4R3 w - - 5 44",
+    "line": [
+     "Bb5",
+     "Qxb5",
+     "Qxb5+"
+    ],
+    "explanation": "Linha: Bb5 Qxb5 Qxb5+."
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "6k1/1p2ppbp/3p4/5p2/pq1P1B1P/4PN2/P4PP1/K1R5 w - - 0 27",
+    "line": [
+     "Rc8+",
+     "Bf8",
+     "Bh6",
+     "Qc3+",
+     "Rxc3"
+    ],
+    "explanation": "Linha: Rc8+ Bf8 Bh6 Qc3+ Rxc3."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque na peça que está cravada ao rei.",
+    "fen": "6k1/1p2ppbp/3p4/5p2/pq1P1B1P/4PN2/P4PP1/K1R5 w - - 0 27",
+    "answers": [
+     "d4"
+    ],
+    "explanation": "A peça em d4 não pode sair da linha: exporia o rei."
+   }
+  ]
+ },
+ {
+  "id": "l-en-passant",
+  "title": "En passant",
+  "concepts": [
+   "en-passant"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Captura especial: um peão que avança duas casas e para ao lado de um peão inimigo pode ser capturado como se tivesse avançado só uma — mas apenas no lance seguinte.",
+    "fen": "r4rk1/1b1nbp2/pq2p2p/1p4p1/3PP3/2NQ1NP1/1PB3PP/R3R1K1 w - - 1 18",
+    "arrows": [
+     {
+      "from": "e4",
+      "to": "e5"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "r4rk1/1b1nbp2/pq2p2p/1p4p1/3PP3/2NQ1NP1/1PB3PP/R3R1K1 w - - 1 18",
+    "line": [
+     "e5",
+     "f5",
+     "exf6"
+    ],
+    "explanation": "Linha: e5 f5 exf6."
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "5rk1/4b1p1/Q2p2q1/4p3/2P2pP1/5P1p/PP3R1P/2R3K1 b - g3 0 26",
+    "line": [
+     "fxg3",
+     "hxg3",
+     "Qxg3+"
+    ],
+    "explanation": "Linha: fxg3 hxg3 Qxg3+."
+   },
+   {
+    "type": "choice",
+    "prompt": "Pretas jogam e têm uma tática. Qual é o motivo?",
+    "fen": "5rk1/4b1p1/Q2p2q1/4p3/2P2pP1/5P1p/PP3R1P/2R3K1 b - g3 0 26",
+    "options": [
+     "Promoção",
+     "En passant",
+     "Cravada"
+    ],
+    "answer": 1,
+    "explanation": "En passant: Captura especial: um peão que avança duas casas e para ao lado de um peão inimigo pode ser capturado como se tivesse avançado só uma — mas apenas no lance seguinte."
+   }
+  ]
+ },
+ {
+  "id": "l-espeto",
+  "title": "Espeto",
+  "concepts": [
+   "espeto"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "O inverso da cravada: ataca-se em linha a peça mais valiosa; quando ela sai, a peça de trás fica exposta e é capturada.",
+    "fen": "2k3r1/p4prp/8/2p5/2N5/1PPp1P2/PB1P1K1P/4R3 b - - 7 23",
+    "arrows": [
+     {
+      "from": "g7",
+      "to": "g2"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "2k3r1/p4prp/8/2p5/2N5/1PPp1P2/PB1P1K1P/4R3 b - - 7 23",
+    "line": [
+     "Rg2+",
+     "Ke3",
+     "Re8+",
+     "Kxd3",
+     "Rxe1"
+    ],
+    "explanation": "Linha: Rg2+ Ke3 Re8+ Kxd3 Rxe1."
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "r7/pppq2Qp/2nbkB2/3np3/8/3P4/PPP2PPP/2K2B1R w - - 9 18",
+    "line": [
+     "Qg4+",
+     "Kxf6",
+     "Qxd7"
+    ],
+    "explanation": "Linha: Qg4+ Kxf6 Qxd7."
+   },
+   {
+    "type": "choice",
+    "prompt": "Brancas jogam e têm uma tática. Qual é o motivo?",
+    "fen": "r7/pppq2Qp/2nbkB2/3np3/8/3P4/PPP2PPP/2K2B1R w - - 9 18",
+    "options": [
+     "Espeto",
+     "En passant",
+     "Garfo"
+    ],
+    "answer": 0,
+    "explanation": "Espeto: O inverso da cravada: ataca-se em linha a peça mais valiosa; quando ela sai, a peça de trás fica exposta e é capturada."
+   }
+  ]
+ },
+ {
+  "id": "l-garfo",
+  "title": "Garfo",
+  "concepts": [
+   "garfo"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Uma peça ataca duas (ou mais) peças inimigas ao mesmo tempo; o adversário só consegue salvar uma. O cavalo é o mestre do garfo, mas qualquer peça — até o peão — pode garfar.",
+    "fen": "2r4k/6RP/8/3p4/pp1qn3/3N1Q2/PPP5/1K5R b - - 0 35",
+    "arrows": [
+     {
+      "from": "e4",
+      "to": "d2"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "2r4k/6RP/8/3p4/pp1qn3/3N1Q2/PPP5/1K5R b - - 0 35",
+    "line": [
+     "Nd2+",
+     "Ka1",
+     "Nxf3"
+    ],
+    "explanation": "Linha: Nd2+ Ka1 Nxf3."
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "r4rk1/1Q2bppp/p1N1p3/1p1q4/2pP1n2/2P5/PP3PPP/R4RK1 w - - 2 19",
+    "line": [
+     "Nxe7+",
+     "Kh8",
+     "Nxd5"
+    ],
+    "explanation": "Linha: Nxe7+ Kh8 Nxd5."
+   },
+   {
+    "type": "tap",
+    "prompt": "Pretas jogam e dão um garfo. Toque na casa para onde a peça deve ir.",
+    "fen": "2r4k/6RP/8/3p4/pp1qn3/3N1Q2/PPP5/1K5R b - - 0 35",
+    "answers": [
+     "d2"
+    ],
+    "explanation": "Nd2+: a peça em d2 ataca b1, f3 ao mesmo tempo."
+   }
+  ]
+ },
+ {
+  "id": "l-peca-pendurada",
+  "title": "Peça pendurada",
+  "concepts": [
+   "peca-pendurada"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Peça sem defesa suficiente, que pode simplesmente ser capturada. É o erro mais comum abaixo de 1200 — dos dois lados. A checagem final de cada lance existe para isso.",
+    "fen": "3Q1k2/1r3p2/6p1/q4p2/P1B5/1P5R/1KP5/8 b - - 5 45",
+    "arrows": [
+     {
+      "from": "a5",
+      "to": "d8"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "3Q1k2/1r3p2/6p1/q4p2/P1B5/1P5R/1KP5/8 b - - 5 45",
+    "line": [
+     "Qxd8",
+     "Rh8+",
+     "Ke7",
+     "Rxd8",
+     "Kxd8"
+    ],
+    "explanation": "Linha: Qxd8 Rh8+ Ke7 Rxd8 Kxd8."
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "8/6p1/3p1k1p/3P4/4P1P1/2b4P/2K5/8 w - - 1 50",
+    "line": [
+     "Kxc3",
+     "Ke5",
+     "Kd3"
+    ],
+    "explanation": "Linha: Kxc3 Ke5 Kd3."
+   },
+   {
+    "type": "choice",
+    "prompt": "Brancas jogam e têm uma tática. Qual é o motivo?",
+    "fen": "8/6p1/3p1k1p/3P4/4P1P1/2b4P/2K5/8 w - - 1 50",
+    "options": [
+     "Garfo",
+     "Peça pendurada",
+     "Promoção"
+    ],
+    "answer": 1,
+    "explanation": "Peça pendurada: Peça sem defesa suficiente, que pode simplesmente ser capturada. É o erro mais comum abaixo de 1200 — dos dois lados. A checagem final de cada lance existe para isso."
+   }
+  ]
+ },
+ {
+  "id": "l-promocao",
+  "title": "Promoção",
+  "concepts": [
+   "promocao"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Levar um peão até a última fila e trocá-lo por outra peça (quase sempre a dama). Muitas combinações existem só para abrir caminho a um peão.",
+    "fen": "8/8/5p2/1p5p/2k1KP2/P7/7P/8 b - - 0 36",
+    "arrows": [
+     {
+      "from": "c4",
+      "to": "b3"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "8/8/5p2/1p5p/2k1KP2/P7/7P/8 b - - 0 36",
+    "line": [
+     "Kb3",
+     "Kf5",
+     "Kxa3",
+     "Kxf6",
+     "b4",
+     "Ke7",
+     "b3",
+     "f5",
+     "b2",
+     "f6",
+     "b1=Q"
+    ],
+    "explanation": "Linha: Kb3 Kf5 Kxa3 Kxf6 b4 Ke7 b3 f5 b2 f6 b1=Q."
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "R7/8/8/3n1Bp1/3k2P1/1K2p3/p7/8 b - - 0 70",
+    "line": [
+     "e2",
+     "Rxa2",
+     "e1=Q"
+    ],
+    "explanation": "Linha: e2 Rxa2 e1=Q."
+   },
+   {
+    "type": "choice",
+    "prompt": "Pretas jogam e têm uma tática. Qual é o motivo?",
+    "fen": "R7/8/8/3n1Bp1/3k2P1/1K2p3/p7/8 b - - 0 70",
+    "options": [
+     "Promoção",
+     "Ataque a f2 e f7",
+     "Garfo"
+    ],
+    "answer": 0,
+    "explanation": "Promoção: Levar um peão até a última fila e trocá-lo por outra peça (quase sempre a dama). Muitas combinações existem só para abrir caminho a um peão."
+   }
+  ]
+ },
+ {
+  "id": "l-mate-do-canto",
+  "title": "Mate do canto",
+  "concepts": [
+   "mate-do-canto"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Rei preso no canto: torre (ou dama) corta a fuga e o cavalo dá o mate, ou o inverso.",
+    "fen": "8/5pkp/P1R2pr1/8/8/5P1n/7P/3R3K b - - 2 37",
+    "arrows": [
+     {
+      "from": "h3",
+      "to": "f2"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "8/5pkp/P1R2pr1/8/8/5P1n/7P/3R3K b - - 2 37",
+    "line": [
+     "Nf2#"
+    ],
+    "explanation": "Linha: Nf2#."
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "1k5r/p7/1pQP4/2p1Pn2/8/1N4Pq/PP6/3RR1K1 b - - 0 29",
+    "line": [
+     "Qh2+",
+     "Kf1",
+     "Nxg3#"
+    ],
+    "explanation": "Linha: Qh2+ Kf1 Nxg3#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Que padrão de mate foi dado nesta posição?",
+    "fen": "1k5r/p7/1pQP4/2p1P3/8/1N4n1/PP5q/3RRK2 w - - 0 31",
+    "options": [
+     "Mate do canto",
+     "Mate de Anastasia",
+     "Mate de dama colada"
+    ],
+    "answer": 0,
+    "explanation": "Mate do canto: Rei preso no canto: torre (ou dama) corta a fuga e o cavalo dá o mate, ou o inverso."
+   }
+  ]
+ },
+ {
+  "id": "l-mate-do-corredor",
+  "title": "Mate do corredor",
+  "concepts": [
+   "mate-do-corredor"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Torre ou dama dão mate na última fila, com o rei preso pelos próprios peões à frente. A defesa preventiva é abrir \"respiro\" (h3/h6) a tempo.",
+    "fen": "1k5r/ppp5/1r3pRp/4pB2/1n1pPP2/qP1P3P/2PQ1P2/1K4R1 w - - 1 24",
+    "arrows": [
+     {
+      "from": "g6",
+      "to": "g8"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "1k5r/ppp5/1r3pRp/4pB2/1n1pPP2/qP1P3P/2PQ1P2/1K4R1 w - - 1 24",
+    "line": [
+     "Rg8+",
+     "Rxg8",
+     "Rxg8#"
+    ],
+    "explanation": "Linha: Rg8+ Rxg8 Rxg8#."
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "5rk1/p4q1p/1p4p1/8/4Q3/P1P1P3/1P4PP/R5K1 b - - 2 23",
+    "line": [
+     "Qf2+",
+     "Kh1",
+     "Qf1+",
+     "Rxf1",
+     "Rxf1#"
+    ],
+    "explanation": "Linha: Qf2+ Kh1 Qf1+ Rxf1 Rxf1#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Que padrão de mate foi dado nesta posição?",
+    "fen": "6k1/p6p/1p4p1/8/4Q3/P1P1P3/1P4PP/5r1K w - - 0 26",
+    "options": [
+     "Mate da Ópera",
+     "Mate do corredor",
+     "Mate sufocado"
+    ],
+    "answer": 1,
+    "explanation": "Mate do corredor: Torre ou dama dão mate na última fila, com o rei preso pelos próprios peões à frente. A defesa preventiva é abrir \"respiro\" (h3/h6) a tempo."
+   }
+  ]
+ },
+ {
+  "id": "l-mate-com-dama",
+  "title": "Mate com dama",
+  "concepts": [
+   "mate-com-dama"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Dama e rei contra o rei sozinho: a dama encurrala o rei na borda (andando como um cavalo à frente dele, a \"caixa\" que encolhe), e o rei vem ajudar para o mate. Cuidado com o afogamento quando o rei inimigo fica sem casas e não está em xeque.",
+    "fen": "8/8/8/4k3/8/8/8/K6Q w - - 0 1"
+   },
+   {
+    "type": "choice",
+    "prompt": "Brancas jogam e dão mate. Qual o resultado com jogo perfeito?",
+    "fen": "8/8/8/4k3/8/8/8/K6Q w - - 0 1",
+    "options": [
+     "Brancas ganham",
+     "Empate",
+     "Pretas ganham"
+    ],
+    "answer": 0,
+    "explanation": "Brancas jogam e dão mate (tablebase: win (para quem joga)). Jogo perfeito: Qf1 Ke4 Qf6 Ke3 Qh4 Ke2 Qg3 Kf1 Qh2 Ke1."
+   },
+   {
+    "type": "drill",
+    "prompt": "Brancas jogam e dão mate",
+    "fen": "8/8/8/4k3/8/8/8/K6Q w - - 0 1",
+    "side": "white",
+    "goal": "win",
+    "moves": 50,
+    "explanation": "Jogo perfeito: Qf1 Ke4 Qf6 Ke3 Qh4 Ke2 Qg3 Kf1 Qh2 Ke1."
+   }
+  ]
+ },
+ {
+  "id": "l-mate-com-torre",
+  "title": "Mate com torre",
+  "concepts": [
+   "mate-com-torre"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Torre e rei contra o rei sozinho: a torre corta o rei numa faixa do tabuleiro e o rei próprio ganha a oposição para empurrá-lo até a borda. Mais lento que o da dama — e é obrigatório saber.",
+    "fen": "8/8/8/4k3/8/8/8/K6R w - - 0 1"
+   },
+   {
+    "type": "choice",
+    "prompt": "Brancas jogam e dão mate. Qual o resultado com jogo perfeito?",
+    "fen": "8/8/8/4k3/8/8/8/K6R w - - 0 1",
+    "options": [
+     "Brancas ganham",
+     "Empate",
+     "Pretas ganham"
+    ],
+    "answer": 0,
+    "explanation": "Brancas jogam e dão mate (tablebase: win (para quem joga)). Jogo perfeito: Re1+ Kd4 Kb2 Kd3 Kb3 Kd2 Re4 Kd3 Rc4 Ke2."
+   },
+   {
+    "type": "drill",
+    "prompt": "Brancas jogam e dão mate",
+    "fen": "8/8/8/4k3/8/8/8/K6R w - - 0 1",
+    "side": "white",
+    "goal": "win",
+    "moves": 50,
+    "explanation": "Jogo perfeito: Re1+ Kd4 Kb2 Kd3 Kb3 Kd2 Re4 Kd3 Rc4 Ke2."
+   }
+  ]
+ },
+ {
+  "id": "l-oposicao",
+  "title": "Oposição",
+  "concepts": [
+   "oposicao"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Os dois reis frente a frente, com uma casa entre eles: quem *não* tem a vez de jogar tem a oposição, porque o outro é obrigado a ceder espaço. É a chave dos finais de rei e peão.",
+    "fen": "8/4k3/8/4K3/4P3/8/8/8 w - - 0 1"
+   },
+   {
+    "type": "choice",
+    "prompt": "Brancas jogam. Qual o resultado com jogo perfeito?",
+    "fen": "8/4k3/8/4K3/4P3/8/8/8 w - - 0 1",
+    "options": [
+     "Brancas ganham",
+     "Empate",
+     "Pretas ganham"
+    ],
+    "answer": 1,
+    "explanation": "Brancas jogam: as pretas têm a oposição (empate) (tablebase: draw (para quem joga)). Jogo perfeito: Kd4 Kd6 e5+ Kc6 e6 Kd6 e7 Kxe7."
+   },
+   {
+    "type": "drill",
+    "prompt": "Brancas jogam: as pretas têm a oposição (empate)",
+    "fen": "8/4k3/8/4K3/4P3/8/8/8 w - - 0 1",
+    "side": "white",
+    "goal": "draw",
+    "moves": 50,
+    "explanation": "Jogo perfeito: Kd4 Kd6 e5+ Kc6 e6 Kd6 e7 Kxe7."
+   },
+   {
+    "type": "choice",
+    "prompt": "Pretas jogam. Qual o resultado com jogo perfeito?",
+    "fen": "8/4k3/8/4K3/4P3/8/8/8 b - - 0 1",
+    "options": [
+     "Brancas ganham",
+     "Empate",
+     "Pretas ganham"
+    ],
+    "answer": 0,
+    "explanation": "Pretas jogam: as brancas têm a oposição (brancas ganham) (tablebase: loss (para quem joga)). Jogo perfeito: Kd7 Kf6 Kd8 Kf7 Kc7 e5 Kb6 e6 Kb5 e7."
+   },
+   {
+    "type": "drill",
+    "prompt": "Pretas jogam: as brancas têm a oposição (brancas ganham)",
+    "fen": "8/4k3/8/4K3/4P3/8/8/8 b - - 0 1",
+    "side": "white",
+    "goal": "win",
+    "moves": 50,
+    "explanation": "Jogo perfeito: Kd7 Kf6 Kd8 Kf7 Kc7 e5 Kb6 e6 Kb5 e7."
+   }
+  ]
+ },
+ {
+  "id": "l-regra-do-quadrado",
+  "title": "Regra do quadrado",
+  "concepts": [
+   "regra-do-quadrado"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Para saber se o rei alcança um peão passado sem ajuda: imagine o quadrado com um lado indo do peão até a casa de promoção. Se o rei entra no quadrado (na sua vez de jogar), alcança o peão; se não, o peão promove.",
+    "fen": "8/8/8/p7/8/5K2/8/7k w - - 0 1"
+   },
+   {
+    "type": "choice",
+    "prompt": "Brancas jogam. Qual o resultado com jogo perfeito?",
+    "fen": "8/8/8/p7/8/5K2/8/7k w - - 0 1",
+    "options": [
+     "Brancas ganham",
+     "Empate",
+     "Pretas ganham"
+    ],
+    "answer": 1,
+    "explanation": "Brancas jogam: o rei entra no quadrado e alcança o peão (empate) (tablebase: draw (para quem joga)). Jogo perfeito: Ke2 a4 Kd1 a3 Kc1 a2 Kb2 a1=B+."
+   },
+   {
+    "type": "drill",
+    "prompt": "Brancas jogam: o rei entra no quadrado e alcança o peão (empate)",
+    "fen": "8/8/8/p7/8/5K2/8/7k w - - 0 1",
+    "side": "white",
+    "goal": "draw",
+    "moves": 50,
+    "explanation": "Jogo perfeito: Ke2 a4 Kd1 a3 Kc1 a2 Kb2 a1=B+."
+   },
+   {
+    "type": "choice",
+    "prompt": "Pretas jogam. Qual o resultado com jogo perfeito?",
+    "fen": "8/8/8/p7/8/5K2/8/7k b - - 0 1",
+    "options": [
+     "Brancas ganham",
+     "Empate",
+     "Pretas ganham"
+    ],
+    "answer": 2,
+    "explanation": "Pretas jogam: o peão anda e o rei fica fora do quadrado (pretas ganham) (tablebase: win (para quem joga)). Jogo perfeito: a4 Ke2 a3 Kd2 a2 Kc3 a1=Q+ Kb4 Qc1 Kb3."
+   },
+   {
+    "type": "drill",
+    "prompt": "Pretas jogam: o peão anda e o rei fica fora do quadrado (pretas ganham)",
+    "fen": "8/8/8/p7/8/5K2/8/7k b - - 0 1",
+    "side": "black",
+    "goal": "win",
+    "moves": 50,
+    "explanation": "Jogo perfeito: a4 Ke2 a3 Kd2 a2 Kc3 a1=Q+ Kb4 Qc1 Kb3."
+   }
+  ]
+ },
+ {
+  "id": "l-atracao",
+  "title": "Atração",
+  "concepts": [
+   "atracao"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Forçar — quase sempre com um sacrifício — uma peça inimiga, muitas vezes o rei, a ir para uma casa onde ela fica exposta a um garfo, a um xeque ou ao mate.",
+    "fen": "1r4r1/2q2ppk/2pb1n2/1p2pN1p/4P3/4Q1RP/PP3PP1/R5K1 w - - 0 26",
+    "arrows": [
+     {
+      "from": "g3",
+      "to": "g7"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "1r4r1/2q2ppk/2pb1n2/1p2pN1p/4P3/4Q1RP/PP3PP1/R5K1 w - - 0 26",
+    "line": [
+     "Rxg7+",
+     "Rxg7",
+     "Qh6+",
+     "Kg8",
+     "Qxg7#"
+    ],
+    "explanation": "Linha: Rxg7+ Rxg7 Qh6+ Kg8 Qxg7#."
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "r1b1rn1k/p3qp1P/1p4pQ/3pP1N1/3p1P2/1P6/P7/2R3KR w - - 2 32",
+    "line": [
+     "Qg7+",
+     "Kxg7",
+     "h8=Q#"
+    ],
+    "explanation": "Linha: Qg7+ Kxg7 h8=Q#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Brancas jogam e têm uma tática. Qual é o motivo?",
+    "fen": "r1b1rn1k/p3qp1P/1p4pQ/3pP1N1/3p1P2/1P6/P7/2R3KR w - - 2 32",
+    "options": [
+     "Atração",
+     "Eliminação do defensor",
+     "Desvio"
+    ],
+    "answer": 0,
+    "explanation": "Atração: Forçar — quase sempre com um sacrifício — uma peça inimiga, muitas vezes o rei, a ir para uma casa onde ela fica exposta a um garfo, a um xeque ou ao mate."
+   }
+  ]
+ },
+ {
+  "id": "l-desvio",
+  "title": "Desvio",
+  "concepts": [
+   "desvio"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Forçar uma peça defensora a sair da casa ou da linha onde cumpre uma função (defender uma peça, uma casa de mate, uma linha). Geralmente com xeque, captura ou sacrifício.",
+    "fen": "8/4k3/4r3/3K4/8/8/8/7R w - - 21 65",
+    "arrows": [
+     {
+      "from": "h1",
+      "to": "h7"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "8/4k3/4r3/3K4/8/8/8/7R w - - 21 65",
+    "line": [
+     "Rh7+",
+     "Kf6",
+     "Rh6+",
+     "Kg5",
+     "Rxe6"
+    ],
+    "explanation": "Linha: Rh7+ Kf6 Rh6+ Kg5 Rxe6."
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "5rk1/p3Q1pp/2p5/8/4p1B1/6PP/4P1K1/3q4 w - - 4 32",
+    "line": [
+     "Be6+",
+     "Kh8",
+     "Qxf8#"
+    ],
+    "explanation": "Linha: Be6+ Kh8 Qxf8#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Brancas jogam e têm uma tática. Qual é o motivo?",
+    "fen": "5rk1/p3Q1pp/2p5/8/4p1B1/6PP/4P1K1/3q4 w - - 4 32",
+    "options": [
+     "Atração",
+     "Desvio",
+     "Sobrecarga"
+    ],
+    "answer": 1,
+    "explanation": "Desvio: Forçar uma peça defensora a sair da casa ou da linha onde cumpre uma função (defender uma peça, uma casa de mate, uma linha). Geralmente com xeque, captura ou sacrifício."
+   }
+  ]
+ },
+ {
+  "id": "l-eliminacao-do-defensor",
+  "title": "Eliminação do defensor",
+  "concepts": [
+   "eliminacao-do-defensor"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Capturar (ou trocar) a peça que defende outra peça ou uma casa-chave; depois disso, o que ela defendia cai.",
+    "fen": "5k2/6pp/p5p1/1r2N3/1P5n/P1P2P2/5P1P/4R1K1 b - - 0 35",
+    "arrows": [
+     {
+      "from": "b5",
+      "to": "e5"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "5k2/6pp/p5p1/1r2N3/1P5n/P1P2P2/5P1P/4R1K1 b - - 0 35",
+    "line": [
+     "Rxe5",
+     "Rxe5",
+     "Nxf3+",
+     "Kf1",
+     "Nxe5"
+    ],
+    "explanation": "Linha: Rxe5 Rxe5 Nxf3+ Kf1 Nxe5."
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "2r5/pp1k1ppp/4pn2/3p4/3P4/5B1P/PBr2PP1/1RR3K1 b - - 4 21",
+    "line": [
+     "Rxb2",
+     "Rxb2",
+     "Rxc1+"
+    ],
+    "explanation": "Linha: Rxb2 Rxb2 Rxc1+."
+   },
+   {
+    "type": "choice",
+    "prompt": "Pretas jogam e têm uma tática. Qual é o motivo?",
+    "fen": "2r5/pp1k1ppp/4pn2/3p4/3P4/5B1P/PBr2PP1/1RR3K1 b - - 4 21",
+    "options": [
+     "Peça pendurada",
+     "Eliminação do defensor",
+     "Ataque descoberto"
+    ],
+    "answer": 1,
+    "explanation": "Eliminação do defensor: Capturar (ou trocar) a peça que defende outra peça ou uma casa-chave; depois disso, o que ela defendia cai."
+   }
+  ]
+ },
+ {
+  "id": "l-lance-intermediario",
+  "title": "Lance intermediário",
+  "concepts": [
+   "lance-intermediario"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Em vez da resposta \"natural\" (por exemplo, recapturar), joga-se antes um lance forçante — um xeque, uma ameaça maior — que muda a conta. Também chamado *zwischenzug*.",
+    "fen": "r2b2k1/5p1p/6p1/8/B7/8/P5PP/3R2K1 b - - 0 25",
+    "arrows": [
+     {
+      "from": "d8",
+      "to": "b6"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "r2b2k1/5p1p/6p1/8/B7/8/P5PP/3R2K1 b - - 0 25",
+    "line": [
+     "Bb6+",
+     "Kh1",
+     "Rxa4"
+    ],
+    "explanation": "Linha: Bb6+ Kh1 Rxa4."
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "5rk1/pp3pp1/4p1N1/7q/6QP/1P1p2P1/P1r1p2K/4R3 w - - 0 31",
+    "line": [
+     "Ne7+",
+     "Kh7",
+     "Qxh5#"
+    ],
+    "explanation": "Linha: Ne7+ Kh7 Qxh5#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Brancas jogam e têm uma tática. Qual é o motivo?",
+    "fen": "5rk1/pp3pp1/4p1N1/7q/6QP/1P1p2P1/P1r1p2K/4R3 w - - 0 31",
+    "options": [
+     "Desvio",
+     "Lance intermediário",
+     "Ataque duplo"
+    ],
+    "answer": 1,
+    "explanation": "Lance intermediário: Em vez da resposta \"natural\" (por exemplo, recapturar), joga-se antes um lance forçante — um xeque, uma ameaça maior — que muda a conta. Também chamado *zwischenzug*."
+   }
+  ]
+ },
+ {
+  "id": "l-peao-avancado",
+  "title": "Peão avançado",
+  "concepts": [
+   "peao-avancado"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Um peão perto da promoção pesa como uma peça a mais: ameaça promover, desvia defensores, sustenta combinações.",
+    "fen": "8/3q4/k7/1p3KP1/8/1Q6/8/8 w - - 3 74",
+    "arrows": [
+     {
+      "from": "b3",
+      "to": "e6"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "8/3q4/k7/1p3KP1/8/1Q6/8/8 w - - 3 74",
+    "line": [
+     "Qe6+",
+     "Qxe6+",
+     "Kxe6",
+     "b4",
+     "g6",
+     "b3",
+     "g7",
+     "b2",
+     "g8=Q"
+    ],
+    "explanation": "Linha: Qe6+ Qxe6+ Kxe6 b4 g6 b3 g7 b2 g8=Q."
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "r5k1/6pR/3prPP1/8/1pp1P3/p7/2P5/1K6 w - - 0 39",
+    "line": [
+     "f7+",
+     "Kf8",
+     "Rh8+",
+     "Ke7",
+     "Rxa8"
+    ],
+    "explanation": "Linha: f7+ Kf8 Rh8+ Ke7 Rxa8."
+   },
+   {
+    "type": "choice",
+    "prompt": "Brancas jogam e têm uma tática. Qual é o motivo?",
+    "fen": "r5k1/6pR/3prPP1/8/1pp1P3/p7/2P5/1K6 w - - 0 39",
+    "options": [
+     "Xeque duplo",
+     "Peão avançado",
+     "Peça presa"
+    ],
+    "answer": 1,
+    "explanation": "Peão avançado: Um peão perto da promoção pesa como uma peça a mais: ameaça promover, desvia defensores, sustenta combinações."
+   }
+  ]
+ },
+ {
+  "id": "l-peca-presa",
+  "title": "Peça presa",
+  "concepts": [
+   "peca-presa"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Peça sem casas de fuga seguras; basta atacá-la para ganhá-la. Bispos e cavalos na borda são as vítimas clássicas.",
+    "fen": "r4r2/p3nk2/5p1Q/4pPp1/1P1pP3/3P1R2/P5PP/6K1 b - - 0 29",
+    "arrows": [
+     {
+      "from": "f8",
+      "to": "h8"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "r4r2/p3nk2/5p1Q/4pPp1/1P1pP3/3P1R2/P5PP/6K1 b - - 0 29",
+    "line": [
+     "Rh8",
+     "Qxh8",
+     "Rxh8"
+    ],
+    "explanation": "Linha: Rh8 Qxh8 Rxh8."
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "6k1/3bnppp/p4n2/1pp5/4N3/1B1P1N2/PPP2PPP/6K1 b - - 1 19",
+    "line": [
+     "Nxe4",
+     "dxe4",
+     "c4",
+     "Bxc4",
+     "bxc4"
+    ],
+    "explanation": "Linha: Nxe4 dxe4 c4 Bxc4 bxc4."
+   },
+   {
+    "type": "choice",
+    "prompt": "Pretas jogam e têm uma tática. Qual é o motivo?",
+    "fen": "6k1/3bnppp/p4n2/1pp5/4N3/1B1P1N2/PPP2PPP/6K1 b - - 1 19",
+    "options": [
+     "Cravada",
+     "Peça presa",
+     "Rei exposto"
+    ],
+    "answer": 1,
+    "explanation": "Peça presa: Peça sem casas de fuga seguras; basta atacá-la para ganhá-la. Bispos e cavalos na borda são as vítimas clássicas."
+   }
+  ]
+ },
+ {
+  "id": "l-rei-exposto",
+  "title": "Rei exposto",
+  "concepts": [
+   "rei-exposto"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Um rei sem a proteção dos seus peões e peças vira alvo de xeques sucessivos; a tática nasce da fraqueza da posição dele.",
+    "fen": "r1b1kb1r/pp4pp/2n1pn2/2p2p2/Q1P5/3q2P1/PP1P1PBP/R1BNK1NR w KQkq - 0 10",
+    "arrows": [
+     {
+      "from": "g2",
+      "to": "c6"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "r1b1kb1r/pp4pp/2n1pn2/2p2p2/Q1P5/3q2P1/PP1P1PBP/R1BNK1NR w KQkq - 0 10",
+    "line": [
+     "Bxc6+",
+     "bxc6",
+     "Qxc6+",
+     "Qd7",
+     "Qxa8"
+    ],
+    "explanation": "Linha: Bxc6+ bxc6 Qxc6+ Qd7 Qxa8."
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "4k3/6Bb/3P1p1P/p1N2p2/8/2K5/r5p1/8 w - - 0 47",
+    "line": [
+     "d7+",
+     "Ke7",
+     "Bxf6+",
+     "Kxf6",
+     "d8=Q+"
+    ],
+    "explanation": "Linha: d7+ Ke7 Bxf6+ Kxf6 d8=Q+."
+   },
+   {
+    "type": "choice",
+    "prompt": "Brancas jogam e têm uma tática. Qual é o motivo?",
+    "fen": "4k3/6Bb/3P1p1P/p1N2p2/8/2K5/r5p1/8 w - - 0 47",
+    "options": [
+     "Rei exposto",
+     "Sobrecarga",
+     "Ataque a f2 e f7"
+    ],
+    "answer": 0,
+    "explanation": "Rei exposto: Um rei sem a proteção dos seus peões e peças vira alvo de xeques sucessivos; a tática nasce da fraqueza da posição dele."
+   }
+  ]
+ },
+ {
+  "id": "l-sacrificio",
+  "title": "Sacrifício",
+  "concepts": [
+   "sacrificio"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Entregar material de propósito para obter algo maior: mate, mais material de volta ou uma vantagem decisiva de posição.",
+    "fen": "5r2/R2R1pk1/P7/5p2/6p1/1KP5/5r2/8 w - - 0 45",
+    "arrows": [
+     {
+      "from": "d7",
+      "to": "f7"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "5r2/R2R1pk1/P7/5p2/6p1/1KP5/5r2/8 w - - 0 45",
+    "line": [
+     "Rxf7+",
+     "Rxf7",
+     "Rxf7+",
+     "Kxf7",
+     "a7"
+    ],
+    "explanation": "Linha: Rxf7+ Rxf7 Rxf7+ Kxf7 a7."
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "1r3r2/5qbk/Rp1p2np/2pNp1p1/1PP1P3/3PB1Pb/2Q4P/4R1KB b - - 2 25",
+    "line": [
+     "Qf1+",
+     "Rxf1",
+     "Rxf1#"
+    ],
+    "explanation": "Linha: Qf1+ Rxf1 Rxf1#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Pretas jogam e têm uma tática. Qual é o motivo?",
+    "fen": "1r3r2/5qbk/Rp1p2np/2pNp1p1/1PP1P3/3PB1Pb/2Q4P/4R1KB b - - 2 25",
+    "options": [
+     "Garfo",
+     "Sacrifício",
+     "En passant"
+    ],
+    "answer": 1,
+    "explanation": "Sacrifício: Entregar material de propósito para obter algo maior: mate, mais material de volta ou uma vantagem decisiva de posição."
+   }
+  ]
+ },
+ {
+  "id": "l-sobrecarga",
+  "title": "Sobrecarga",
+  "concepts": [
+   "sobrecarga"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Uma peça inimiga tem duas tarefas defensivas ao mesmo tempo e não consegue cumprir as duas: ataca-se uma, ela responde, e a outra fica sem defesa.",
+    "fen": "6k1/1b3p2/p3p1pp/3qP3/3r1P2/1R4PP/4BP2/Q5K1 w - - 1 30",
+    "arrows": [
+     {
+      "from": "b3",
+      "to": "b7"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "6k1/1b3p2/p3p1pp/3qP3/3r1P2/1R4PP/4BP2/Q5K1 w - - 1 30",
+    "line": [
+     "Rxb7",
+     "Qxb7",
+     "Qxd4"
+    ],
+    "explanation": "Linha: Rxb7 Qxb7 Qxd4."
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "8/1p5k/8/P3q1p1/4b3/3p2PN/1P5K/4Q3 w - - 0 43",
+    "line": [
+     "Qxe4+",
+     "Qxe4",
+     "Nxg5+",
+     "Kg7",
+     "Nxe4"
+    ],
+    "explanation": "Linha: Qxe4+ Qxe4 Nxg5+ Kg7 Nxe4."
+   },
+   {
+    "type": "choice",
+    "prompt": "Brancas jogam e têm uma tática. Qual é o motivo?",
+    "fen": "8/1p5k/8/P3q1p1/4b3/3p2PN/1P5K/4Q3 w - - 0 43",
+    "options": [
+     "Sacrifício",
+     "Cravada",
+     "Sobrecarga"
+    ],
+    "answer": 2,
+    "explanation": "Sobrecarga: Uma peça inimiga tem duas tarefas defensivas ao mesmo tempo e não consegue cumprir as duas: ataca-se uma, ela responde, e a outra fica sem defesa."
+   }
+  ]
+ },
+ {
+  "id": "l-xeque-descoberto",
+  "title": "Xeque descoberto",
+  "concepts": [
+   "xeque-descoberto"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Ataque descoberto em que a peça descoberta dá xeque. Como o adversário precisa responder ao xeque, a peça que se moveu fica livre para capturar ou ameaçar o que quiser.",
+    "fen": "r1b2rk1/p4Nbp/2p3p1/4p3/8/1Q4P1/P1PqpP2/5RK1 w - - 2 27",
+    "arrows": [
+     {
+      "from": "f7",
+      "to": "h6"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "r1b2rk1/p4Nbp/2p3p1/4p3/8/1Q4P1/P1PqpP2/5RK1 w - - 2 27",
+    "line": [
+     "Nh6+",
+     "Kh8",
+     "Qg8+",
+     "Rxg8",
+     "Nf7#"
+    ],
+    "explanation": "Linha: Nh6+ Kh8 Qg8+ Rxg8 Nf7#."
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "r1bq2kr/pppp2pp/2n5/6b1/4PP2/8/PPP3PP/R2Q1RK1 w - - 0 13",
+    "line": [
+     "Qd5+",
+     "Kf8",
+     "fxg5+"
+    ],
+    "explanation": "Linha: Qd5+ Kf8 fxg5+."
+   },
+   {
+    "type": "choice",
+    "prompt": "Brancas jogam e têm uma tática. Qual é o motivo?",
+    "fen": "r1bq2kr/pppp2pp/2n5/6b1/4PP2/8/PPP3PP/R2Q1RK1 w - - 0 13",
+    "options": [
+     "Eliminação do defensor",
+     "Ataque a f2 e f7",
+     "Xeque descoberto"
+    ],
+    "answer": 2,
+    "explanation": "Xeque descoberto: Ataque descoberto em que a peça descoberta dá xeque. Como o adversário precisa responder ao xeque, a peça que se moveu fica livre para capturar ou ameaçar o que quiser."
+   }
+  ]
+ },
+ {
+  "id": "l-xeque-duplo",
+  "title": "Xeque duplo",
+  "concepts": [
+   "xeque-duplo"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Duas peças dão xeque ao mesmo tempo (normalmente por um xeque descoberto em que a peça que sai também dá xeque). Não dá para bloquear nem capturar as duas: o rei é obrigado a se mover.",
+    "fen": "r2b2k1/ppp2rpp/3pR3/3P4/2P2B2/8/PP4PP/5RK1 w - - 2 21",
+    "arrows": [
+     {
+      "from": "e6",
+      "to": "e8"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "r2b2k1/ppp2rpp/3pR3/3P4/2P2B2/8/PP4PP/5RK1 w - - 2 21",
+    "line": [
+     "Re8+",
+     "Rf8",
+     "Rxf8+",
+     "Kxf8",
+     "Bxd6+"
+    ],
+    "explanation": "Linha: Re8+ Rf8 Rxf8+ Kxf8 Bxd6+."
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "2b4r/ppN1kppp/4q3/2p1n3/8/8/PPP2PPP/R2QKB1R b KQ - 2 14",
+    "line": [
+     "Nf3#"
+    ],
+    "explanation": "Linha: Nf3#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Pretas jogam e têm uma tática. Qual é o motivo?",
+    "fen": "2b4r/ppN1kppp/4q3/2p1n3/8/8/PPP2PPP/R2QKB1R b KQ - 2 14",
+    "options": [
+     "Xeque duplo",
+     "Ataque a f2 e f7",
+     "Atração"
+    ],
+    "answer": 0,
+    "explanation": "Xeque duplo: Duas peças dão xeque ao mesmo tempo (normalmente por um xeque descoberto em que a peça que sai também dá xeque). Não dá para bloquear nem capturar as duas: o rei é obrigado a se mover."
+   }
+  ]
+ },
+ {
+  "id": "l-mate-da-opera",
+  "title": "Mate da Ópera",
+  "concepts": [
+   "mate-da-opera"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Torre dá mate na última fila, protegida por um bispo de longe. O nome vem da partida de Morphy na Ópera de Paris (1858).",
+    "fen": "5r1k/2p3Rp/3p4/p2Pn3/1p2B3/1P6/PKP1r2P/6R1 w - - 2 29",
+    "arrows": [
+     {
+      "from": "g7",
+      "to": "h7"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "5r1k/2p3Rp/3p4/p2Pn3/1p2B3/1P6/PKP1r2P/6R1 w - - 2 29",
+    "line": [
+     "Rxh7#"
+    ],
+    "explanation": "Linha: Rxh7#."
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "rn3k1N/p1pn3p/8/3b2B1/3p4/N7/PP4PP/4R1K1 w - - 4 22",
+    "line": [
+     "Bh6+",
+     "Kg8",
+     "Re8+",
+     "Nf8",
+     "Rxf8#"
+    ],
+    "explanation": "Linha: Bh6+ Kg8 Re8+ Nf8 Rxf8#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Que padrão de mate foi dado nesta posição?",
+    "fen": "rn3RkN/p1p4p/7B/3b4/3p4/N7/PP4PP/6K1 b - - 0 24",
+    "options": [
+     "Mate de Boden",
+     "Mate do triângulo",
+     "Mate da Ópera"
+    ],
+    "answer": 2,
+    "explanation": "Mate da Ópera: Torre dá mate na última fila, protegida por um bispo de longe. O nome vem da partida de Morphy na Ópera de Paris (1858)."
+   }
+  ]
+ },
+ {
+  "id": "l-mate-das-dragonas",
+  "title": "Mate das dragonas",
+  "concepts": [
+   "mate-das-dragonas"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "O rei no meio da borda tem as duas casas ao lado ocupadas pelas próprias peças (as \"dragonas\") e leva mate de frente.",
+    "fen": "r6r/pp2pp1k/3p2pP/2pP1P2/3n4/3P4/qPP2Q2/2K3RR w - - 0 24",
+    "arrows": [
+     {
+      "from": "f5",
+      "to": "g6"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "r6r/pp2pp1k/3p2pP/2pP1P2/3n4/3P4/qPP2Q2/2K3RR w - - 0 24",
+    "line": [
+     "fxg6+",
+     "fxg6",
+     "Qf7#"
+    ],
+    "explanation": "Linha: fxg6+ fxg6 Qf7#."
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "3Q4/P5pk/1Bq5/5p1p/5K2/6P1/5P2/8 b - - 2 60",
+    "line": [
+     "Qe4+",
+     "Kg5",
+     "Qg4#"
+    ],
+    "explanation": "Linha: Qe4+ Kg5 Qg4#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Que padrão de mate foi dado nesta posição?",
+    "fen": "3Q4/P5pk/1B6/5pKp/6q1/6P1/5P2/8 w - - 5 62",
+    "options": [
+     "Mate de dama colada",
+     "Mate sufocado",
+     "Mate das dragonas"
+    ],
+    "answer": 2,
+    "explanation": "Mate das dragonas: O rei no meio da borda tem as duas casas ao lado ocupadas pelas próprias peças (as \"dragonas\") e leva mate de frente."
+   }
+  ]
+ },
+ {
+  "id": "l-mate-de-anastasia",
+  "title": "Mate de Anastasia",
+  "concepts": [
+   "mate-de-anastasia"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Cavalo e torre (ou dama): o cavalo corta as fugas e a torre dá mate na coluna da borda, com o rei preso também por um peão próprio.",
+    "fen": "8/KP1n2pk/7p/4n2P/3r4/8/P7/1RR5 b - - 2 48",
+    "arrows": [
+     {
+      "from": "d4",
+      "to": "a4"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "8/KP1n2pk/7p/4n2P/3r4/8/P7/1RR5 b - - 2 48",
+    "line": [
+     "Ra4#"
+    ],
+    "explanation": "Linha: Ra4#."
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "r4rk1/pp3ppp/1bppn3/3N4/P1B1P3/3K1P2/1PP2q2/R2Q3R w - - 0 20",
+    "line": [
+     "Ne7+",
+     "Kh8",
+     "Rxh7+",
+     "Kxh7",
+     "Qh1+",
+     "Qh4",
+     "Qxh4#"
+    ],
+    "explanation": "Linha: Ne7+ Kh8 Rxh7+ Kxh7 Qh1+ Qh4 Qxh4#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Que padrão de mate foi dado nesta posição?",
+    "fen": "r4r2/pp2Nppk/1bppn3/8/P1B1P2Q/3K1P2/1PP5/R7 b - - 0 23",
+    "options": [
+     "Mate de Anastasia",
+     "Mate da Ópera",
+     "Mate sufocado"
+    ],
+    "answer": 0,
+    "explanation": "Mate de Anastasia: Cavalo e torre (ou dama): o cavalo corta as fugas e a torre dá mate na coluna da borda, com o rei preso também por um peão próprio."
+   }
+  ]
+ },
+ {
+  "id": "l-mate-de-boden",
+  "title": "Mate de Boden",
+  "concepts": [
+   "mate-de-boden"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Dois bispos em diagonais que se cruzam dão mate num rei bloqueado pelas próprias peças — clássico contra o roque grande.",
+    "fen": "r3kb1r/pp3ppp/6b1/3p4/3N3B/2N5/PP1K1PPP/n4B1R w kq - 4 13",
+    "arrows": [
+     {
+      "from": "f1",
+      "to": "b5"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "r3kb1r/pp3ppp/6b1/3p4/3N3B/2N5/PP1K1PPP/n4B1R w kq - 4 13",
+    "line": [
+     "Bb5#"
+    ],
+    "explanation": "Linha: Bb5#."
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "Bn4k1/p1p1bppp/8/2r2b2/8/P1B1P3/1P1N1P1P/2KR4 b - - 0 20",
+    "line": [
+     "Rxc3+",
+     "bxc3",
+     "Bxa3#"
+    ],
+    "explanation": "Linha: Rxc3+ bxc3 Bxa3#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Que padrão de mate foi dado nesta posição?",
+    "fen": "Bn4k1/p1p2ppp/8/5b2/8/b1P1P3/3N1P1P/2KR4 w - - 0 22",
+    "options": [
+     "Mate de Boden",
+     "Mate da Ópera",
+     "Mate de Morphy"
+    ],
+    "answer": 0,
+    "explanation": "Mate de Boden: Dois bispos em diagonais que se cruzam dão mate num rei bloqueado pelas próprias peças — clássico contra o roque grande."
+   }
+  ]
+ },
+ {
+  "id": "l-mate-de-morphy",
+  "title": "Mate de Morphy",
+  "concepts": [
+   "mate-de-morphy"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "O bispo dá o xeque pela diagonal enquanto a torre, na coluna, prende o rei.",
+    "fen": "4R3/p4R2/1b4pk/8/8/1Br3pP/P2r1PK1/8 w - - 3 30",
+    "arrows": [
+     {
+      "from": "e8",
+      "to": "h8"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "4R3/p4R2/1b4pk/8/8/1Br3pP/P2r1PK1/8 w - - 3 30",
+    "line": [
+     "Rh8+",
+     "Kg5",
+     "h4+",
+     "Kg4",
+     "Be6#"
+    ],
+    "explanation": "Linha: Rh8+ Kg5 h4+ Kg4 Be6#."
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "r1b2r2/ppqn1pR1/2p1NB1k/4Pp1p/2PP4/P6P/5P2/R3K3 w Q - 4 27",
+    "line": [
+     "Bg5#"
+    ],
+    "explanation": "Linha: Bg5#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Que padrão de mate foi dado nesta posição?",
+    "fen": "r1b2r2/ppqn1pR1/2p1N2k/4PpBp/2PP4/P6P/5P2/R3K3 b Q - 5 27",
+    "options": [
+     "Mate das dragonas",
+     "Mate do gancho",
+     "Mate de Morphy"
+    ],
+    "answer": 2,
+    "explanation": "Mate de Morphy: O bispo dá o xeque pela diagonal enquanto a torre, na coluna, prende o rei."
+   }
+  ]
+ },
+ {
+  "id": "l-mate-de-pillsbury",
+  "title": "Mate de Pillsbury",
+  "concepts": [
+   "mate-de-pillsbury"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "A torre dá mate enquanto o bispo, pela diagonal longa, prende o rei.",
+    "fen": "8/p3R3/k4p2/3b2p1/7P/7P/PPr2P1B/6KR b - - 0 33",
+    "arrows": [
+     {
+      "from": "c2",
+      "to": "c1"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "8/p3R3/k4p2/3b2p1/7P/7P/PPr2P1B/6KR b - - 0 33",
+    "line": [
+     "Rc1+",
+     "Re1",
+     "Rxe1#"
+    ],
+    "explanation": "Linha: Rc1+ Re1 Rxe1#."
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "rqb3k1/1p2rp1p/p5pB/4b2n/7P/4Q3/PPP3P1/2KR1B1R w - - 0 19",
+    "line": [
+     "Rd8+",
+     "Re8",
+     "Rxe8#"
+    ],
+    "explanation": "Linha: Rd8+ Re8 Rxe8#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Que padrão de mate foi dado nesta posição?",
+    "fen": "rqb1R1k1/1p3p1p/p5pB/4b2n/7P/4Q3/PPP3P1/2K2B1R b - - 0 20",
+    "options": [
+     "Mate de Pillsbury",
+     "Mate do corredor",
+     "Mate do triângulo"
+    ],
+    "answer": 0,
+    "explanation": "Mate de Pillsbury: A torre dá mate enquanto o bispo, pela diagonal longa, prende o rei."
+   }
+  ]
+ },
+ {
+  "id": "l-mate-de-dama-colada",
+  "title": "Mate de dama colada",
+  "concepts": [
+   "mate-de-dama-colada"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "A dama, protegida, dá mate colada ao rei, cujas fugas estão bloqueadas pelas próprias peças. O Lichess distingue variantes (dovetail e swallow's tail); a ideia é a mesma.",
+    "fen": "4rk2/ppp2p1p/2qp4/8/8/2PK4/PP1P1Q1P/R1B3N1 b - - 0 17",
+    "arrows": [
+     {
+      "from": "c6",
+      "to": "e4"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "4rk2/ppp2p1p/2qp4/8/8/2PK4/PP1P1Q1P/R1B3N1 b - - 0 17",
+    "line": [
+     "Qe4#"
+    ],
+    "explanation": "Linha: Qe4#."
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "3q2r1/5pk1/4p3/pn1p4/2pP1P2/2n2P1Q/P1NK4/7R w - - 2 34",
+    "line": [
+     "Qh6#"
+    ],
+    "explanation": "Linha: Qh6#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Que padrão de mate foi dado nesta posição?",
+    "fen": "3q2r1/5pk1/4p2Q/pn1p4/2pP1P2/2n2P2/P1NK4/7R b - - 3 34",
+    "options": [
+     "Mate árabe",
+     "Mate de dama colada",
+     "Mate de Pillsbury"
+    ],
+    "answer": 1,
+    "explanation": "Mate de dama colada: A dama, protegida, dá mate colada ao rei, cujas fugas estão bloqueadas pelas próprias peças. O Lichess distingue variantes (dovetail e swallow's tail); a ideia é a mesma."
+   }
+  ]
+ },
+ {
+  "id": "l-mate-do-gancho",
+  "title": "Mate do gancho",
+  "concepts": [
+   "mate-do-gancho"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Torre, cavalo e peão em corrente: a torre dá mate protegida pelo cavalo, que é protegido por um peão, e o rei não tem fuga.",
+    "fen": "2rr4/6p1/5p1p/3pk3/p1n2N2/4PP2/P2R2PP/3R2K1 w - - 0 31",
+    "arrows": [
+     {
+      "from": "d2",
+      "to": "d5"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "2rr4/6p1/5p1p/3pk3/p1n2N2/4PP2/P2R2PP/3R2K1 w - - 0 31",
+    "line": [
+     "Rxd5+",
+     "Rxd5",
+     "Rxd5#"
+    ],
+    "explanation": "Linha: Rxd5+ Rxd5 Rxd5#."
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "3R4/1p2kp1p/p4Np1/4P3/P4P2/1P4P1/1r3n2/4K3 w - - 7 38",
+    "line": [
+     "Re8#"
+    ],
+    "explanation": "Linha: Re8#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Que padrão de mate foi dado nesta posição?",
+    "fen": "4R3/1p2kp1p/p4Np1/4P3/P4P2/1P4P1/1r3n2/4K3 b - - 8 38",
+    "options": [
+     "Mate do corredor",
+     "Mate do gancho",
+     "Mate árabe"
+    ],
+    "answer": 1,
+    "explanation": "Mate do gancho: Torre, cavalo e peão em corrente: a torre dá mate protegida pelo cavalo, que é protegido por um peão, e o rei não tem fuga."
+   }
+  ]
+ },
+ {
+  "id": "l-mate-do-triangulo",
+  "title": "Mate do triângulo",
+  "concepts": [
+   "mate-do-triangulo"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Dama e torre, na mesma fila ou coluna perto do rei, formam um triângulo do qual ele não escapa.",
+    "fen": "4bk2/Q5Rp/p5p1/1p1Pp3/1Pn1Pp2/q6P/6PK/8 w - - 2 42",
+    "arrows": [
+     {
+      "from": "a7",
+      "to": "e7"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "4bk2/Q5Rp/p5p1/1p1Pp3/1Pn1Pp2/q6P/6PK/8 w - - 2 42",
+    "line": [
+     "Qe7#"
+    ],
+    "explanation": "Linha: Qe7#."
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "6k1/ppp3b1/3p2pp/4n3/2P4q/4N3/PP1QRrPP/3R2K1 b - - 0 22",
+    "line": [
+     "Nf3+",
+     "gxf3",
+     "Qxh2#"
+    ],
+    "explanation": "Linha: Nf3+ gxf3 Qxh2#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Que padrão de mate foi dado nesta posição?",
+    "fen": "6k1/ppp3b1/3p2pp/8/2P5/4NP2/PP1QRr1q/3R2K1 w - - 0 24",
+    "options": [
+     "Mate do corredor",
+     "Mate do triângulo",
+     "Mate árabe"
+    ],
+    "answer": 1,
+    "explanation": "Mate do triângulo: Dama e torre, na mesma fila ou coluna perto do rei, formam um triângulo do qual ele não escapa."
+   }
+  ]
+ },
+ {
+  "id": "l-mate-dos-dois-bispos",
+  "title": "Mate dos dois bispos",
+  "concepts": [
+   "mate-dos-dois-bispos"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Dois bispos em diagonais vizinhas dão mate: um dá o xeque e o outro tira as casas de fuga.",
+    "fen": "2r1kb1r/pbB1pppp/B7/8/3P4/8/PP3P1P/R3K1R1 w Qk - 1 15",
+    "arrows": [
+     {
+      "from": "a6",
+      "to": "b5"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "2r1kb1r/pbB1pppp/B7/8/3P4/8/PP3P1P/R3K1R1 w Qk - 1 15",
+    "line": [
+     "Bb5+",
+     "Bc6",
+     "Bxc6#"
+    ],
+    "explanation": "Linha: Bb5+ Bc6 Bxc6#."
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "4r2k/3bb2p/3B2p1/4p2P/p3Pp2/5P2/B5PK/8 w - - 0 45",
+    "line": [
+     "Bxe5+",
+     "Bf6",
+     "Bxf6#"
+    ],
+    "explanation": "Linha: Bxe5+ Bf6 Bxf6#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Que padrão de mate foi dado nesta posição?",
+    "fen": "4r2k/3b3p/5Bp1/7P/p3Pp2/5P2/B5PK/8 b - - 0 46",
+    "options": [
+     "Mate dos dois bispos",
+     "Mate dos porcos cegos",
+     "Mate árabe"
+    ],
+    "answer": 0,
+    "explanation": "Mate dos dois bispos: Dois bispos em diagonais vizinhas dão mate: um dá o xeque e o outro tira as casas de fuga."
+   }
+  ]
+ },
+ {
+  "id": "l-mate-dos-porcos-cegos",
+  "title": "Mate dos porcos cegos",
+  "concepts": [
+   "mate-dos-porcos-cegos"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Duas torres na sétima fila (os \"porcos\") devoram tudo e dão mate no rei preso na oitava.",
+    "fen": "2k5/p2r1pp1/2p1p2p/4P2P/r7/8/PR3P2/KR6 w - - 0 31",
+    "arrows": [
+     {
+      "from": "b2",
+      "to": "b8"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "2k5/p2r1pp1/2p1p2p/4P2P/r7/8/PR3P2/KR6 w - - 0 31",
+    "line": [
+     "Rb8+",
+     "Kc7",
+     "R1b7#"
+    ],
+    "explanation": "Linha: Rb8+ Kc7 R1b7#."
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "2r5/1p4p1/p2k1p2/3P4/PP1RP2p/1K3P1P/2r5/3R4 b - - 0 33",
+    "line": [
+     "R8c3#"
+    ],
+    "explanation": "Linha: R8c3#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Que padrão de mate foi dado nesta posição?",
+    "fen": "8/1p4p1/p2k1p2/3P4/PP1RP2p/1Kr2P1P/2r5/3R4 w - - 1 34",
+    "options": [
+     "Mate dos dois bispos",
+     "Mate dos porcos cegos",
+     "Mate de Anastasia"
+    ],
+    "answer": 1,
+    "explanation": "Mate dos porcos cegos: Duas torres na sétima fila (os \"porcos\") devoram tudo e dão mate no rei preso na oitava."
+   }
+  ]
+ },
+ {
+  "id": "l-mate-sufocado",
+  "title": "Mate sufocado",
+  "concepts": [
+   "mate-sufocado"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "O cavalo dá mate num rei cercado por suas próprias peças, sem nenhuma casa de fuga.",
+    "fen": "6k1/5pp1/1p3q1p/p1p1BP2/P1Pp4/1P1n3Q/4r1PP/1R4RK b - - 0 35",
+    "arrows": [
+     {
+      "from": "d3",
+      "to": "f2"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "6k1/5pp1/1p3q1p/p1p1BP2/P1Pp4/1P1n3Q/4r1PP/1R4RK b - - 0 35",
+    "line": [
+     "Nf2#"
+    ],
+    "explanation": "Linha: Nf2#."
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "r2qkb1r/pp1npppp/2p2n2/8/4N3/8/PPPPQPPP/R1B1KB1R w KQkq - 1 8",
+    "line": [
+     "Nd6#"
+    ],
+    "explanation": "Linha: Nd6#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Que padrão de mate foi dado nesta posição?",
+    "fen": "r2qkb1r/pp1npppp/2pN1n2/8/8/8/PPPPQPPP/R1B1KB1R b KQkq - 2 8",
+    "options": [
+     "Mate sufocado",
+     "Mate do triângulo",
+     "Mate dos porcos cegos"
+    ],
+    "answer": 0,
+    "explanation": "Mate sufocado: O cavalo dá mate num rei cercado por suas próprias peças, sem nenhuma casa de fuga."
+   }
+  ]
+ },
+ {
+  "id": "l-mate-arabe",
+  "title": "Mate árabe",
+  "concepts": [
+   "mate-arabe"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Torre e cavalo contra o rei no canto: a torre dá mate colada ao rei, protegida pelo cavalo, que também cobre a fuga.",
+    "fen": "r1bb1r1k/1q5p/p2p1N2/1p2nP2/3pP2B/P7/1PP3QP/6RK w - - 0 29",
+    "arrows": [
+     {
+      "from": "g2",
+      "to": "g8"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "r1bb1r1k/1q5p/p2p1N2/1p2nP2/3pP2B/P7/1PP3QP/6RK w - - 0 29",
+    "line": [
+     "Qg8+",
+     "Rxg8",
+     "Rxg8#"
+    ],
+    "explanation": "Linha: Qg8+ Rxg8 Rxg8#."
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "2k5/ppp5/7N/3Np3/3Pp3/4Bnrb/PPP2R2/R6K b - - 1 24",
+    "line": [
+     "Bg2+",
+     "Rxg2",
+     "Rh3+",
+     "Rh2",
+     "Rxh2#"
+    ],
+    "explanation": "Linha: Bg2+ Rxg2 Rh3+ Rh2 Rxh2#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Que padrão de mate foi dado nesta posição?",
+    "fen": "2k5/ppp5/7N/3Np3/3Pp3/4Bn2/PPP4r/R6K w - - 0 27",
+    "options": [
+     "Mate de Pillsbury",
+     "Mate árabe",
+     "Mate sufocado"
+    ],
+    "answer": 1,
+    "explanation": "Mate árabe: Torre e cavalo contra o rei no canto: a torre dá mate colada ao rei, protegida pelo cavalo, que também cobre a fuga."
+   }
+  ]
+ },
+ {
+  "id": "l-casas-chave",
+  "title": "Casas-chave",
+  "concepts": [
+   "casas-chave"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Num final de rei e peão, as casas-chave são as casas que, se o rei do lado mais forte as ocupar, garantem a promoção — esteja o rei inimigo onde estiver. Para um peão que ainda não passou da metade do tabuleiro, são as três casas duas filas à frente dele.",
+    "fen": "8/8/8/3K4/4P3/8/4k3/8 w - - 0 1"
+   },
+   {
+    "type": "choice",
+    "prompt": "Brancas jogam. Qual o resultado com jogo perfeito?",
+    "fen": "8/8/8/3K4/4P3/8/4k3/8 w - - 0 1",
+    "options": [
+     "Brancas ganham",
+     "Empate",
+     "Pretas ganham"
+    ],
+    "answer": 0,
+    "explanation": "Brancas jogam: o rei já está numa casa-chave do peão (brancas ganham) (tablebase: win (para quem joga)). Jogo perfeito: e5 Kd1 e6 Ke1 e7 Ke2 e8=Q+ Kf3 Qe1 Kf4."
+   },
+   {
+    "type": "drill",
+    "prompt": "Brancas jogam: o rei já está numa casa-chave do peão (brancas ganham)",
+    "fen": "8/8/8/3K4/4P3/8/4k3/8 w - - 0 1",
+    "side": "white",
+    "goal": "win",
+    "moves": 50,
+    "explanation": "Jogo perfeito: e5 Kd1 e6 Ke1 e7 Ke2 e8=Q+ Kf3 Qe1 Kf4."
+   }
+  ]
+ },
+ {
+  "id": "l-lucena",
+  "title": "Lucena",
+  "concepts": [
+   "lucena"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "A posição ganhadora clássica de torre e peão contra torre, com o peão na sétima e o rei à frente dele. O método é \"construir a ponte\": levar a torre à quarta fila para proteger o rei dos xeques laterais.",
+    "fen": "1K1k4/1P6/8/8/8/8/r7/5R2 w - - 0 1"
+   },
+   {
+    "type": "choice",
+    "prompt": "Brancas jogam e ganham (construir a ponte). Qual o resultado com jogo perfeito?",
+    "fen": "1K1k4/1P6/8/8/8/8/r7/5R2 w - - 0 1",
+    "options": [
+     "Brancas ganham",
+     "Empate",
+     "Pretas ganham"
+    ],
+    "answer": 0,
+    "explanation": "Brancas jogam e ganham (construir a ponte) (tablebase: win (para quem joga)). Jogo perfeito: Rd1+ Ke7 Rd4 Ke6 Kc7 Rc2+ Kb6 Rf2 Rb4 Rf8."
+   },
+   {
+    "type": "drill",
+    "prompt": "Brancas jogam e ganham (construir a ponte)",
+    "fen": "1K1k4/1P6/8/8/8/8/r7/5R2 w - - 0 1",
+    "side": "white",
+    "goal": "win",
+    "moves": 50,
+    "explanation": "Jogo perfeito: Rd1+ Ke7 Rd4 Ke6 Kc7 Rc2+ Kb6 Rf2 Rb4 Rf8."
+   }
+  ]
+ },
+ {
+  "id": "l-philidor",
+  "title": "Philidor",
+  "concepts": [
+   "philidor"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "A defesa clássica de torre contra torre e peão: a torre do defensor fica na sexta fila (a terceira, do ponto de vista dele) até o peão avançar; aí vai para trás e dá xeques por trás. Empate.",
+    "fen": "4k3/8/r7/3KP3/8/8/8/1R6 b - - 0 1"
+   },
+   {
+    "type": "choice",
+    "prompt": "Pretas jogam e empatam (torre na sexta fila). Qual o resultado com jogo perfeito?",
+    "fen": "4k3/8/r7/3KP3/8/8/8/1R6 b - - 0 1",
+    "options": [
+     "Brancas ganham",
+     "Empate",
+     "Pretas ganham"
+    ],
+    "answer": 1,
+    "explanation": "Pretas jogam e empatam (torre na sexta fila) (tablebase: draw (para quem joga)). Jogo perfeito: Ra2 e6 Rc2 e7 Kxe7 Ra1 Rb2 Rc1 Ra2 Rb1."
+   },
+   {
+    "type": "drill",
+    "prompt": "Pretas jogam e empatam (torre na sexta fila)",
+    "fen": "4k3/8/r7/3KP3/8/8/8/1R6 b - - 0 1",
+    "side": "black",
+    "goal": "draw",
+    "moves": 50,
+    "explanation": "Jogo perfeito: Ra2 e6 Rc2 e7 Kxe7 Ra1 Rb2 Rc1 Ra2 Rb1."
+   }
+  ]
+ },
+ {
+  "id": "l-rei-ativo",
+  "title": "Rei ativo",
+  "concepts": [
+   "rei-ativo"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "No final o rei deixa de ser alvo e vira peça de ataque: centralizá-lo cedo costuma valer mais que um peão. \"O rei é uma peça forte — use-o!\" é uma das regras de Silman e de Capablanca. Onde estudar: Capablanca, *Chess Fundamentals*, parte I; Silman, Partes 2–3."
+   }
+  ]
+ },
+ {
+  "id": "l-zugzwang",
+  "title": "Zugzwang",
+  "concepts": [
+   "zugzwang"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Situação em que qualquer lance piora a própria posição — o lado que tem de jogar preferiria passar a vez. Decide muitos finais de rei e peões (a oposição é um caso de zugzwang).",
+    "fen": "8/4k3/8/4K3/4P3/8/8/8 b - - 0 1"
+   },
+   {
+    "type": "choice",
+    "prompt": "Pretas jogam e, em zugzwang, perdem (é a mesma posição da [[Oposição]]). Qual o resultado com jogo perfeito?",
+    "fen": "8/4k3/8/4K3/4P3/8/8/8 b - - 0 1",
+    "options": [
+     "Brancas ganham",
+     "Empate",
+     "Pretas ganham"
+    ],
+    "answer": 0,
+    "explanation": "Pretas jogam e, em zugzwang, perdem (é a mesma posição da [[Oposição]]) (tablebase: loss (para quem joga)). Jogo perfeito: Kd7 Kf6 Kd8 Kf7 Kc7 e5 Kb6 e6 Kb5 e7."
+   },
+   {
+    "type": "drill",
+    "prompt": "Pretas jogam e, em zugzwang, perdem (é a mesma posição da [[Oposição]])",
+    "fen": "8/4k3/8/4K3/4P3/8/8/8 b - - 0 1",
+    "side": "white",
+    "goal": "win",
+    "moves": 50,
+    "explanation": "Jogo perfeito: Kd7 Kf6 Kd8 Kf7 Kc7 e5 Kb6 e6 Kb5 e7."
+   }
+  ]
+ },
+ {
+  "id": "l-desobstrucao",
+  "title": "Desobstrução",
+  "concepts": [
+   "desobstrucao"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Liberar uma casa, fila, coluna ou diagonal — frequentemente sacrificando a peça que a ocupa — para que outra peça a use com efeito decisivo.",
+    "fen": "3r1rk1/ppp1qp1p/6p1/4P3/1P1n4/P3RB2/1Q3PP1/RN4K1 b - - 2 22",
+    "arrows": [
+     {
+      "from": "d4",
+      "to": "f3"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "3r1rk1/ppp1qp1p/6p1/4P3/1P1n4/P3RB2/1Q3PP1/RN4K1 b - - 2 22",
+    "line": [
+     "Nxf3+",
+     "Rxf3",
+     "Rd1+"
+    ],
+    "explanation": "Linha: Nxf3+ Rxf3 Rd1+."
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "r6k/pp4p1/3b4/3Q4/3P3q/2N3p1/PP2P1Br/R1B2RK1 b - - 3 18",
+    "line": [
+     "Rh1+",
+     "Bxh1",
+     "Qh2#"
+    ],
+    "explanation": "Linha: Rh1+ Bxh1 Qh2#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Pretas jogam e têm uma tática. Qual é o motivo?",
+    "fen": "r6k/pp4p1/3b4/3Q4/3P3q/2N3p1/PP2P1Br/R1B2RK1 b - - 3 18",
+    "options": [
+     "Cravada",
+     "En passant",
+     "Desobstrução"
+    ],
+    "answer": 2,
+    "explanation": "Desobstrução: Liberar uma casa, fila, coluna ou diagonal — frequentemente sacrificando a peça que a ocupa — para que outra peça a use com efeito decisivo."
+   }
+  ]
+ },
+ {
+  "id": "l-interferencia",
+  "title": "Interferência",
+  "concepts": [
+   "interferencia"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Colocar uma peça entre a peça inimiga e aquilo que ela defende, cortando a linha de defesa — muitas vezes com sacrifício.",
+    "fen": "r1bqk2r/p5pp/p1pb1n2/4pp2/R7/2NP1Q2/1PP3PP/2B1K1NR w Kkq - 1 11",
+    "arrows": [
+     {
+      "from": "f3",
+      "to": "c6"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "r1bqk2r/p5pp/p1pb1n2/4pp2/R7/2NP1Q2/1PP3PP/2B1K1NR w Kkq - 1 11",
+    "line": [
+     "Qxc6+",
+     "Bd7",
+     "Qxd6"
+    ],
+    "explanation": "Linha: Qxc6+ Bd7 Qxd6."
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "8/4n1k1/4P3/3p2PP/rp1P4/3K4/P4R2/8 b - - 1 47",
+    "line": [
+     "Ra3+",
+     "Kc2",
+     "Rxa2+",
+     "Kb3",
+     "Rxf2"
+    ],
+    "explanation": "Linha: Ra3+ Kc2 Rxa2+ Kb3 Rxf2."
+   },
+   {
+    "type": "choice",
+    "prompt": "Pretas jogam e têm uma tática. Qual é o motivo?",
+    "fen": "8/4n1k1/4P3/3p2PP/rp1P4/3K4/P4R2/8 b - - 1 47",
+    "options": [
+     "Interferência",
+     "Desobstrução",
+     "Lance intermediário"
+    ],
+    "answer": 0,
+    "explanation": "Interferência: Colocar uma peça entre a peça inimiga e aquilo que ela defende, cortando a linha de defesa — muitas vezes com sacrifício."
+   }
+  ]
+ },
+ {
+  "id": "l-lance-defensivo",
+  "title": "Lance defensivo",
+  "concepts": [
+   "lance-defensivo"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "O único lance que evita a perda: defender também é tática. Treina a ver as ameaças do adversário antes de pensar nas suas.",
+    "fen": "8/8/4k3/K7/4p2p/6pP/P5P1/8 w - - 0 44",
+    "arrows": [
+     {
+      "from": "a5",
+      "to": "b4"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "8/8/4k3/K7/4p2p/6pP/P5P1/8 w - - 0 44",
+    "line": [
+     "Kb4",
+     "Kd5",
+     "Kc3"
+    ],
+    "explanation": "Linha: Kb4 Kd5 Kc3."
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "3Q4/1K2k2p/6p1/5p2/8/6PP/8/8 b - - 2 60",
+    "line": [
+     "Kxd8",
+     "Kc6",
+     "Ke7",
+     "Kd5",
+     "Kf6"
+    ],
+    "explanation": "Linha: Kxd8 Kc6 Ke7 Kd5 Kf6."
+   },
+   {
+    "type": "choice",
+    "prompt": "Pretas jogam e têm uma tática. Qual é o motivo?",
+    "fen": "3Q4/1K2k2p/6p1/5p2/8/6PP/8/8 b - - 2 60",
+    "options": [
+     "Ataque duplo",
+     "Lance defensivo",
+     "Rei exposto"
+    ],
+    "answer": 1,
+    "explanation": "Lance defensivo: O único lance que evita a perda: defender também é tática. Treina a ver as ameaças do adversário antes de pensar nas suas."
+   }
+  ]
+ },
+ {
+  "id": "l-lance-silencioso",
+  "title": "Lance silencioso",
+  "concepts": [
+   "lance-silencioso"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Um lance sem xeque e sem captura que cria uma ameaça impossível de parar ou prepara a combinação. É o lance que a gente não vê porque só procura os forçantes.",
+    "fen": "8/p4p1p/3k1p2/PPp1pP2/4P3/4K2P/6P1/8 b - - 0 31",
+    "arrows": [
+     {
+      "from": "c5",
+      "to": "c4"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "8/p4p1p/3k1p2/PPp1pP2/4P3/4K2P/6P1/8 b - - 0 31",
+    "line": [
+     "c4",
+     "Kd2",
+     "Kc5"
+    ],
+    "explanation": "Linha: c4 Kd2 Kc5."
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "8/3k4/p3p2p/1p2P1p1/1P1K2P1/7P/P7/8 w - - 1 50",
+    "line": [
+     "Kc5",
+     "Kc7",
+     "a3",
+     "Kb7",
+     "Kd6"
+    ],
+    "explanation": "Linha: Kc5 Kc7 a3 Kb7 Kd6."
+   },
+   {
+    "type": "choice",
+    "prompt": "Brancas jogam e têm uma tática. Qual é o motivo?",
+    "fen": "8/3k4/p3p2p/1p2P1p1/1P1K2P1/7P/P7/8 w - - 1 50",
+    "options": [
+     "Garfo",
+     "Lance silencioso",
+     "Ataque duplo"
+    ],
+    "answer": 1,
+    "explanation": "Lance silencioso: Um lance sem xeque e sem captura que cria uma ameaça impossível de parar ou prepara a combinação. É o lance que a gente não vê porque só procura os forçantes."
+   }
+  ]
+ },
+ {
+  "id": "l-raio-x",
+  "title": "Raio X",
+  "concepts": [
+   "raio-x"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Uma peça de longo alcance age *através* de outra na mesma linha: ataca ou defende uma casa que fica atrás de uma peça (própria ou inimiga), e o efeito aparece quando essa peça sai ou é trocada.",
+    "fen": "3r3k/r2P1p1p/6p1/p1R5/2p5/8/P4PPP/3R2K1 w - - 2 30",
+    "arrows": [
+     {
+      "from": "c5",
+      "to": "c8"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "3r3k/r2P1p1p/6p1/p1R5/2p5/8/P4PPP/3R2K1 w - - 2 30",
+    "line": [
+     "Rc8",
+     "Rxd7",
+     "Rxd8+",
+     "Rxd8",
+     "Rxd8+"
+    ],
+    "explanation": "Linha: Rc8 Rxd7 Rxd8+ Rxd8 Rxd8+."
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "4r1k1/5pb1/p6p/1p3P2/6Q1/8/PP3PPP/2rR2K1 b - - 2 26",
+    "line": [
+     "Re1+",
+     "Rxe1",
+     "Rxe1#"
+    ],
+    "explanation": "Linha: Re1+ Rxe1 Rxe1#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Pretas jogam e têm uma tática. Qual é o motivo?",
+    "fen": "4r1k1/5pb1/p6p/1p3P2/6Q1/8/PP3PPP/2rR2K1 b - - 2 26",
+    "options": [
+     "Promoção",
+     "Lance defensivo",
+     "Raio X"
+    ],
+    "answer": 2,
+    "explanation": "Raio X: Uma peça de longo alcance age *através* de outra na mesma linha: ataca ou defende uma casa que fica atrás de uma peça (própria ou inimiga), e o efeito aparece quando essa peça sai ou é trocada."
+   }
+  ]
+ },
+ {
+  "id": "l-subpromocao",
+  "title": "Subpromoção",
+  "concepts": [
+   "subpromocao"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Promover a cavalo, torre ou bispo em vez de dama — para dar xeque com o cavalo, ou para evitar um afogamento.",
+    "fen": "8/6P1/3n1KBk/8/8/8/8/1q6 w - - 0 53",
+    "arrows": [
+     {
+      "from": "g7",
+      "to": "g8"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "8/6P1/3n1KBk/8/8/8/8/1q6 w - - 0 53",
+    "line": [
+     "g8=N#"
+    ],
+    "explanation": "Linha: g8=N#."
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "8/1r6/2p5/2Pk2p1/3P2P1/1pK5/8/5R2 b - - 1 43",
+    "line": [
+     "b2",
+     "Re1",
+     "b1=N+",
+     "Kd3",
+     "Rb3+"
+    ],
+    "explanation": "Linha: b2 Re1 b1=N+ Kd3 Rb3+."
+   },
+   {
+    "type": "choice",
+    "prompt": "Pretas jogam e têm uma tática. Qual é o motivo?",
+    "fen": "8/1r6/2p5/2Pk2p1/3P2P1/1pK5/8/5R2 b - - 1 43",
+    "options": [
+     "Rei exposto",
+     "Subpromoção",
+     "Peão avançado"
+    ],
+    "answer": 1,
+    "explanation": "Subpromoção: Promover a cavalo, torre ou bispo em vez de dama — para dar xeque com o cavalo, ou para evitar um afogamento."
+   }
+  ]
+ },
+ {
+  "id": "l-caixa-de-mate",
+  "title": "Caixa de mate",
+  "concepts": [
+   "caixa-de-mate"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Torre ao lado do rei, apoiada pela dama, que também fecha as fugas — rei e peças formam uma \"caixa\".",
+    "fen": "2b3k1/p4r1p/1p4pQ/3pR3/3B4/2P1K3/P5qP/8 w - - 0 39",
+    "arrows": [
+     {
+      "from": "e5",
+      "to": "e8"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "2b3k1/p4r1p/1p4pQ/3pR3/3B4/2P1K3/P5qP/8 w - - 0 39",
+    "line": [
+     "Re8+",
+     "Rf8",
+     "Rxf8#"
+    ],
+    "explanation": "Linha: Re8+ Rf8 Rxf8#."
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "1r6/2k1p3/p2p4/N3P3/2pq4/6Q1/P1K3P1/2R5 b - - 5 38",
+    "line": [
+     "Rb2#"
+    ],
+    "explanation": "Linha: Rb2#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Que padrão de mate foi dado nesta posição?",
+    "fen": "8/2k1p3/p2p4/N3P3/2pq4/6Q1/PrK3P1/2R5 w - - 6 39",
+    "options": [
+     "Mate do canto",
+     "Caixa de mate",
+     "Mate de Pillsbury"
+    ],
+    "answer": 1,
+    "explanation": "Caixa de mate: Torre ao lado do rei, apoiada pela dama, que também fecha as fugas — rei e peças formam uma \"caixa\"."
+   }
+  ]
+ },
+ {
+  "id": "l-mate-de-balestra",
+  "title": "Mate de Balestra",
+  "concepts": [
+   "mate-de-balestra"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "O bispo dá o mate de longe enquanto a dama fecha as casas de fuga.",
+    "fen": "r3r1k1/pp3p1p/6b1/5P2/2Bp4/2qP3P/P1P2P2/1RQK3R b - - 0 21",
+    "arrows": [
+     {
+      "from": "g6",
+      "to": "h5"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "r3r1k1/pp3p1p/6b1/5P2/2Bp4/2qP3P/P1P2P2/1RQK3R b - - 0 21",
+    "line": [
+     "Bh5+",
+     "f3",
+     "Bxf3#"
+    ],
+    "explanation": "Linha: Bh5+ f3 Bxf3#."
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "5k2/7p/6p1/1p1B4/1qnQ3P/8/6PK/8 w - - 0 45",
+    "line": [
+     "Qf6+",
+     "Ke8",
+     "Bc6#"
+    ],
+    "explanation": "Linha: Qf6+ Ke8 Bc6#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Que padrão de mate foi dado nesta posição?",
+    "fen": "4k3/7p/2B2Qp1/1p6/1qn4P/8/6PK/8 b - - 3 46",
+    "options": [
+     "Mate de Balestra",
+     "Mate das dragonas",
+     "Mate de Anastasia"
+    ],
+    "answer": 0,
+    "explanation": "Mate de Balestra: O bispo dá o mate de longe enquanto a dama fecha as casas de fuga."
+   }
+  ]
+ },
+ {
+  "id": "l-mate-de-vukovic",
+  "title": "Mate de Vuković",
+  "concepts": [
+   "mate-de-vukovic"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Torre e cavalo: a torre dá o mate apoiada por uma terceira peça, e o cavalo bloqueia as fugas.",
+    "fen": "6r1/kpN5/2pN1p2/P3p2p/4P1r1/3P4/2P5/1R5K w - - 5 34",
+    "arrows": [
+     {
+      "from": "b1",
+      "to": "b7"
+     }
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Encontre o melhor lance.",
+    "fen": "6r1/kpN5/2pN1p2/P3p2p/4P1r1/3P4/2P5/1R5K w - - 5 34",
+    "line": [
+     "Rxb7#"
+    ],
+    "explanation": "Linha: Rxb7#."
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. Encontre o melhor lance.",
+    "fen": "8/5k2/1P2R3/3p1p2/3N1P2/2P1p1P1/1r3n2/2K5 b - - 2 58",
+    "line": [
+     "Nd3+",
+     "Kd1",
+     "Rd2#"
+    ],
+    "explanation": "Linha: Nd3+ Kd1 Rd2#."
+   },
+   {
+    "type": "choice",
+    "prompt": "Que padrão de mate foi dado nesta posição?",
+    "fen": "8/5k2/1P2R3/3p1p2/3N1P2/2Pnp1P1/3r4/3K4 w - - 5 60",
+    "options": [
+     "Mate sufocado",
+     "Mate de Pillsbury",
+     "Mate de Vuković"
+    ],
+    "answer": 2,
+    "explanation": "Mate de Vuković: Torre e cavalo: a torre dá o mate apoiada por uma terceira peça, e o cavalo bloqueia as fugas."
+   }
+  ]
+ },
+ {
+  "id": "l-bispo-errado",
+  "title": "Bispo errado",
+  "concepts": [
+   "bispo-errado"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Bispo e peão de torre (a ou h) não ganham se o bispo não controla a casa de promoção e o rei inimigo chega ao canto: é empate, apesar da peça a mais.",
+    "fen": "7k/8/8/6KP/8/8/8/5B2 w - - 0 1"
+   },
+   {
+    "type": "choice",
+    "prompt": "Brancas jogam. Qual o resultado com jogo perfeito?",
+    "fen": "7k/8/8/6KP/8/8/8/5B2 w - - 0 1",
+    "options": [
+     "Brancas ganham",
+     "Empate",
+     "Pretas ganham"
+    ],
+    "answer": 1,
+    "explanation": "Brancas jogam: o bispo é de casas brancas e h8 é preta — empate (tablebase: draw (para quem joga)). Jogo perfeito: h6 Kh7 Be2 Kg8 h7+ Kxh7."
+   },
+   {
+    "type": "drill",
+    "prompt": "Brancas jogam: o bispo é de casas brancas e h8 é preta — empate",
+    "fen": "7k/8/8/6KP/8/8/8/5B2 w - - 0 1",
+    "side": "white",
+    "goal": "draw",
+    "moves": 50,
+    "explanation": "Jogo perfeito: h6 Kh7 Be2 Kg8 h7+ Kxh7."
+   }
+  ]
+ },
+ {
+  "id": "l-dama-contra-peao-na-setima",
+  "title": "Dama contra peão na sétima",
+  "concepts": [
+   "dama-contra-peao-na-setima"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Dama contra um peão na sétima apoiado pelo rei: contra peão central ou de cavalo, a dama ganha (aproxima o rei com xeques); contra peão de torre ou de bispo, o defensor tem truques de afogamento e o normal é empate.",
+    "fen": "K7/8/8/8/8/8/3pk3/7Q w - - 0 1"
+   },
+   {
+    "type": "choice",
+    "prompt": "Peão de dama. Qual o resultado com jogo perfeito?",
+    "fen": "K7/8/8/8/8/8/3pk3/7Q w - - 0 1",
+    "options": [
+     "Brancas ganham",
+     "Empate",
+     "Pretas ganham"
+    ],
+    "answer": 0,
+    "explanation": "Peão de dama: brancas jogam e ganham (tablebase: win (para quem joga)). Jogo perfeito: Qe4+ Kf1 Qd3+ Ke1 Qe3+ Kd1 Kb7 Kc2 Qe2 Kc1."
+   },
+   {
+    "type": "drill",
+    "prompt": "Peão de dama: brancas jogam e ganham",
+    "fen": "K7/8/8/8/8/8/3pk3/7Q w - - 0 1",
+    "side": "white",
+    "goal": "win",
+    "moves": 50,
+    "explanation": "Jogo perfeito: Qe4+ Kf1 Qd3+ Ke1 Qe3+ Kd1 Kb7 Kc2 Qe2 Kc1."
+   },
+   {
+    "type": "choice",
+    "prompt": "Peão de torre. Qual o resultado com jogo perfeito?",
+    "fen": "K7/8/8/8/8/8/pk6/7Q w - - 0 1",
+    "options": [
+     "Brancas ganham",
+     "Empate",
+     "Pretas ganham"
+    ],
+    "answer": 1,
+    "explanation": "Peão de torre: brancas jogam, mas é empate (tablebase: draw (para quem joga)). Jogo perfeito: Qd1 a1=Q+ Qxa1+ Kxa1."
+   },
+   {
+    "type": "drill",
+    "prompt": "Peão de torre: brancas jogam, mas é empate",
+    "fen": "K7/8/8/8/8/8/pk6/7Q w - - 0 1",
+    "side": "white",
+    "goal": "draw",
+    "moves": 50,
+    "explanation": "Jogo perfeito: Qd1 a1=Q+ Qxa1+ Kxa1."
+   }
+  ]
+ },
+ {
+  "id": "l-lado-curto-e-lado-longo",
+  "title": "Lado curto e lado longo",
+  "concepts": [
+   "lado-curto-e-lado-longo"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Em finais de torre, o defensor deve levar o rei para o lado *curto* (o de menos colunas até a borda) e deixar o lado *longo* para a torre dar xeques laterais de longe. Onde estudar: Silman, Parte 5; de la Villa, *100 Endgames*."
+   }
+  ]
+ },
+ {
+  "id": "l-peao-passado-afastado",
+  "title": "Peão passado afastado",
+  "concepts": [
+   "peao-passado-afastado"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Um peão passado longe da ação atrai o rei inimigo para longe; enquanto ele vai buscá-lo, o rei do outro lado come os peões que ficaram. Por isso um peão passado afastado costuma decidir finais de rei e peões.",
+    "fen": "8/5pk1/8/P7/8/8/5PK1/8 w - - 0 1"
+   },
+   {
+    "type": "choice",
+    "prompt": "Brancas jogam e ganham. Qual o resultado com jogo perfeito?",
+    "fen": "8/5pk1/8/P7/8/8/5PK1/8 w - - 0 1",
+    "options": [
+     "Brancas ganham",
+     "Empate",
+     "Pretas ganham"
+    ],
+    "answer": 0,
+    "explanation": "Brancas jogam e ganham: o peão de a desvia o rei preto (tablebase: win (para quem joga)). Jogo perfeito: a6 Kf6 a7 Ke5 a8=Q Kd4 Qa5 Kc4 f4 Kb3."
+   },
+   {
+    "type": "drill",
+    "prompt": "Brancas jogam e ganham: o peão de a desvia o rei preto",
+    "fen": "8/5pk1/8/P7/8/8/5PK1/8 w - - 0 1",
+    "side": "white",
+    "goal": "win",
+    "moves": 50,
+    "explanation": "Jogo perfeito: a6 Kf6 a7 Ke5 a8=Q Kd4 Qa5 Kc4 f4 Kb3."
+   }
+  ]
+ },
+ {
+  "id": "l-triangulacao",
+  "title": "Triangulação",
+  "concepts": [
+   "triangulacao"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Manobra do rei em três casas para \"perder um tempo\" e passar a vez ao adversário, colocando-o em zugzwang quando a posição se repete com ele para jogar. Onde estudar: Silman, Parte 3; Dvoretsky's Endgame Manual, cap. 1."
+   }
+  ]
+ },
+ {
+  "id": "l-casas-correspondentes",
+  "title": "Casas correspondentes",
+  "concepts": [
+   "casas-correspondentes"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Generalização da oposição: pares de casas em que, se o rei de um lado está numa, o outro rei precisa estar na correspondente para não perder. Ferramenta para finais de rei e peões complexos. Onde estudar: Dvoretsky's Endgame Manual, cap. 1."
+   }
+  ]
+ },
+ {
+  "id": "l-fortaleza",
+  "title": "Fortaleza",
+  "concepts": [
+   "fortaleza"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Posição em que o lado mais fraco, mesmo com menos material, monta uma defesa que não pode ser rompida — o bispo errado é um exemplo de fortaleza. Onde estudar: Dvoretsky's Endgame Manual; Müller & Lamprecht."
+   }
+  ]
+ },
+ {
+  "id": "l-vancura",
+  "title": "Vancura",
+  "concepts": [
+   "vancura"
+  ],
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Defesa contra torre e peão de torre: a torre defensora ataca o peão *de lado*, pela fila, e o mantém sob ataque — o rei atacante não consegue proteger o peão e sair da frente ao mesmo tempo. Empate. Onde estudar: Dvoretsky's Endgame Manual; Silman, Parte 6."
+   }
+  ]
+ }
+]

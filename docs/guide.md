@@ -140,3 +140,7 @@ Tournament details use Lichess's `study:read` permission. If Lichess reports a m
 - **Puzzles (`4`):** puzzle rating, the dashboard for the last 30 days (widening to 90 or 365 when empty), recent results and your weakest themes first. Enter practises one.
 
 `C` or *Challenges* opens invitations, and `l` signs out after you confirm with Enter. Profile data is cached by the daemon for five minutes.
+
+## Academy
+
+Press `a`. **Course** lists the lessons by stage; **Library** is the concept library with search and area/stage filters. A concept card shows the definition, a live board for each example (step through the solution), related and linking concepts, and starts its lesson. A lesson mixes explanations, move-finding with automatic replies, tap-a-square, multiple choice and endgame drills; finishing gives 10 XP (+10 with no mistakes). Content format: `docs/course-format.md`.

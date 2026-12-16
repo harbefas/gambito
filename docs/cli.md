@@ -80,3 +80,5 @@ The daemon never executes shell commands from the protocol.
 | `$XDG_CONFIG_HOME/gambito/token` | Lichess token, mode 0600 |
 | `$XDG_DATA_HOME/gambito/` | Local games, analysis boards, installed UI |
 | `$XDG_RUNTIME_DIR/gambito/socket` | Daemon socket |
+
+**Course.** `course_list` (courses, concept count, content `errors`), `course_get` (`course`: stages > units > lessons with progress), `concept_list` (`area`, `stage`, `search`), `concept_get` (`concept`: definition, examples with `fens` per ply, `related`, `backlinks`, `lessons`, `progress`), `lesson_start` (`lesson` or `concept` > `{session, lesson, step, total}`), `lesson_answer` (`session`, `answer` per step type, see docs/course-format.md > `{correct, expected, explanation, reply?, fen?, step_done, finished, next}`), `lesson_finish` (`session` > `{correct, total, perfect, percent, concepts, xp}`; 10 XP, +10 if no step was wrong). Progress is kept in `course.json`.
