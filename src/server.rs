@@ -165,7 +165,8 @@ impl App {
             Ok(user) => tokio::time::timeout(Duration::from_secs(5), self.cached_get(&format!("/api/user/{user}/rating-history"))).await.ok().and_then(|r| r.ok()).unwrap_or(Value::Null),
             Err(_) => Value::Null,
         };
-        json!({"areas": areas, "sets": sets, "history": history, "today": crate::xp::Clock::system().now_ms / 86_400_000})
+        let perfs = tokio::time::timeout(Duration::from_secs(5), self.cached_get("/api/account")).await.ok().and_then(|r| r.ok()).map_or(Value::Null, |a| a["perfs"].clone());
+        json!({"areas": areas, "sets": sets, "history": history, "perfs": perfs, "today": crate::xp::Clock::system().now_ms / 86_400_000})
     }
 
     async fn cached_get(&self, path: &str) -> Result<Value> {

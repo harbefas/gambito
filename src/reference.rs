@@ -75,13 +75,13 @@ impl Reference {
 // ---- Exit exam -------------------------------------------------------------------------------------------------------------------------------
 /// What the daemon found out about the player for the auto items.
 #[derive(Default)]
-pub struct Facts { pub areas: BTreeMap<String, (u64, u64)>, pub sets: Vec<(String, u64, u64)>, pub history: Value, pub today: i64 }
+pub struct Facts { pub areas: BTreeMap<String, (u64, u64)>, pub sets: Vec<(String, u64, u64)>, pub history: Value, pub perfs: Value, pub today: i64 }
 impl Facts {
-    /// `v`: {areas: train_progress.areas, sets: drill_sets.sets, history: rating-history, today: days since 1970-01-01}
+    /// `v`: {areas: train_progress.areas, sets: drill_sets.sets, history: rating-history, perfs: account perfs, today: days since 1970-01-01}
     pub fn from(v: &Value) -> Self {
         let areas = v["areas"].as_object().into_iter().flatten().map(|(k, a)| (k.clone(), (a["correct"].as_u64().unwrap_or(0), a["total"].as_u64().unwrap_or(0)))).collect();
         let sets = v["sets"].as_array().into_iter().flatten().map(|s| (s["title"].as_str().unwrap_or("").to_owned(), s["total"].as_u64().unwrap_or(0), s["mastered"].as_u64().unwrap_or(0))).collect();
-        Self { areas, sets, history: v["history"].clone(), today: v["today"].as_i64().unwrap_or(0) }
+        Self { areas, sets, history: v["history"].clone(), perfs: v["perfs"].clone(), today: v["today"].as_i64().unwrap_or(0) }
     }
 }
 /// Days since 1970-01-01 of a civil date (month 1-12).
@@ -90,9 +90,15 @@ pub fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
     let doy = (153 * (m + if m > 2 { -3 } else { 9 }) + 2) / 5 + d - 1; let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
     era * 146097 + doe - 719468
 }
+pub const MIN_RATED_GAMES: u64 = 20;
 /// Lichess rating-history of `perf`: held at `min` or more for `days` (the rating before the window counts, the points inside must all hold).
 /// None when there is no history of the speed.
-pub fn rating_held(history: &Value, perf: &str, min: u32, days: u32, today: i64) -> (Option<bool>, String) {
+pub fn rating_held(history: &Value, perfs: &Value, perf: &str, min: u32, days: u32, today: i64) -> (Option<bool>, String) {
+    // A provisional rating, or fewer than MIN_RATED_GAMES rated games in the speed, does not count.
+    if let Some(p) = perfs.get(perf.to_lowercase()).filter(|p| p.is_object()) {
+        let (games, prov) = (p["games"].as_u64().unwrap_or(0), p["prov"].as_bool().unwrap_or(false));
+        if prov || games < MIN_RATED_GAMES { return (Some(false), format!("{perf} rating is provisional or has too few rated games ({games} of {MIN_RATED_GAMES} needed)")); }
+    }
     let Some(points) = history.as_array().and_then(|a| a.iter().find(|p| p["name"].as_str().is_some_and(|n| n.eq_ignore_ascii_case(perf)))).and_then(|p| p["points"].as_array()) else { return (None, format!("No {perf} rating history available (sign in and play rated games)")) };
     let pts: Vec<(i64, i64)> = points.iter().filter_map(|p| Some((days_from_civil(p[0].as_i64()?, p[1].as_i64()? + 1, p[2].as_i64()?), p[3].as_i64()?))).collect();
     let Some(last) = pts.last() else { return (None, format!("No {perf} rating points yet")) };
@@ -120,7 +126,7 @@ pub fn eval_item(a: &Auto, stage: &StageRef, levels: &BTreeMap<String, u8>, f: &
             }
             (ok, format!("{} (needs {}%)", parts.join(", "), a.min))
         }
-        "rating" => rating_held(&f.history, &a.perf, a.min, a.days, f.today),
+        "rating" => rating_held(&f.history, &f.perfs, &a.perf, a.min, a.days, f.today),
         "drills" => {
             let sets: Vec<&(String, u64, u64)> = f.sets.iter().filter(|s| a.terms.iter().any(|t| s.0.to_lowercase().contains(t))).collect();
             if sets.is_empty() { return (None, format!("No drill set imported (looking for: {})", a.terms.join(", "))); }
@@ -308,13 +314,18 @@ mod tests {
     #[test]
     fn rating_must_hold_for_the_whole_window() {
         let today = days_from_civil(2026, 12, 16);
+        let ok_perfs = json!({"rapid":{"games":50,"prov":false}});
         let h = |pts: Value| json!([{"name":"Rapid","points":pts}]);
         // 1200 reached on 2026-10-01 (month is 0-based in the Lichess history), never lower since
-        assert_eq!(rating_held(&h(json!([[2026,8,1,1210],[2026,10,20,1260]])), "Rapid", 1200, 30, today).0, Some(true));
-        assert_eq!(rating_held(&h(json!([[2026,8,1,1210],[2026,10,20,1180]])), "Rapid", 1200, 30, today).0, Some(false), "a dip inside the window");
-        assert_eq!(rating_held(&h(json!([[2026,8,1,1100],[2026,11,10,1210]])), "Rapid", 1200, 30, today).0, Some(false), "reached only 6 days ago");
-        let (ok, d) = rating_held(&h(json!([[2026,11,10,1210]])), "Rapid", 1200, 30, today); assert_eq!(ok, Some(false)); assert!(d.contains("cannot be verified"));
-        assert_eq!(rating_held(&json!([]), "Rapid", 1200, 30, today).0, None);
+        assert_eq!(rating_held(&h(json!([[2026,8,1,1210],[2026,10,20,1260]])), &ok_perfs, "Rapid", 1200, 30, today).0, Some(true));
+        assert_eq!(rating_held(&h(json!([[2026,8,1,1210],[2026,10,20,1180]])), &ok_perfs, "Rapid", 1200, 30, today).0, Some(false), "a dip inside the window");
+        assert_eq!(rating_held(&h(json!([[2026,8,1,1100],[2026,11,10,1210]])), &ok_perfs, "Rapid", 1200, 30, today).0, Some(false), "reached only 6 days ago");
+        let (ok, d) = rating_held(&h(json!([[2026,11,10,1210]])), &ok_perfs, "Rapid", 1200, 30, today); assert_eq!(ok, Some(false)); assert!(d.contains("cannot be verified"));
+        assert_eq!(rating_held(&json!([]), &ok_perfs, "Rapid", 1200, 30, today).0, None);
+        let good = h(json!([[2026,8,1,2100],[2026,10,20,2120]]));
+        assert_eq!(rating_held(&good, &json!({"rapid":{"games":8,"prov":true,"rating":2120}}), "Rapid", 2000, 30, today).0, Some(false), "provisional, 8 games");
+        assert_eq!(rating_held(&good, &json!({"rapid":{"games":19,"prov":false}}), "Rapid", 2000, 30, today).0, Some(false), "under 20 games");
+        assert_eq!(rating_held(&good, &json!({"rapid":{"games":20,"prov":false}}), "Rapid", 2000, 30, today).0, Some(true));
     }
     #[test]
     fn chapter_blocks_split_images_and_search_snippets() {
