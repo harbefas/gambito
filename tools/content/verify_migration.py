@@ -1,7 +1,9 @@
 """Compares the vault concept notes with the generated course content and prints every difference (must be empty).
 
-Usage: python3 -I tools/content/verify_migration.py VAULT_CONCEPTS_DIR COURSE_DIR [PACK_DIR]
+Usage: python3 -I tools/content/verify_migration.py VAULT_CONCEPTS_DIR COURSE_DIR [PACK_DIR [VAULT_ROOT REPO_ROOT PACK_2D_DIR]]
   VAULT_CONCEPTS_DIR: ~/estudos/Cursos/Xadrez/Conceitos   COURSE_DIR: content/courses/xadrez   PACK_DIR: personal pack (<data>/content)
+  With VAULT_ROOT (~/estudos), REPO_ROOT (the checkout) and PACK_2D_DIR (the phase 2d pack root) the whole chess part of the vault is mapped (see vault_check):
+  stage notes, Curso.md, Logical Chess (text, images, PGN), generators and PGN outputs; anything without a destination is listed as NOT MIGRATED.
 Checks per note: concept exists, area/stage/theme, definition text equality, examples (FEN, solution moves, source and link; for
 endgames also the caption, the tablebase verdict and the "where to study" line), plus the index order within each stage/area.
 Documented differences (reported as NOTE, not as a diff): "Sobrecarga" open examples are Lichess puzzles (the vault's Weteschnik
@@ -15,7 +17,8 @@ from pathlib import Path
 vault, course = Path(sys.argv[1]), Path(sys.argv[2])
 pack = Path(sys.argv[3]) / "courses" / course.name if len(sys.argv) > 3 else None
 AREA = {"Tática": "tactic", "Padrão de mate": "mate", "Final": "endgame"}
-concepts = {c["name"]: c for c in json.loads((course / "concepts.json").read_text())}
+AREAS_VAULT = ("tactic", "mate", "endgame")  # areas added in phase 2d (strategy, opening, practical) are new content, not vault notes
+concepts = {c["name"]: c for c in json.loads((course / "concepts.json").read_text()) if c["area"] in AREAS_VAULT}
 packed = {p["id"]: p for p in json.loads((pack / "concepts.json").read_text())} if pack and (pack / "concepts.json").exists() else {}
 diffs, notes, seen = [], [], set()
 
@@ -84,10 +87,20 @@ for name in concepts:
 # Index order: stage then area then the vault's index order (names sorted by code point inside each stage/area).
 index = (vault / "Índice.md").read_text()
 order = re.findall(r"\[\[([^\]]+)\]\]", index)
-lesson_order = [c["name"] for c in json.loads((course / "concepts.json").read_text())]
+lesson_order = [c["name"] for c in json.loads((course / "concepts.json").read_text()) if c["area"] in AREAS_VAULT]
 by_stage = lambda names: sorted(names, key=lambda n: (concepts[n]["stage"], ["tactic", "mate", "endgame"].index(concepts[n]["area"])))
 if [n for n in by_stage(order)] != lesson_order:
     diffs.append("index order differs from lesson order")
+if len(sys.argv) > 6:
+    sys.path.insert(0, str(Path(__file__).parent))
+    from vault_check import vault_check
+    mapped, missing = vault_check(Path(sys.argv[4]), Path(sys.argv[5]), Path(sys.argv[6]), Path(sys.argv[3]) if len(sys.argv) > 3 else None, course, diffs)
+    print("VAULT MAPPING (items per destination):")
+    for dest, n in mapped.items():
+        print(f"  {n:4d}  {dest}")
+    print("NOT MIGRATED:", len(missing))
+    for m in missing:
+        print("  -", m)
 print(f"vault notes: {len(seen)}  content concepts: {len(concepts)}  index entries: {len(order)}")
 print(f"examples compared: {sum(len(concepts[n]['examples']) for n in seen)}")
 for n in notes:

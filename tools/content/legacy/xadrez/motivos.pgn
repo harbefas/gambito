@@ -1,0 +1,1320 @@
+[Event "Motivos — Garfo"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "2r4k/6RP/8/3p4/pp1qn3/3N1Q2/PPP5/1K5R b - - 0 35"]
+[SetUp "1"]
+[Theme "Garfo"]
+[Title "Garfo · exemplo 1"]
+[Source "Lichess 00bTs · rating 1103"]
+
+35... Nd2+ 36. Ka1 Nxf3 *
+
+[Event "Motivos — Garfo"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "r4rk1/1Q2bppp/p1N1p3/1p1q4/2pP1n2/2P5/PP3PPP/R4RK1 w - - 2 19"]
+[SetUp "1"]
+[Theme "Garfo"]
+[Title "Garfo · exemplo 2"]
+[Source "Lichess 00BJm · rating 1142"]
+
+19. Nxe7+ Kh8 20. Nxd5 *
+
+[Event "Motivos — Cravada"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "1Q6/3kr3/2q4p/2p1pp1P/2Bb4/1P6/P6K/4R3 w - - 5 44"]
+[SetUp "1"]
+[Theme "Cravada"]
+[Title "Cravada · exemplo 1"]
+[Source "Lichess 00ZeT · rating 1280"]
+
+44. Bb5 Qxb5 45. Qxb5+ *
+
+[Event "Motivos — Cravada"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "6k1/1p2ppbp/3p4/5p2/pq1P1B1P/4PN2/P4PP1/K1R5 w - - 0 27"]
+[SetUp "1"]
+[Theme "Cravada"]
+[Title "Cravada · exemplo 2"]
+[Source "Lichess 02jvs · rating 1316"]
+
+27. Rc8+ Bf8 28. Bh6 Qc3+ 29. Rxc3 *
+
+[Event "Motivos — Espeto"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "2k3r1/p4prp/8/2p5/2N5/1PPp1P2/PB1P1K1P/4R3 b - - 7 23"]
+[SetUp "1"]
+[Theme "Espeto"]
+[Title "Espeto · exemplo 1"]
+[Source "Lichess 02Ps5 · rating 1134"]
+
+23... Rg2+ 24. Ke3 Re8+ 25. Kxd3 Rxe1 *
+
+[Event "Motivos — Espeto"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "r7/pppq2Qp/2nbkB2/3np3/8/3P4/PPP2PPP/2K2B1R w - - 9 18"]
+[SetUp "1"]
+[Theme "Espeto"]
+[Title "Espeto · exemplo 2"]
+[Source "Lichess 08b0e · rating 1237"]
+
+18. Qg4+ Kxf6 19. Qxd7 *
+
+[Event "Motivos — Ataque descoberto"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "rn2kb1r/ppp1qppp/5n2/8/2bP4/8/PP2QPPP/RNB1KBNR w KQkq - 0 7"]
+[SetUp "1"]
+[Theme "Ataque descoberto"]
+[Title "Ataque descoberto · exemplo 1"]
+[Source "Lichess 03aA1 · rating 669"]
+
+7. Qxe7+ Bxe7 8. Bxc4 *
+
+[Event "Motivos — Ataque descoberto"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "2k4r/p1p3b1/Pp1p4/1P1P1b1p/4rBp1/3B2P1/5P1P/2R2RK1 b - - 2 23"]
+[SetUp "1"]
+[Theme "Ataque descoberto"]
+[Title "Ataque descoberto · exemplo 2"]
+[Source "Lichess 03Bwi · rating 1285"]
+
+23... Rxf4 24. gxf4 Bxd3 *
+
+[Event "Motivos — Xeque descoberto"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "r1b2rk1/p4Nbp/2p3p1/4p3/8/1Q4P1/P1PqpP2/5RK1 w - - 2 27"]
+[SetUp "1"]
+[Theme "Xeque descoberto"]
+[Title "Xeque descoberto · exemplo 1"]
+[Source "Lichess 09XK7 · rating 1338"]
+
+27. Nh6+ Kh8 28. Qg8+ Rxg8 29. Nf7# *
+
+[Event "Motivos — Xeque descoberto"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "r1bq2kr/pppp2pp/2n5/6b1/4PP2/8/PPP3PP/R2Q1RK1 w - - 0 13"]
+[SetUp "1"]
+[Theme "Xeque descoberto"]
+[Title "Xeque descoberto · exemplo 2"]
+[Source "Lichess 08FKT · rating 1366"]
+
+13. Qd5+ Kf8 14. fxg5+ *
+
+[Event "Motivos — Xeque duplo"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "r2b2k1/ppp2rpp/3pR3/3P4/2P2B2/8/PP4PP/5RK1 w - - 2 21"]
+[SetUp "1"]
+[Theme "Xeque duplo"]
+[Title "Xeque duplo · exemplo 1"]
+[Source "Lichess 0eUUp · rating 1223"]
+
+21. Re8+ Rf8 22. Rxf8+ Kxf8 23. Bxd6+ *
+
+[Event "Motivos — Xeque duplo"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "2b4r/ppN1kppp/4q3/2p1n3/8/8/PPP2PPP/R2QKB1R b KQ - 2 14"]
+[SetUp "1"]
+[Theme "Xeque duplo"]
+[Title "Xeque duplo · exemplo 2"]
+[Source "Lichess 0Wjs9 · rating 1243"]
+
+14... Nf3# *
+
+[Event "Motivos — Peça pendurada"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "3Q1k2/1r3p2/6p1/q4p2/P1B5/1P5R/1KP5/8 b - - 5 45"]
+[SetUp "1"]
+[Theme "Peça pendurada"]
+[Title "Peça pendurada · exemplo 1"]
+[Source "Lichess 06yZ3 · rating 1119"]
+
+45... Qxd8 46. Rh8+ Ke7 47. Rxd8 Kxd8 *
+
+[Event "Motivos — Peça pendurada"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "8/6p1/3p1k1p/3P4/4P1P1/2b4P/2K5/8 w - - 1 50"]
+[SetUp "1"]
+[Theme "Peça pendurada"]
+[Title "Peça pendurada · exemplo 2"]
+[Source "Lichess 04Zsc · rating 1217"]
+
+50. Kxc3 Ke5 51. Kd3 *
+
+[Event "Motivos — Ataque duplo"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "1r1q1rk1/1b4b1/4p1Bp/3pP3/p2B2P1/7Q/PPP5/2KR3R b - - 0 23"]
+[SetUp "1"]
+[Theme "Ataque duplo"]
+[Title "Ataque duplo · exemplo 1"]
+[Source "Lichess 00UgJ · rating 908"]
+
+23... Qg5+ 24. Kb1 Qxg6 *
+
+[Event "Motivos — Ataque duplo"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "r4rk1/p3ppbp/Pp1q1np1/3PpbB1/2B5/2N2P2/1PPQ2PP/3RR1K1 b - - 0 18"]
+[SetUp "1"]
+[Theme "Ataque duplo"]
+[Title "Ataque duplo · exemplo 2"]
+[Source "Lichess 001wr · rating 1033"]
+
+18... Qc5+ 19. Kh1 Qxc4 *
+
+[Event "Motivos — Desvio"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "8/4k3/4r3/3K4/8/8/8/7R w - - 21 65"]
+[SetUp "1"]
+[Theme "Desvio"]
+[Title "Desvio · exemplo 1"]
+[Source "Lichess 04xSr · rating 853"]
+
+65. Rh7+ Kf6 66. Rh6+ Kg5 67. Rxe6 *
+
+[Event "Motivos — Desvio"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "5rk1/p3Q1pp/2p5/8/4p1B1/6PP/4P1K1/3q4 w - - 4 32"]
+[SetUp "1"]
+[Theme "Desvio"]
+[Title "Desvio · exemplo 2"]
+[Source "Lichess 01Qwv · rating 987"]
+
+32. Be6+ Kh8 33. Qxf8# *
+
+[Event "Motivos — Atração"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "1r4r1/2q2ppk/2pb1n2/1p2pN1p/4P3/4Q1RP/PP3PP1/R5K1 w - - 0 26"]
+[SetUp "1"]
+[Theme "Atração"]
+[Title "Atração · exemplo 1"]
+[Source "Lichess 01tZ5 · rating 1144"]
+
+26. Rxg7+ Rxg7 27. Qh6+ Kg8 28. Qxg7# *
+
+[Event "Motivos — Atração"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "r1b1rn1k/p3qp1P/1p4pQ/3pP1N1/3p1P2/1P6/P7/2R3KR w - - 2 32"]
+[SetUp "1"]
+[Theme "Atração"]
+[Title "Atração · exemplo 2"]
+[Source "Lichess 03VYl · rating 1355"]
+
+32. Qg7+ Kxg7 33. h8=Q# *
+
+[Event "Motivos — Eliminação do defensor"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "5k2/6pp/p5p1/1r2N3/1P5n/P1P2P2/5P1P/4R1K1 b - - 0 35"]
+[SetUp "1"]
+[Theme "Eliminação do defensor"]
+[Title "Eliminação do defensor · exemplo 1"]
+[Source "Lichess 033ej · rating 1265"]
+
+35... Rxe5 36. Rxe5 Nxf3+ 37. Kf1 Nxe5 *
+
+[Event "Motivos — Eliminação do defensor"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "2r5/pp1k1ppp/4pn2/3p4/3P4/5B1P/PBr2PP1/1RR3K1 b - - 4 21"]
+[SetUp "1"]
+[Theme "Eliminação do defensor"]
+[Title "Eliminação do defensor · exemplo 2"]
+[Source "Lichess 0PQNg · rating 1363"]
+
+21... Rxb2 22. Rxb2 Rxc1+ *
+
+[Event "Motivos — Sobrecarga"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "6k1/1b3pp1/4p2p/p3P3/1p3P2/1PbB3P/P5P1/qQ2BK2 b - - 0 1"]
+[SetUp "1"]
+[Theme "Sobrecarga"]
+[Title "Sobrecarga · exemplo 1"]
+[Source "Weteschnik · Overloading · Ex 43"]
+
+1... Ba6 *
+
+[Event "Motivos — Sobrecarga"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "8/Rpr1q1k1/5np1/5p2/3Rp3/1Q6/1P3PPP/6K1 b - - 0 1"]
+[SetUp "1"]
+[Theme "Sobrecarga"]
+[Title "Sobrecarga · exemplo 2"]
+[Source "Weteschnik · Overloading · Ex 46"]
+
+1... Qb4 *
+
+[Event "Motivos — Interferência"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "r1bqk2r/p5pp/p1pb1n2/4pp2/R7/2NP1Q2/1PP3PP/2B1K1NR w Kkq - 1 11"]
+[SetUp "1"]
+[Theme "Interferência"]
+[Title "Interferência · exemplo 1"]
+[Source "Lichess 11Y5c · rating 1138"]
+
+11. Qxc6+ Bd7 12. Qxd6 *
+
+[Event "Motivos — Interferência"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "8/4n1k1/4P3/3p2PP/rp1P4/3K4/P4R2/8 b - - 1 47"]
+[SetUp "1"]
+[Theme "Interferência"]
+[Title "Interferência · exemplo 2"]
+[Source "Lichess 02F4S · rating 1172"]
+
+47... Ra3+ 48. Kc2 Rxa2+ 49. Kb3 Rxf2 *
+
+[Event "Motivos — Desobstrução"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "3r1rk1/ppp1qp1p/6p1/4P3/1P1n4/P3RB2/1Q3PP1/RN4K1 b - - 2 22"]
+[SetUp "1"]
+[Theme "Desobstrução"]
+[Title "Desobstrução · exemplo 1"]
+[Source "Lichess 07hih · rating 1148"]
+
+22... Nxf3+ 23. Rxf3 Rd1+ *
+
+[Event "Motivos — Desobstrução"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "r6k/pp4p1/3b4/3Q4/3P3q/2N3p1/PP2P1Br/R1B2RK1 b - - 3 18"]
+[SetUp "1"]
+[Theme "Desobstrução"]
+[Title "Desobstrução · exemplo 2"]
+[Source "Lichess 0D1A1 · rating 1360"]
+
+18... Rh1+ 19. Bxh1 Qh2# *
+
+[Event "Motivos — Lance intermediário"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "r2b2k1/5p1p/6p1/8/B7/8/P5PP/3R2K1 b - - 0 25"]
+[SetUp "1"]
+[Theme "Lance intermediário"]
+[Title "Lance intermediário · exemplo 1"]
+[Source "Lichess 0CHyU · rating 1116"]
+
+25... Bb6+ 26. Kh1 Rxa4 *
+
+[Event "Motivos — Lance intermediário"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "5rk1/pp3pp1/4p1N1/7q/6QP/1P1p2P1/P1r1p2K/4R3 w - - 0 31"]
+[SetUp "1"]
+[Theme "Lance intermediário"]
+[Title "Lance intermediário · exemplo 2"]
+[Source "Lichess 0GH7T · rating 1139"]
+
+31. Ne7+ Kh7 32. Qxh5# *
+
+[Event "Motivos — Raio X"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "3r3k/r2P1p1p/6p1/p1R5/2p5/8/P4PPP/3R2K1 w - - 2 30"]
+[SetUp "1"]
+[Theme "Raio X"]
+[Title "Raio X · exemplo 1"]
+[Source "Lichess 0X3Mw · rating 993"]
+
+30. Rc8 Rxd7 31. Rxd8+ Rxd8 32. Rxd8+ *
+
+[Event "Motivos — Raio X"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "4r1k1/5pb1/p6p/1p3P2/6Q1/8/PP3PPP/2rR2K1 b - - 2 26"]
+[SetUp "1"]
+[Theme "Raio X"]
+[Title "Raio X · exemplo 2"]
+[Source "Lichess 0Zmtp · rating 1120"]
+
+26... Re1+ 27. Rxe1 Rxe1# *
+
+[Event "Motivos — Peça presa"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "r4r2/p3nk2/5p1Q/4pPp1/1P1pP3/3P1R2/P5PP/6K1 b - - 0 29"]
+[SetUp "1"]
+[Theme "Peça presa"]
+[Title "Peça presa · exemplo 1"]
+[Source "Lichess 0KU4f · rating 1273"]
+
+29... Rh8 30. Qxh8 Rxh8 *
+
+[Event "Motivos — Peça presa"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "6k1/3bnppp/p4n2/1pp5/4N3/1B1P1N2/PPP2PPP/6K1 b - - 1 19"]
+[SetUp "1"]
+[Theme "Peça presa"]
+[Title "Peça presa · exemplo 2"]
+[Source "Lichess 01zU8 · rating 1275"]
+
+19... Nxe4 20. dxe4 c4 21. Bxc4 bxc4 *
+
+[Event "Motivos — Sacrifício"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "5r2/R2R1pk1/P7/5p2/6p1/1KP5/5r2/8 w - - 0 45"]
+[SetUp "1"]
+[Theme "Sacrifício"]
+[Title "Sacrifício · exemplo 1"]
+[Source "Lichess 00ZPK · rating 964"]
+
+45. Rxf7+ Rxf7 46. Rxf7+ Kxf7 47. a7 *
+
+[Event "Motivos — Sacrifício"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "1r3r2/5qbk/Rp1p2np/2pNp1p1/1PP1P3/3PB1Pb/2Q4P/4R1KB b - - 2 25"]
+[SetUp "1"]
+[Theme "Sacrifício"]
+[Title "Sacrifício · exemplo 2"]
+[Source "Lichess 02ufd · rating 1013"]
+
+25... Qf1+ 26. Rxf1 Rxf1# *
+
+[Event "Motivos — Lance silencioso"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "8/p4p1p/3k1p2/PPp1pP2/4P3/4K2P/6P1/8 b - - 0 31"]
+[SetUp "1"]
+[Theme "Lance silencioso"]
+[Title "Lance silencioso · exemplo 1"]
+[Source "Lichess 0E2zY · rating 1028"]
+
+31... c4 32. Kd2 Kc5 *
+
+[Event "Motivos — Lance silencioso"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "8/3k4/p3p2p/1p2P1p1/1P1K2P1/7P/P7/8 w - - 1 50"]
+[SetUp "1"]
+[Theme "Lance silencioso"]
+[Title "Lance silencioso · exemplo 2"]
+[Source "Lichess 0Dl01 · rating 1364"]
+
+50. Kc5 Kc7 51. a3 Kb7 52. Kd6 *
+
+[Event "Motivos — Lance defensivo"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "8/8/4k3/K7/4p2p/6pP/P5P1/8 w - - 0 44"]
+[SetUp "1"]
+[Theme "Lance defensivo"]
+[Title "Lance defensivo · exemplo 1"]
+[Source "Lichess 04QLZ · rating 1200"]
+
+44. Kb4 Kd5 45. Kc3 *
+
+[Event "Motivos — Lance defensivo"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "3Q4/1K2k2p/6p1/5p2/8/6PP/8/8 b - - 2 60"]
+[SetUp "1"]
+[Theme "Lance defensivo"]
+[Title "Lance defensivo · exemplo 2"]
+[Source "Lichess 07IhE · rating 1305"]
+
+60... Kxd8 61. Kc6 Ke7 62. Kd5 Kf6 *
+
+[Event "Motivos — Promoção"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "8/8/5p2/1p5p/2k1KP2/P7/7P/8 b - - 0 36"]
+[SetUp "1"]
+[Theme "Promoção"]
+[Title "Promoção · exemplo 1"]
+[Source "Lichess 02TLp · rating 1134"]
+
+36... Kb3 37. Kf5 Kxa3 38. Kxf6 b4 39. Ke7 b3 40. f5 b2 41. f6 b1=Q *
+
+[Event "Motivos — Promoção"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "R7/8/8/3n1Bp1/3k2P1/1K2p3/p7/8 b - - 0 70"]
+[SetUp "1"]
+[Theme "Promoção"]
+[Title "Promoção · exemplo 2"]
+[Source "Lichess 083g4 · rating 1180"]
+
+70... e2 71. Rxa2 e1=Q *
+
+[Event "Motivos — Subpromoção"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "8/6P1/3n1KBk/8/8/8/8/1q6 w - - 0 53"]
+[SetUp "1"]
+[Theme "Subpromoção"]
+[Title "Subpromoção · exemplo 1"]
+[Source "Lichess 2Qu17 · rating 1321"]
+
+53. g8=N# *
+
+[Event "Motivos — Subpromoção"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "8/1r6/2p5/2Pk2p1/3P2P1/1pK5/8/5R2 b - - 1 43"]
+[SetUp "1"]
+[Theme "Subpromoção"]
+[Title "Subpromoção · exemplo 2"]
+[Source "Lichess KNZff · rating 1343"]
+
+43... b2 44. Re1 b1=N+ 45. Kd3 Rb3+ *
+
+[Event "Motivos — Ataque a f2 e f7"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "rnbBk2r/pp1p1ppp/8/2bNp3/4n3/5N2/PPP1PPPP/R2QKB1R b KQkq - 0 7"]
+[SetUp "1"]
+[Theme "Ataque a f2 e f7"]
+[Title "Ataque a f2 e f7 · exemplo 1"]
+[Source "Lichess 0Fsue · rating 1174"]
+
+7... Bxf2# *
+
+[Event "Motivos — Ataque a f2 e f7"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "rn1qkb1r/ppp2ppp/8/4p3/2B5/1Q2P3/PP1P1PbP/R1B1K1NR w KQkq - 0 8"]
+[SetUp "1"]
+[Theme "Ataque a f2 e f7"]
+[Title "Ataque a f2 e f7 · exemplo 2"]
+[Source "Lichess 0IggL · rating 1203"]
+
+8. Bxf7+ Kd7 9. Qe6# *
+
+[Event "Motivos — Rei exposto"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "r1b1kb1r/pp4pp/2n1pn2/2p2p2/Q1P5/3q2P1/PP1P1PBP/R1BNK1NR w KQkq - 0 10"]
+[SetUp "1"]
+[Theme "Rei exposto"]
+[Title "Rei exposto · exemplo 1"]
+[Source "Lichess 01UXl · rating 1093"]
+
+10. Bxc6+ bxc6 11. Qxc6+ Qd7 12. Qxa8 *
+
+[Event "Motivos — Rei exposto"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "4k3/6Bb/3P1p1P/p1N2p2/8/2K5/r5p1/8 w - - 0 47"]
+[SetUp "1"]
+[Theme "Rei exposto"]
+[Title "Rei exposto · exemplo 2"]
+[Source "Lichess 06nSt · rating 1368"]
+
+47. d7+ Ke7 48. Bxf6+ Kxf6 49. d8=Q+ *
+
+[Event "Motivos — Peão avançado"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "8/3q4/k7/1p3KP1/8/1Q6/8/8 w - - 3 74"]
+[SetUp "1"]
+[Theme "Peão avançado"]
+[Title "Peão avançado · exemplo 1"]
+[Source "Lichess 03CME · rating 714"]
+
+74. Qe6+ Qxe6+ 75. Kxe6 b4 76. g6 b3 77. g7 b2 78. g8=Q *
+
+[Event "Motivos — Peão avançado"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "r5k1/6pR/3prPP1/8/1pp1P3/p7/2P5/1K6 w - - 0 39"]
+[SetUp "1"]
+[Theme "Peão avançado"]
+[Title "Peão avançado · exemplo 2"]
+[Source "Lichess 02KwH · rating 1399"]
+
+39. f7+ Kf8 40. Rh8+ Ke7 41. Rxa8 *
+
+[Event "Motivos — En passant"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "r4rk1/1b1nbp2/pq2p2p/1p4p1/3PP3/2NQ1NP1/1PB3PP/R3R1K1 w - - 1 18"]
+[SetUp "1"]
+[Theme "En passant"]
+[Title "En passant · exemplo 1"]
+[Source "Lichess RwkuP · rating 1336"]
+
+18. e5 f5 19. exf6 *
+
+[Event "Motivos — En passant"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "5rk1/4b1p1/Q2p2q1/4p3/2P2pP1/5P1p/PP3R1P/2R3K1 b - g3 0 26"]
+[SetUp "1"]
+[Theme "En passant"]
+[Title "En passant · exemplo 2"]
+[Source "Lichess OPODR · rating 1350"]
+
+26... fxg3 27. hxg3 Qxg3+ *
+
+[Event "Motivos — Mate do corredor"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "1k5r/ppp5/1r3pRp/4pB2/1n1pPP2/qP1P3P/2PQ1P2/1K4R1 w - - 1 24"]
+[SetUp "1"]
+[Theme "Mate do corredor"]
+[Title "Mate do corredor · exemplo 1"]
+[Source "Lichess 024fF · rating 774"]
+
+24. Rg8+ Rxg8 25. Rxg8# *
+
+[Event "Motivos — Mate do corredor"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "5rk1/p4q1p/1p4p1/8/4Q3/P1P1P3/1P4PP/R5K1 b - - 2 23"]
+[SetUp "1"]
+[Theme "Mate do corredor"]
+[Title "Mate do corredor · exemplo 2"]
+[Source "Lichess 06X5t · rating 1082"]
+
+23... Qf2+ 24. Kh1 Qf1+ 25. Rxf1 Rxf1# *
+
+[Event "Motivos — Mate sufocado"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "6k1/5pp1/1p3q1p/p1p1BP2/P1Pp4/1P1n3Q/4r1PP/1R4RK b - - 0 35"]
+[SetUp "1"]
+[Theme "Mate sufocado"]
+[Title "Mate sufocado · exemplo 1"]
+[Source "Lichess 0XUNv · rating 918"]
+
+35... Nf2# *
+
+[Event "Motivos — Mate sufocado"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "r2qkb1r/pp1npppp/2p2n2/8/4N3/8/PPPPQPPP/R1B1KB1R w KQkq - 1 8"]
+[SetUp "1"]
+[Theme "Mate sufocado"]
+[Title "Mate sufocado · exemplo 2"]
+[Source "Lichess 0Te90 · rating 1111"]
+
+8. Nd6# *
+
+[Event "Motivos — Mate de Anastasia"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "8/KP1n2pk/7p/4n2P/3r4/8/P7/1RR5 b - - 2 48"]
+[SetUp "1"]
+[Theme "Mate de Anastasia"]
+[Title "Mate de Anastasia · exemplo 1"]
+[Source "Lichess 0s80I · rating 616"]
+
+48... Ra4# *
+
+[Event "Motivos — Mate de Anastasia"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "r4rk1/pp3ppp/1bppn3/3N4/P1B1P3/3K1P2/1PP2q2/R2Q3R w - - 0 20"]
+[SetUp "1"]
+[Theme "Mate de Anastasia"]
+[Title "Mate de Anastasia · exemplo 2"]
+[Source "Lichess 0kRJr · rating 1364"]
+
+20. Ne7+ Kh8 21. Rxh7+ Kxh7 22. Qh1+ Qh4 23. Qxh4# *
+
+[Event "Motivos — Mate árabe"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "r1bb1r1k/1q5p/p2p1N2/1p2nP2/3pP2B/P7/1PP3QP/6RK w - - 0 29"]
+[SetUp "1"]
+[Theme "Mate árabe"]
+[Title "Mate árabe · exemplo 1"]
+[Source "Lichess 0hAUJ · rating 1155"]
+
+29. Qg8+ Rxg8 30. Rxg8# *
+
+[Event "Motivos — Mate árabe"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "2k5/ppp5/7N/3Np3/3Pp3/4Bnrb/PPP2R2/R6K b - - 1 24"]
+[SetUp "1"]
+[Theme "Mate árabe"]
+[Title "Mate árabe · exemplo 2"]
+[Source "Lichess 0Psvo · rating 1660"]
+
+24... Bg2+ 25. Rxg2 Rh3+ 26. Rh2 Rxh2# *
+
+[Event "Motivos — Mate de Boden"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "r3kb1r/pp3ppp/6b1/3p4/3N3B/2N5/PP1K1PPP/n4B1R w kq - 4 13"]
+[SetUp "1"]
+[Theme "Mate de Boden"]
+[Title "Mate de Boden · exemplo 1"]
+[Source "Lichess 3DfjA · rating 745"]
+
+13. Bb5# *
+
+[Event "Motivos — Mate de Boden"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "Bn4k1/p1p1bppp/8/2r2b2/8/P1B1P3/1P1N1P1P/2KR4 b - - 0 20"]
+[SetUp "1"]
+[Theme "Mate de Boden"]
+[Title "Mate de Boden · exemplo 2"]
+[Source "Lichess 3u6EL · rating 910"]
+
+20... Rxc3+ 21. bxc3 Bxa3# *
+
+[Event "Motivos — Mate dos dois bispos"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "2r1kb1r/pbB1pppp/B7/8/3P4/8/PP3P1P/R3K1R1 w Qk - 1 15"]
+[SetUp "1"]
+[Theme "Mate dos dois bispos"]
+[Title "Mate dos dois bispos · exemplo 1"]
+[Source "Lichess 37u9X · rating 830"]
+
+15. Bb5+ Bc6 16. Bxc6# *
+
+[Event "Motivos — Mate dos dois bispos"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "4r2k/3bb2p/3B2p1/4p2P/p3Pp2/5P2/B5PK/8 w - - 0 45"]
+[SetUp "1"]
+[Theme "Mate dos dois bispos"]
+[Title "Mate dos dois bispos · exemplo 2"]
+[Source "Lichess 2kR2i · rating 938"]
+
+45. Bxe5+ Bf6 46. Bxf6# *
+
+[Event "Motivos — Mate de dama colada"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "4rk2/ppp2p1p/2qp4/8/8/2PK4/PP1P1Q1P/R1B3N1 b - - 0 17"]
+[SetUp "1"]
+[Theme "Mate de dama colada"]
+[Title "Mate de dama colada · exemplo 1"]
+[Source "Lichess 03XdS · rating 1167"]
+
+17... Qe4# *
+
+[Event "Motivos — Mate de dama colada"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "3q2r1/5pk1/4p3/pn1p4/2pP1P2/2n2P1Q/P1NK4/7R w - - 2 34"]
+[SetUp "1"]
+[Theme "Mate de dama colada"]
+[Title "Mate de dama colada · exemplo 2"]
+[Source "Lichess 1Mak4 · rating 1328"]
+
+34. Qh6# *
+
+[Event "Motivos — Mate do gancho"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "2rr4/6p1/5p1p/3pk3/p1n2N2/4PP2/P2R2PP/3R2K1 w - - 0 31"]
+[SetUp "1"]
+[Theme "Mate do gancho"]
+[Title "Mate do gancho · exemplo 1"]
+[Source "Lichess 0SVGH · rating 1316"]
+
+31. Rxd5+ Rxd5 32. Rxd5# *
+
+[Event "Motivos — Mate do gancho"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "3R4/1p2kp1p/p4Np1/4P3/P4P2/1P4P1/1r3n2/4K3 w - - 7 38"]
+[SetUp "1"]
+[Theme "Mate do gancho"]
+[Title "Mate do gancho · exemplo 2"]
+[Source "Lichess 0wqRJ · rating 1377"]
+
+38. Re8# *
+
+[Event "Motivos — Mate da Ópera"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "5r1k/2p3Rp/3p4/p2Pn3/1p2B3/1P6/PKP1r2P/6R1 w - - 2 29"]
+[SetUp "1"]
+[Theme "Mate da Ópera"]
+[Title "Mate da Ópera · exemplo 1"]
+[Source "Lichess 00Pw1 · rating 998"]
+
+29. Rxh7# *
+
+[Event "Motivos — Mate da Ópera"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "rn3k1N/p1pn3p/8/3b2B1/3p4/N7/PP4PP/4R1K1 w - - 4 22"]
+[SetUp "1"]
+[Theme "Mate da Ópera"]
+[Title "Mate da Ópera · exemplo 2"]
+[Source "Lichess 01Gjl · rating 1651"]
+
+22. Bh6+ Kg8 23. Re8+ Nf8 24. Rxf8# *
+
+[Event "Motivos — Mate de Pillsbury"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "8/p3R3/k4p2/3b2p1/7P/7P/PPr2P1B/6KR b - - 0 33"]
+[SetUp "1"]
+[Theme "Mate de Pillsbury"]
+[Title "Mate de Pillsbury · exemplo 1"]
+[Source "Lichess 02Ofv · rating 629"]
+
+33... Rc1+ 34. Re1 Rxe1# *
+
+[Event "Motivos — Mate de Pillsbury"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "rqb3k1/1p2rp1p/p5pB/4b2n/7P/4Q3/PPP3P1/2KR1B1R w - - 0 19"]
+[SetUp "1"]
+[Theme "Mate de Pillsbury"]
+[Title "Mate de Pillsbury · exemplo 2"]
+[Source "Lichess 0AvSR · rating 827"]
+
+19. Rd8+ Re8 20. Rxe8# *
+
+[Event "Motivos — Mate de Morphy"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "4R3/p4R2/1b4pk/8/8/1Br3pP/P2r1PK1/8 w - - 3 30"]
+[SetUp "1"]
+[Theme "Mate de Morphy"]
+[Title "Mate de Morphy · exemplo 1"]
+[Source "Lichess 13RHJ · rating 1132"]
+
+30. Rh8+ Kg5 31. h4+ Kg4 32. Be6# *
+
+[Event "Motivos — Mate de Morphy"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "r1b2r2/ppqn1pR1/2p1NB1k/4Pp1p/2PP4/P6P/5P2/R3K3 w Q - 4 27"]
+[SetUp "1"]
+[Theme "Mate de Morphy"]
+[Title "Mate de Morphy · exemplo 2"]
+[Source "Lichess 1LCvT · rating 1154"]
+
+27. Bg5# *
+
+[Event "Motivos — Mate das dragonas"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "r6r/pp2pp1k/3p2pP/2pP1P2/3n4/3P4/qPP2Q2/2K3RR w - - 0 24"]
+[SetUp "1"]
+[Theme "Mate das dragonas"]
+[Title "Mate das dragonas · exemplo 1"]
+[Source "Lichess 08yAx · rating 983"]
+
+24. fxg6+ fxg6 25. Qf7# *
+
+[Event "Motivos — Mate das dragonas"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "3Q4/P5pk/1Bq5/5p1p/5K2/6P1/5P2/8 b - - 2 60"]
+[SetUp "1"]
+[Theme "Mate das dragonas"]
+[Title "Mate das dragonas · exemplo 2"]
+[Source "Lichess 0LHoH · rating 1110"]
+
+60... Qe4+ 61. Kg5 Qg4# *
+
+[Event "Motivos — Mate do canto"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "8/5pkp/P1R2pr1/8/8/5P1n/7P/3R3K b - - 2 37"]
+[SetUp "1"]
+[Theme "Mate do canto"]
+[Title "Mate do canto · exemplo 1"]
+[Source "Lichess 0c0sR · rating 1007"]
+
+37... Nf2# *
+
+[Event "Motivos — Mate do canto"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "1k5r/p7/1pQP4/2p1Pn2/8/1N4Pq/PP6/3RR1K1 b - - 0 29"]
+[SetUp "1"]
+[Theme "Mate do canto"]
+[Title "Mate do canto · exemplo 2"]
+[Source "Lichess 0M2KR · rating 1754"]
+
+29... Qh2+ 30. Kf1 Nxg3# *
+
+[Event "Motivos — Mate de Vuković"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "6r1/kpN5/2pN1p2/P3p2p/4P1r1/3P4/2P5/1R5K w - - 5 34"]
+[SetUp "1"]
+[Theme "Mate de Vuković"]
+[Title "Mate de Vuković · exemplo 1"]
+[Source "Lichess 1tnzP · rating 1206"]
+
+34. Rxb7# *
+
+[Event "Motivos — Mate de Vuković"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "8/5k2/1P2R3/3p1p2/3N1P2/2P1p1P1/1r3n2/2K5 b - - 2 58"]
+[SetUp "1"]
+[Theme "Mate de Vuković"]
+[Title "Mate de Vuković · exemplo 2"]
+[Source "Lichess 0RSjb · rating 1757"]
+
+58... Nd3+ 59. Kd1 Rd2# *
+
+[Event "Motivos — Mate do triângulo"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "4bk2/Q5Rp/p5p1/1p1Pp3/1Pn1Pp2/q6P/6PK/8 w - - 2 42"]
+[SetUp "1"]
+[Theme "Mate do triângulo"]
+[Title "Mate do triângulo · exemplo 1"]
+[Source "Lichess 0y3bL · rating 1127"]
+
+42. Qe7# *
+
+[Event "Motivos — Mate do triângulo"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "6k1/ppp3b1/3p2pp/4n3/2P4q/4N3/PP1QRrPP/3R2K1 b - - 0 22"]
+[SetUp "1"]
+[Theme "Mate do triângulo"]
+[Title "Mate do triângulo · exemplo 2"]
+[Source "Lichess 13ZpW · rating 1153"]
+
+22... Nf3+ 23. gxf3 Qxh2# *
+
+[Event "Motivos — Mate de Balestra"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "r3r1k1/pp3p1p/6b1/5P2/2Bp4/2qP3P/P1P2P2/1RQK3R b - - 0 21"]
+[SetUp "1"]
+[Theme "Mate de Balestra"]
+[Title "Mate de Balestra · exemplo 1"]
+[Source "Lichess 3mzk7 · rating 1241"]
+
+21... Bh5+ 22. f3 Bxf3# *
+
+[Event "Motivos — Mate de Balestra"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "5k2/7p/6p1/1p1B4/1qnQ3P/8/6PK/8 w - - 0 45"]
+[SetUp "1"]
+[Theme "Mate de Balestra"]
+[Title "Mate de Balestra · exemplo 2"]
+[Source "Lichess 1nUo8 · rating 1731"]
+
+45. Qf6+ Ke8 46. Bc6# *
+
+[Event "Motivos — Mate dos porcos cegos"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "2k5/p2r1pp1/2p1p2p/4P2P/r7/8/PR3P2/KR6 w - - 0 31"]
+[SetUp "1"]
+[Theme "Mate dos porcos cegos"]
+[Title "Mate dos porcos cegos · exemplo 1"]
+[Source "Lichess 0zYMN · rating 724"]
+
+31. Rb8+ Kc7 32. R1b7# *
+
+[Event "Motivos — Mate dos porcos cegos"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "2r5/1p4p1/p2k1p2/3P4/PP1RP2p/1K3P1P/2r5/3R4 b - - 0 33"]
+[SetUp "1"]
+[Theme "Mate dos porcos cegos"]
+[Title "Mate dos porcos cegos · exemplo 2"]
+[Source "Lichess 0sbJD · rating 1015"]
+
+33... R8c3# *
+
+[Event "Motivos — Caixa de mate"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "2b3k1/p4r1p/1p4pQ/3pR3/3B4/2P1K3/P5qP/8 w - - 0 39"]
+[SetUp "1"]
+[Theme "Caixa de mate"]
+[Title "Caixa de mate · exemplo 1"]
+[Source "Lichess 17t2T · rating 773"]
+
+39. Re8+ Rf8 40. Rxf8# *
+
+[Event "Motivos — Caixa de mate"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "1r6/2k1p3/p2p4/N3P3/2pq4/6Q1/P1K3P1/2R5 b - - 5 38"]
+[SetUp "1"]
+[Theme "Caixa de mate"]
+[Title "Caixa de mate · exemplo 2"]
+[Source "Lichess 18l5B · rating 1361"]
+
+38... Rb2# *
+
