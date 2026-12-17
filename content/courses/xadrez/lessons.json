@@ -36845,5 +36845,2515 @@
     ]
    }
   ]
+ },
+ {
+  "id": "l-peao-isolado",
+  "title": "Peão isolado",
+  "concepts": [
+   "peao-isolado"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Peão isolado é um peão que não tem peões amigos nas colunas vizinhas. Nenhum peão pode defendê-lo: só as peças. A casa à frente dele é um bom posto para as peças do adversário. Em troca, o dono do peão costuma ter peças ativas e colunas abertas.",
+    "fen": "5rk1/1pp3p1/p2bQ2p/8/3PB2P/2P5/PP2rPK1/8 b - - 6 31",
+    "highlights": [
+     "f2",
+     "h4"
+    ]
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num peão isolado das Brancas.",
+    "fen": "5rk1/p4pp1/1pb2b1p/8/1PpP4/P1Q2BPq/4RP2/4R1K1 b - - 1 30",
+    "answers": [
+     "d4"
+    ],
+    "explanation": "Peões brancos isolados: d4. Não há peões brancos nas colunas vizinhas."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num peão isolado das Brancas.",
+    "fen": "1r1k4/2p5/4P3/3pP3/3P4/Q6p/1P2N1qP/2n1K1B1 b - - 2 42",
+    "answers": [
+     "b2",
+     "h2"
+    ],
+    "explanation": "Peões brancos isolados: b2, h2. Não há peões brancos nas colunas vizinhas."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num peão isolado das Pretas.",
+    "fen": "8/1p2R3/2b3pp/p3P1k1/Pn1p2P1/5K1P/8/8 w - - 0 38",
+    "answers": [
+     "d4"
+    ],
+    "explanation": "Peões pretos isolados: d4. Não há peões pretos nas colunas vizinhas."
+   }
+  ]
+ },
+ {
+  "id": "p-peao-isolado",
+  "title": "Peão isolado (prática)",
+  "concepts": [
+   "peao-isolado"
+  ],
+  "tier": "practice",
+  "steps": [
+   {
+    "type": "tap",
+    "prompt": "Toque num peão isolado das Brancas.",
+    "fen": "r1b1kb1r/p1p2ppp/2p2n2/2q5/2Q5/5N2/PB3PPP/RN3RK1 w kq - 2 12",
+    "answers": [
+     "a2"
+    ],
+    "explanation": "Peões brancos isolados: a2. Não há peões brancos nas colunas vizinhas."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num peão isolado das Brancas.",
+    "fen": "8/p7/1p1p1k2/3Pp1p1/1pP1P1Pp/2K4P/P7/8 w - - 0 33",
+    "answers": [
+     "a2"
+    ],
+    "explanation": "Peões brancos isolados: a2. Não há peões brancos nas colunas vizinhas."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num peão isolado das Pretas.",
+    "fen": "8/7p/6p1/2kp1p2/p1P2P1P/P1K3P1/8/8 w - - 0 34",
+    "answers": [
+     "a4",
+     "d5"
+    ],
+    "explanation": "Peões pretos isolados: a4, d5. Não há peões pretos nas colunas vizinhas."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num peão isolado das Brancas.",
+    "fen": "8/p2r3R/1p3kr1/3p4/PPP2p2/6R1/5KP1/8 w - - 2 45",
+    "answers": [
+     "g2"
+    ],
+    "explanation": "Peões brancos isolados: g2. Não há peões brancos nas colunas vizinhas."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num peão isolado das Brancas.",
+    "fen": "5rk1/1Q3ppp/1p4q1/8/2BP3n/4P2P/PP2KP2/R3R1r1 b - - 3 29",
+    "answers": [
+     "h3"
+    ],
+    "explanation": "Peões brancos isolados: h3. Não há peões brancos nas colunas vizinhas."
+   }
+  ]
+ },
+ {
+  "id": "l-peao-dobrado",
+  "title": "Peões dobrados",
+  "concepts": [
+   "peao-dobrado"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Peões dobrados são dois peões do mesmo lado na mesma coluna. Em geral são uma fraqueza: um não defende o outro, juntos controlam menos casas e um bloqueia o outro. Às vezes compensam, por exemplo abrindo uma coluna para as torres.",
+    "fen": "4rrk1/1p4pn/8/pqnP2p1/2p1P3/P4PQN/1PP1B3/1K1R3R b - - 3 27",
+    "highlights": [
+     "g5",
+     "g7"
+    ]
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num dos peões dobrados das Pretas.",
+    "fen": "r4r1k/p1p3pp/2p5/7R/8/1P5Q/PBq2PPP/R5K1 b - - 1 22",
+    "answers": [
+     "c6",
+     "c7"
+    ],
+    "explanation": "Os peões pretos em c6, c7 estão na mesma coluna."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num dos peões dobrados das Pretas.",
+    "fen": "rn3rk1/ppp2p2/5q2/5pNQ/3P4/8/P1P3PP/R5K1 w - - 0 19",
+    "answers": [
+     "f5",
+     "f7"
+    ],
+    "explanation": "Os peões pretos em f5, f7 estão na mesma coluna."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num dos peões dobrados das Brancas.",
+    "fen": "4Qrk1/2p3pp/1p1p4/p7/3P2Pq/2P5/P1P3BP/6K1 w - - 3 26",
+    "answers": [
+     "c2",
+     "c3"
+    ],
+    "explanation": "Os peões brancos em c2, c3 estão na mesma coluna."
+   }
+  ]
+ },
+ {
+  "id": "p-peao-dobrado",
+  "title": "Peões dobrados (prática)",
+  "concepts": [
+   "peao-dobrado"
+  ],
+  "tier": "practice",
+  "steps": [
+   {
+    "type": "tap",
+    "prompt": "Toque num dos peões dobrados das Pretas.",
+    "fen": "3rk2r/4bp1p/1qp2p2/1p2pQ2/4P3/pPPR1B1P/P5P1/1K1R4 w k - 3 28",
+    "answers": [
+     "f6",
+     "f7"
+    ],
+    "explanation": "Os peões pretos em f6, f7 estão na mesma coluna."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num dos peões dobrados das Pretas.",
+    "fen": "2qr2kb/1p3p2/p1rpb1p1/6p1/3BP3/P4P2/1PP5/1K1R1B1R w - - 0 22",
+    "answers": [
+     "g5",
+     "g6"
+    ],
+    "explanation": "Os peões pretos em g5, g6 estão na mesma coluna."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num dos peões dobrados das Pretas.",
+    "fen": "1r4k1/p2p4/2b3pb/p1qNp2p/P1P1P1nP/1P1Q1rP1/5P1B/R4RK1 w - - 0 25",
+    "answers": [
+     "a5",
+     "a7"
+    ],
+    "explanation": "Os peões pretos em a5, a7 estão na mesma coluna."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num dos peões dobrados das Brancas.",
+    "fen": "r1bk3r/p1pp1p1p/1qp2Ppb/8/7P/2P4R/PP2QPP1/RN2KB2 w Q - 3 14",
+    "answers": [
+     "f2",
+     "f6"
+    ],
+    "explanation": "Os peões brancos em f2, f6 estão na mesma coluna."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num dos peões dobrados das Brancas.",
+    "fen": "r5k1/2q3pp/p4r2/7Q/2P1ppb1/P6P/2P3P1/3R1RK1 w - - 0 23",
+    "answers": [
+     "c2",
+     "c4"
+    ],
+    "explanation": "Os peões brancos em c2, c4 estão na mesma coluna."
+   }
+  ]
+ },
+ {
+  "id": "l-peao-passado",
+  "title": "Peão passado",
+  "concepts": [
+   "peao-passado"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Peão passado é um peão sem peões adversários à frente dele, nem na sua coluna nem nas colunas vizinhas. Só as peças do adversário podem detê-lo. Ele ameaça promover e prende peças para vigiá-lo; quanto mais avançado e mais bem apoiado, mais forte.",
+    "fen": "r4r1k/1pp2p2/pb3p2/8/4B3/P1B3qP/1PQN1P2/R2R1K2 b - - 1 26",
+    "highlights": [
+     "h3"
+    ]
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num peão passado das Brancas.",
+    "fen": "8/8/pp6/P4k1p/2PPp1pP/4K1P1/8/8 b - - 0 49",
+    "answers": [
+     "d4"
+    ],
+    "explanation": "Nenhum peão preto está à frente de d4 nas colunas vizinhas ou na dele."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num peão passado das Brancas.",
+    "fen": "8/p7/4k1K1/2p3pP/2P2pP1/8/P7/8 w - - 0 43",
+    "answers": [
+     "h5"
+    ],
+    "explanation": "Nenhum peão preto está à frente de h5 nas colunas vizinhas ou na dele."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num peão passado das Pretas.",
+    "fen": "r4rk1/1p2qpp1/2p1p3/p1PpP2N/1P1PnR2/3Q4/P5K1/R7 w - - 1 29",
+    "answers": [
+     "g7"
+    ],
+    "explanation": "Nenhum peão branco está à frente de g7 nas colunas vizinhas ou na dele."
+   }
+  ]
+ },
+ {
+  "id": "p-peao-passado",
+  "title": "Peão passado (prática)",
+  "concepts": [
+   "peao-passado"
+  ],
+  "tier": "practice",
+  "steps": [
+   {
+    "type": "tap",
+    "prompt": "Toque num peão passado das Pretas.",
+    "fen": "4r2k/6pp/8/p3Q2P/1q4P1/3P2K1/1p3P2/8 w - - 0 43",
+    "answers": [
+     "b2",
+     "a5"
+    ],
+    "explanation": "Nenhum peão branco está à frente de b2, a5 nas colunas vizinhas ou na dele."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num peão passado das Pretas.",
+    "fen": "1r6/p4ppp/p7/4pk2/8/2r3P1/PP1R2KP/1R6 w - - 0 28",
+    "answers": [
+     "e5"
+    ],
+    "explanation": "Nenhum peão branco está à frente de e5 nas colunas vizinhas ou na dele."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num peão passado das Pretas.",
+    "fen": "2R5/4n1pk/p2q3p/4Np2/3B1P2/4P2P/6PK/8 w - - 2 34",
+    "answers": [
+     "a6"
+    ],
+    "explanation": "Nenhum peão branco está à frente de a6 nas colunas vizinhas ou na dele."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num peão passado das Pretas.",
+    "fen": "8/3r3r/p4kp1/1p1pppR1/7q/PPP3Q1/6P1/4R1K1 w - - 0 40",
+    "answers": [
+     "e5"
+    ],
+    "explanation": "Nenhum peão branco está à frente de e5 nas colunas vizinhas ou na dele."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num peão passado das Brancas.",
+    "fen": "8/8/3p3P/p3b3/2BpP1p1/3P1kP1/P6K/8 b - - 0 42",
+    "answers": [
+     "h6"
+    ],
+    "explanation": "Nenhum peão preto está à frente de h6 nas colunas vizinhas ou na dele."
+   }
+  ]
+ },
+ {
+  "id": "l-coluna-aberta",
+  "title": "Coluna aberta e semiaberta",
+  "concepts": [
+   "coluna-aberta"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Coluna aberta é uma coluna sem nenhum peão. Coluna semiaberta (para um lado) é a que não tem peões desse lado, mas tem peão adversário: a torre pressiona esse peão. As torres precisam de colunas abertas para entrar no campo inimigo.",
+    "fen": "2k1r3/2p3pp/bpp1P3/p4Pq1/P7/1P3Q2/6PP/3R2K1 w - - 1 26",
+    "highlights": [
+     "d1",
+     "d2",
+     "d3",
+     "d4",
+     "d5",
+     "d6",
+     "d7",
+     "d8"
+    ]
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque numa casa da coluna aberta (sem nenhum peão).",
+    "fen": "2r2r1k/4n1p1/6qp/1RbBpp2/8/2PP1PNP/P3QP1K/6R1 b - - 3 28",
+    "answers": [
+     "b1",
+     "b2",
+     "b3",
+     "b4",
+     "b5",
+     "b6",
+     "b7",
+     "b8"
+    ],
+    "explanation": "A coluna b não tem peões de nenhuma cor: é a única coluna aberta."
+   },
+   {
+    "type": "choice",
+    "prompt": "Como está a coluna c?",
+    "fen": "r1b1k2r/pp1ppp1p/2n3p1/8/4P2P/2q5/P1PB2P1/R2QKBNR b KQkq - 1 11",
+    "options": [
+     "Aberta",
+     "Semiaberta para as Brancas",
+     "Semiaberta para as Pretas",
+     "Fechada"
+    ],
+    "answer": 2,
+    "explanation": "Sem peões pretos, mas com peão branco: semiaberta para as Pretas."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque numa casa da coluna aberta (sem nenhum peão).",
+    "fen": "r3r1k1/ppp2ppp/2p5/8/8/1P1b2QP/P2P1PP1/R1BqN1KR b - - 2 16",
+    "answers": [
+     "e1",
+     "e2",
+     "e3",
+     "e4",
+     "e5",
+     "e6",
+     "e7",
+     "e8"
+    ],
+    "explanation": "A coluna e não tem peões de nenhuma cor: é a única coluna aberta."
+   }
+  ]
+ },
+ {
+  "id": "p-coluna-aberta",
+  "title": "Coluna aberta e semiaberta (prática)",
+  "concepts": [
+   "coluna-aberta"
+  ],
+  "tier": "practice",
+  "steps": [
+   {
+    "type": "tap",
+    "prompt": "Toque numa casa da coluna aberta (sem nenhum peão).",
+    "fen": "3r1r2/ppp2kbp/4pnp1/6B1/4Pp2/2N5/PPP3PP/3RR1K1 w - - 0 15",
+    "answers": [
+     "d1",
+     "d2",
+     "d3",
+     "d4",
+     "d5",
+     "d6",
+     "d7",
+     "d8"
+    ],
+    "explanation": "A coluna d não tem peões de nenhuma cor: é a única coluna aberta."
+   },
+   {
+    "type": "choice",
+    "prompt": "Como está a coluna d?",
+    "fen": "2kr3r/pppb1p2/4qp2/2b1p2p/7N/1Q1P2P1/PP2PPBP/R4RK1 w - - 2 16",
+    "options": [
+     "Aberta",
+     "Semiaberta para as Brancas",
+     "Semiaberta para as Pretas",
+     "Fechada"
+    ],
+    "answer": 2,
+    "explanation": "Sem peões pretos, mas com peão branco: semiaberta para as Pretas."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque numa casa da coluna aberta (sem nenhum peão).",
+    "fen": "8/p4p1k/2p1p3/3p1bQ1/3q2pP/P5P1/6PN/1r3R1K w - - 8 29",
+    "answers": [
+     "b1",
+     "b2",
+     "b3",
+     "b4",
+     "b5",
+     "b6",
+     "b7",
+     "b8"
+    ],
+    "explanation": "A coluna b não tem peões de nenhuma cor: é a única coluna aberta."
+   },
+   {
+    "type": "choice",
+    "prompt": "Como está a coluna d?",
+    "fen": "1rbqkb1r/B2ppp1p/2p2np1/8/4P3/3B4/PPP2PPP/RN1QK2R b KQk - 0 8",
+    "options": [
+     "Aberta",
+     "Semiaberta para as Brancas",
+     "Semiaberta para as Pretas",
+     "Fechada"
+    ],
+    "answer": 1,
+    "explanation": "Sem peões brancos, mas com peão preto: semiaberta para as Brancas (as torres brancas pressionam esse peão)."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque numa casa da coluna aberta (sem nenhum peão).",
+    "fen": "7k/1p4p1/1N4q1/P1p1p1rp/2Q5/1PP2nPP/5PK1/3r1R2 w - - 0 28",
+    "answers": [
+     "d1",
+     "d2",
+     "d3",
+     "d4",
+     "d5",
+     "d6",
+     "d7",
+     "d8"
+    ],
+    "explanation": "A coluna d não tem peões de nenhuma cor: é a única coluna aberta."
+   }
+  ]
+ },
+ {
+  "id": "l-setima-fileira",
+  "title": "Torre na sétima",
+  "concepts": [
+   "setima-fileira"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "A sétima fileira é a segunda fileira do adversário (a 7ª para as Brancas, a 2ª para as Pretas). Uma torre ali ataca os peões que ainda estão em casa e confina o rei na última fileira; duas torres na sétima costumam ser decisivas.",
+    "fen": "5k2/pp3Pp1/2p1P3/6N1/1P5p/P1n5/3r1bPP/4R1K1 w - - 0 27",
+    "highlights": [
+     "d2"
+    ]
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque na torre das Brancas que está na sétima fileira.",
+    "fen": "3rr2k/pR4pp/8/5P2/8/2Q5/P3qPPP/5RK1 b - - 2 23",
+    "answers": [
+     "b7"
+    ],
+    "explanation": "A torre em b7 está na sétima fileira relativa: ataca peões e prende o rei."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque na torre das Brancas que está na sétima fileira.",
+    "fen": "6rk/p4Rpp/4pn2/3pB1Q1/4r3/P3P3/P1q2PPP/5RK1 b - - 6 19",
+    "answers": [
+     "f7"
+    ],
+    "explanation": "A torre em f7 está na sétima fileira relativa: ataca peões e prende o rei."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque na torre das Pretas que está na sétima fileira.",
+    "fen": "5r1k/4N2p/q2ppp2/8/pn2PP1P/1P5R/1Br3Q1/1K6 w - - 0 27",
+    "answers": [
+     "c2"
+    ],
+    "explanation": "A torre em c2 está na sétima fileira relativa: ataca peões e prende o rei."
+   }
+  ]
+ },
+ {
+  "id": "p-setima-fileira",
+  "title": "Torre na sétima (prática)",
+  "concepts": [
+   "setima-fileira"
+  ],
+  "tier": "practice",
+  "steps": [
+   {
+    "type": "tap",
+    "prompt": "Toque na torre das Brancas que está na sétima fileira.",
+    "fen": "4r1k1/R4p2/2p2qp1/1bPp3p/3P3P/1p3BP1/1P1Q1PK1/8 b - - 3 28",
+    "answers": [
+     "a7"
+    ],
+    "explanation": "A torre em a7 está na sétima fileira relativa: ataca peões e prende o rei."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque na torre das Brancas que está na sétima fileira.",
+    "fen": "2r3k1/p1R2p2/4b2p/3p4/1r1P3P/1PpB4/2P2PP1/qNQ3K1 w - - 2 21",
+    "answers": [
+     "c7"
+    ],
+    "explanation": "A torre em c7 está na sétima fileira relativa: ataca peões e prende o rei."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque na torre das Brancas que está na sétima fileira.",
+    "fen": "4r3/4R1pk/1pp3qp/p7/3P3Q/2P1R3/PP3PPP/6K1 b - - 0 29",
+    "answers": [
+     "e7"
+    ],
+    "explanation": "A torre em e7 está na sétima fileira relativa: ataca peões e prende o rei."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque na torre das Brancas que está na sétima fileira.",
+    "fen": "4r1k1/ppRP1pp1/7p/8/1B6/2P2N2/r4PPP/5K2 b - - 0 29",
+    "answers": [
+     "c7"
+    ],
+    "explanation": "A torre em c7 está na sétima fileira relativa: ataca peões e prende o rei."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque na torre das Pretas que está na sétima fileira.",
+    "fen": "4r1k1/6pp/2p5/1bB2P2/p7/5P2/r5PP/4R1K1 w - - 0 33",
+    "answers": [
+     "a2"
+    ],
+    "explanation": "A torre em a2 está na sétima fileira relativa: ataca peões e prende o rei."
+   }
+  ]
+ },
+ {
+  "id": "l-casa-fraca",
+  "title": "Casa fraca",
+  "concepts": [
+   "casa-fraca"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Casa fraca é uma casa que nenhum peão seu poderá defender de novo, porque os peões das colunas vizinhas já avançaram ou não existem. As peças adversárias podem se instalar ali sem serem expulsas por peões. A fraqueza vale pela casa, não pelo peão."
+   },
+   {
+    "type": "choice",
+    "prompt": "As Brancas já não têm os peões d e f. Qual casa fica fraca para elas, por nenhum peão poder defendê-la?",
+    "options": [
+     "A casa a1",
+     "A casa e1",
+     "A casa e3"
+    ],
+    "answer": 2,
+    "explanation": "Sem os peões d e f, nenhum peão branco controla a casa e3. Uma casa que nenhum peão seu pode defender é uma casa fraca."
+   },
+   {
+    "type": "choice",
+    "prompt": "O que torna uma casa fraca, e não só um peão fraco?",
+    "options": [
+     "Ela está perto do rei",
+     "Ela está na borda do tabuleiro",
+     "Nenhum peão seu pode voltar a defender a casa"
+    ],
+    "answer": 2,
+    "explanation": "A fraqueza da casa vem de ela não poder mais ser defendida por peões; o peão que a defendia saiu de lá ou foi trocado."
+   }
+  ]
+ },
+ {
+  "id": "l-posto-avancado",
+  "title": "Posto avançado",
+  "concepts": [
+   "posto-avancado"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Posto avançado é uma casa no campo adversário (nos exercícios, a 5ª ou a 6ª fileira) defendida por um peão seu e que nenhum peão adversário pode atacar, agora ou depois. Um cavalo num posto assim é muito forte: não pode ser expulso por peões.",
+    "fen": "8/5pbk/3Bp1p1/P3P2p/1P2pP2/7P/5QP1/r1r2BK1 b - - 2 30",
+    "highlights": [
+     "d3"
+    ]
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque numa casa que seja posto avançado para as Brancas (5ª ou 6ª fileira, defendida por peão e fora do alcance de peões adversários).",
+    "fen": "2rq3k/1b1nbrpB/4pn1p/p3N3/1pPP1P2/8/PBQ3PP/R4RK1 w - - 0 19",
+    "answers": [
+     "b5",
+     "c5",
+     "e5"
+    ],
+    "explanation": "Postos avançados das Brancas: b5, c5, e5. Há um peão branco que a defende e nenhum peão adversário pode atacá-la."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque numa casa que seja posto avançado para as Brancas (5ª ou 6ª fileira, defendida por peão e fora do alcance de peões adversários).",
+    "fen": "r6k/p4p1p/1p1p1R2/3Pr1q1/7Q/P1PB4/1P4PP/6K1 w - - 1 26",
+    "answers": [
+     "c6"
+    ],
+    "explanation": "Postos avançados das Brancas: c6. Há um peão branco que a defende e nenhum peão adversário pode atacá-la."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque numa casa que seja posto avançado para as Pretas (5ª ou 6ª fileira, defendida por peão e fora do alcance de peões adversários).",
+    "fen": "4q2k/ppr4P/2p1prpQ/3p1pR1/3P4/2P5/PP6/2K3R1 w - - 6 37",
+    "answers": [
+     "e4",
+     "g4"
+    ],
+    "explanation": "Postos avançados das Pretas: e4, g4. Há um peão preto que a defende e nenhum peão adversário pode atacá-la."
+   }
+  ]
+ },
+ {
+  "id": "p-posto-avancado",
+  "title": "Posto avançado (prática)",
+  "concepts": [
+   "posto-avancado"
+  ],
+  "tier": "practice",
+  "steps": [
+   {
+    "type": "tap",
+    "prompt": "Toque numa casa que seja posto avançado para as Pretas (5ª ou 6ª fileira, defendida por peão e fora do alcance de peões adversários).",
+    "fen": "2kr1b1r/pppb2p1/5n1p/3NQp2/8/2N5/PPP1Bq2/2KR2R1 w - - 6 23",
+    "answers": [
+     "e4",
+     "g4"
+    ],
+    "explanation": "Postos avançados das Pretas: e4, g4. Há um peão preto que a defende e nenhum peão adversário pode atacá-la."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque numa casa que seja posto avançado para as Brancas (5ª ou 6ª fileira, defendida por peão e fora do alcance de peões adversários).",
+    "fen": "r1b2N1k/qp1nNrbn/8/pPp3B1/P5P1/8/5P1P/R4RK1 w - - 0 28",
+    "answers": [
+     "f5",
+     "h5"
+    ],
+    "explanation": "Postos avançados das Brancas: f5, h5. Há um peão branco que a defende e nenhum peão adversário pode atacá-la."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque numa casa que seja posto avançado para as Pretas (5ª ou 6ª fileira, defendida por peão e fora do alcance de peões adversários).",
+    "fen": "3r2k1/pR6/7p/4P1p1/5p2/5P1Q/P3rBPP/3R2K1 b - - 0 29",
+    "answers": [
+     "e3"
+    ],
+    "explanation": "Postos avançados das Pretas: e3. Há um peão preto que a defende e nenhum peão adversário pode atacá-la."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque numa casa que seja posto avançado para as Brancas (5ª ou 6ª fileira, defendida por peão e fora do alcance de peões adversários).",
+    "fen": "rn4k1/p1b3pp/2p2n2/1p5q/3PQ3/1PN2P1P/P1PB1PK1/4R3 w - - 2 23",
+    "answers": [
+     "c5",
+     "e5"
+    ],
+    "explanation": "Postos avançados das Brancas: c5, e5. Há um peão branco que a defende e nenhum peão adversário pode atacá-la."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque numa casa que seja posto avançado para as Pretas (5ª ou 6ª fileira, defendida por peão e fora do alcance de peões adversários).",
+    "fen": "8/2p5/1p1p1k2/p2P2p1/P1PP1p2/5K1P/6P1/8 b - - 2 37",
+    "answers": [
+     "e3",
+     "g3",
+     "b4"
+    ],
+    "explanation": "Postos avançados das Pretas: e3, g3, b4. Há um peão preto que a defende e nenhum peão adversário pode atacá-la."
+   }
+  ]
+ },
+ {
+  "id": "l-peao-atrasado",
+  "title": "Peão atrasado",
+  "concepts": [
+   "peao-atrasado"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Peão atrasado é um peão que ficou para trás dos peões amigos das colunas vizinhas e não pode avançar com segurança, porque a casa à frente dele é controlada por um peão adversário (nos exercícios: o peão tem vizinhos, nenhum à altura dele ou atrás, e a casa à frente está vazia e atacada por peão). Ele costuma ficar numa coluna semiaberta do adversário, e a casa à frente dele vira uma casa fraca.",
+    "fen": "r4rk1/p5p1/bp2pnq1/2pp4/3P3Q/2P1PN1R/PP4PP/5RK1 w - - 0 21",
+    "highlights": [
+     "e6"
+    ]
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque no peão atrasado das Pretas.",
+    "fen": "r1bq1rnk/pp5p/4p1pQ/3p1pNn/3P4/2NB3P/PPP2PP1/R3R1K1 w - - 2 16",
+    "answers": [
+     "e6"
+    ],
+    "explanation": "O peão em e6 ficou atrás dos vizinhos, e a casa à frente dele é atacada por um peão adversário."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque no peão atrasado das Brancas.",
+    "fen": "3r4/kp6/1p1r4/p2Bp1qp/P3P3/1QP2Pp1/4R3/5RK1 b - - 2 31",
+    "answers": [
+     "f3"
+    ],
+    "explanation": "O peão em f3 ficou atrás dos vizinhos, e a casa à frente dele é atacada por um peão adversário."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque no peão atrasado das Brancas.",
+    "fen": "8/5pkp/6p1/p1p1p3/P1B2nq1/1P4N1/5P2/4QK2 b - - 11 43",
+    "answers": [
+     "b3"
+    ],
+    "explanation": "O peão em b3 ficou atrás dos vizinhos, e a casa à frente dele é atacada por um peão adversário."
+   }
+  ]
+ },
+ {
+  "id": "p-peao-atrasado",
+  "title": "Peão atrasado (prática)",
+  "concepts": [
+   "peao-atrasado"
+  ],
+  "tier": "practice",
+  "steps": [
+   {
+    "type": "tap",
+    "prompt": "Toque no peão atrasado das Brancas.",
+    "fen": "r5k1/1pp2q2/3p2nQ/3P1NP1/p1P1Np2/P7/1P6/1K3R2 b - - 0 33",
+    "answers": [
+     "b2"
+    ],
+    "explanation": "O peão em b2 ficou atrás dos vizinhos, e a casa à frente dele é atacada por um peão adversário."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque no peão atrasado das Brancas.",
+    "fen": "8/4q2k/r3b1rR/3pBp2/2pQ1P2/p1P3P1/PP3K2/7R b - - 0 45",
+    "answers": [
+     "g3"
+    ],
+    "explanation": "O peão em g3 ficou atrás dos vizinhos, e a casa à frente dele é atacada por um peão adversário."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque no peão atrasado das Pretas.",
+    "fen": "4r1k1/1p5p/p5p1/P3q1N1/1P5P/8/5PP1/3Q3K w - - 1 34",
+    "answers": [
+     "b7"
+    ],
+    "explanation": "O peão em b7 ficou atrás dos vizinhos, e a casa à frente dele é atacada por um peão adversário."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque no peão atrasado das Brancas.",
+    "fen": "5k1b/pp2q3/2p2r2/8/2Q1pp2/2P3P1/PP3PK1/7R w - - 0 30",
+    "answers": [
+     "f2"
+    ],
+    "explanation": "O peão em f2 ficou atrás dos vizinhos, e a casa à frente dele é atacada por um peão adversário."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque no peão atrasado das Brancas.",
+    "fen": "8/6p1/4p1kp/p3P3/P2Pp2P/6q1/6PK/8 w - - 0 36",
+    "answers": [
+     "d4"
+    ],
+    "explanation": "O peão em d4 ficou atrás dos vizinhos, e a casa à frente dele é atacada por um peão adversário."
+   }
+  ]
+ },
+ {
+  "id": "l-peoes-pendentes",
+  "title": "Peões pendentes",
+  "concepts": [
+   "peoes-pendentes"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Peões pendentes são dois peões vizinhos, em geral c e d, avançados (nos exercícios, na 4ª ou 5ª fileira), sem peões amigos nas colunas ao lado. Dão espaço e atividade, mas são alvos se forem bloqueados; o lado que os tem procura avançá-los em bom momento para liberar o jogo.",
+    "fen": "r1r5/4k1p1/6P1/pp1pPPRp/3Pp2P/8/P2K4/2R5 b - - 2 28",
+    "highlights": [
+     "d5",
+     "e4"
+    ]
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num dos peões pendentes das Pretas.",
+    "fen": "2r4k/8/6p1/1p1q4/1P1pp3/P3n1P1/1BRKQ2P/4R3 b - - 0 40",
+    "answers": [
+     "d4",
+     "e4"
+    ],
+    "explanation": "Os peões em d4, e4 são vizinhos, avançados e sem peões amigos nas colunas ao lado."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num dos peões pendentes das Brancas.",
+    "fen": "6k1/5ppp/4p3/3pP3/3PbQ2/3q4/5RPP/1r2B1K1 w - - 6 31",
+    "answers": [
+     "d4",
+     "e5"
+    ],
+    "explanation": "Os peões em d4, e5 são vizinhos, avançados e sem peões amigos nas colunas ao lado."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num dos peões pendentes das Pretas.",
+    "fen": "5rk1/rb1Nqpp1/p1B4p/2p2P2/3pn3/8/PPQ3PP/R4RK1 w - - 3 24",
+    "answers": [
+     "c5",
+     "d4"
+    ],
+    "explanation": "Os peões em c5, d4 são vizinhos, avançados e sem peões amigos nas colunas ao lado."
+   }
+  ]
+ },
+ {
+  "id": "p-peoes-pendentes",
+  "title": "Peões pendentes (prática)",
+  "concepts": [
+   "peoes-pendentes"
+  ],
+  "tier": "practice",
+  "steps": [
+   {
+    "type": "tap",
+    "prompt": "Toque num dos peões pendentes das Pretas.",
+    "fen": "6rk/p1q2p1p/3b3Q/2p2p2/3p4/3P1b2/PPP2PPP/R3R1K1 w - - 0 21",
+    "answers": [
+     "c5",
+     "d4"
+    ],
+    "explanation": "Os peões em c5, d4 são vizinhos, avançados e sem peões amigos nas colunas ao lado."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num dos peões pendentes das Pretas.",
+    "fen": "5rk1/3R1rp1/5p1p/2p2P1P/1p2P1q1/1Q6/1KP2B2/8 w - - 6 35",
+    "answers": [
+     "b4",
+     "c5"
+    ],
+    "explanation": "Os peões em b4, c5 são vizinhos, avançados e sem peões amigos nas colunas ao lado."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num dos peões pendentes das Brancas.",
+    "fen": "3r1rk1/3q1p2/p3p1Pp/1p2P3/2nPQ3/P4N2/1PB3P1/2bR2K1 w - - 0 26",
+    "answers": [
+     "d4",
+     "e5"
+    ],
+    "explanation": "Os peões em d4, e5 são vizinhos, avançados e sem peões amigos nas colunas ao lado."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num dos peões pendentes das Pretas.",
+    "fen": "2rr2k1/pb3ppp/5n2/1qpp4/N7/1PQ1PBP1/P4P1P/2R2RK1 b - - 6 20",
+    "answers": [
+     "c5",
+     "d5"
+    ],
+    "explanation": "Os peões em c5, d5 são vizinhos, avançados e sem peões amigos nas colunas ao lado."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num dos peões pendentes das Brancas.",
+    "fen": "r3r1k1/p1qbnp2/8/1P1p1Pn1/2pP1NP1/1P6/2QNB3/R4RK1 b - - 0 26",
+    "answers": [
+     "f5",
+     "g4"
+    ],
+    "explanation": "Os peões em f5, g4 são vizinhos, avançados e sem peões amigos nas colunas ao lado."
+   }
+  ]
+ },
+ {
+  "id": "l-bom-e-mau-bispo",
+  "title": "Bom e mau bispo",
+  "concepts": [
+   "bom-e-mau-bispo"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Um bispo é ruim quando os peões do próprio lado ficam nas casas da sua cor e tiram a mobilidade dele. Critério usado nos exercícios: bispo ruim = pelo menos 4 peões seus na cor do bispo e mais deles nessa cor do que na outra; bispo bom = no máximo 2 peões seus na cor dele. É uma regra prática: o que decide de fato é a mobilidade.",
+    "fen": "r3k2r/pbq2pp1/1p2p1p1/3p2N1/8/2N2Q2/PP3PPP/2R2RK1 b kq - 3 17",
+    "highlights": [
+     "b7"
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "Pelo critério da lição, o bispo das Pretas em h7 é bom ou ruim?",
+    "fen": "Q4Q2/3p2rb/4pp1k/1p1p4/1P1P4/2P4K/R3R1P1/2q5 b - - 0 43",
+    "options": [
+     "Bispo ruim",
+     "Bispo bom",
+     "Nem um nem outro"
+    ],
+    "answer": 0,
+    "explanation": "As Pretas têm 4 peões na cor do bispo e 1 na outra: bispo ruim (4 ou mais, e mais que na outra cor)."
+   },
+   {
+    "type": "choice",
+    "prompt": "Pelo critério da lição, o bispo das Brancas em b5 é bom ou ruim?",
+    "fen": "1k1r3r/pp3p1p/2n2p2/1B2p3/Qq2b3/5N2/PP4PP/K1R4R w - - 2 21",
+    "options": [
+     "Bispo ruim",
+     "Bispo bom",
+     "Nem um nem outro"
+    ],
+    "answer": 1,
+    "explanation": "As Brancas têm 2 peões na cor do bispo e 2 na outra: bispo bom (no máximo 2 na cor dele)."
+   },
+   {
+    "type": "choice",
+    "prompt": "Pelo critério da lição, o bispo das Brancas em g2 é bom ou ruim?",
+    "fen": "4r1k1/pp1b2pp/1n1p4/3P1p2/2PNr1q1/1P4P1/P2Q1PBP/R2R2K1 b - - 4 24",
+    "options": [
+     "Bispo ruim",
+     "Bispo bom",
+     "Nem um nem outro"
+    ],
+    "answer": 0,
+    "explanation": "As Brancas têm 4 peões na cor do bispo e 3 na outra: bispo ruim (4 ou mais, e mais que na outra cor)."
+   }
+  ]
+ },
+ {
+  "id": "p-bom-e-mau-bispo",
+  "title": "Bom e mau bispo (prática)",
+  "concepts": [
+   "bom-e-mau-bispo"
+  ],
+  "tier": "practice",
+  "steps": [
+   {
+    "type": "choice",
+    "prompt": "Pelo critério da lição, o bispo das Pretas em f5 é bom ou ruim?",
+    "fen": "rn3r2/6p1/p1p3k1/1p1p1bq1/3P4/4P3/PP2NP2/R2QK2R w KQ - 0 17",
+    "options": [
+     "Bispo ruim",
+     "Bispo bom",
+     "Nem um nem outro"
+    ],
+    "answer": 0,
+    "explanation": "As Pretas têm 4 peões na cor do bispo e 1 na outra: bispo ruim (4 ou mais, e mais que na outra cor)."
+   },
+   {
+    "type": "choice",
+    "prompt": "Pelo critério da lição, o bispo das Brancas em b1 é bom ou ruim?",
+    "fen": "5rk1/5ppp/2nQq3/1p6/p1p5/P1P4P/5PP1/1B1R3K w - - 2 32",
+    "options": [
+     "Bispo ruim",
+     "Bispo bom",
+     "Nem um nem outro"
+    ],
+    "answer": 1,
+    "explanation": "As Brancas têm 2 peões na cor do bispo e 3 na outra: bispo bom (no máximo 2 na cor dele)."
+   },
+   {
+    "type": "choice",
+    "prompt": "Pelo critério da lição, o bispo das Pretas em f4 é bom ou ruim?",
+    "fen": "r3q1k1/pp4pp/3pN3/4P2n/3pPb2/3P1Q1P/PPP3P1/R4R1K b - - 0 21",
+    "options": [
+     "Bispo ruim",
+     "Bispo bom",
+     "Nem um nem outro"
+    ],
+    "answer": 0,
+    "explanation": "As Pretas têm 4 peões na cor do bispo e 2 na outra: bispo ruim (4 ou mais, e mais que na outra cor)."
+   },
+   {
+    "type": "choice",
+    "prompt": "Pelo critério da lição, o bispo das Brancas em b3 é bom ou ruim?",
+    "fen": "2b1r3/3k2p1/p3p3/1pR2pp1/P7/1BP3P1/1P3P1P/6K1 b - - 0 29",
+    "options": [
+     "Bispo ruim",
+     "Bispo bom",
+     "Nem um nem outro"
+    ],
+    "answer": 1,
+    "explanation": "As Brancas têm 1 peões na cor do bispo e 5 na outra: bispo bom (no máximo 2 na cor dele)."
+   },
+   {
+    "type": "choice",
+    "prompt": "Pelo critério da lição, o bispo das Pretas em e8 é bom ou ruim?",
+    "fen": "1k2b2r/pr5p/Q3p3/1p2Pp2/3P2p1/R6n/P2N1q1P/1R3B1K w - - 6 38",
+    "options": [
+     "Bispo ruim",
+     "Bispo bom",
+     "Nem um nem outro"
+    ],
+    "answer": 0,
+    "explanation": "As Pretas têm 5 peões na cor do bispo e 1 na outra: bispo ruim (4 ou mais, e mais que na outra cor)."
+   }
+  ]
+ },
+ {
+  "id": "l-par-de-bispos",
+  "title": "Par de bispos",
+  "concepts": [
+   "par-de-bispos"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Ter o par de bispos é ter os dois bispos quando o adversário não os tem. Os dois bispos cobrem casas das duas cores e ganham força com o jogo aberto e peões nas duas alas. É uma pequena vantagem duradoura, que costuma ser avaliada em algo como meio peão.",
+    "fen": "r1b2rk1/p3bppp/2pP4/8/2P2n1q/3B1Q1P/PP4P1/RN3RK1 w - - 0 16"
+   },
+   {
+    "type": "choice",
+    "prompt": "Quem tem o par de bispos?",
+    "fen": "r3r1k1/p1pb1p2/1p1p2Np/2bP2q1/2P1n3/5Q1P/P1B1N1P1/1R3R1K w - - 0 25",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Os dois lados",
+     "Nenhum dos lados"
+    ],
+    "answer": 1,
+    "explanation": "As Pretas têm os dois bispos e as Brancas não."
+   },
+   {
+    "type": "choice",
+    "prompt": "Quem tem o par de bispos?",
+    "fen": "r1bq1k1r/4bpp1/p6p/3p4/1QB2P2/8/PPP3PP/2KRR3 w - - 4 17",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Os dois lados",
+     "Nenhum dos lados"
+    ],
+    "answer": 1,
+    "explanation": "As Pretas têm os dois bispos e as Brancas não."
+   },
+   {
+    "type": "choice",
+    "prompt": "Quem tem o par de bispos?",
+    "fen": "r6k/3Q2p1/np2p3/p1bb2N1/8/2q3B1/P1P2PPP/5RK1 w - - 1 22",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Os dois lados",
+     "Nenhum dos lados"
+    ],
+    "answer": 1,
+    "explanation": "As Pretas têm os dois bispos e as Brancas não."
+   }
+  ]
+ },
+ {
+  "id": "p-par-de-bispos",
+  "title": "Par de bispos (prática)",
+  "concepts": [
+   "par-de-bispos"
+  ],
+  "tier": "practice",
+  "steps": [
+   {
+    "type": "choice",
+    "prompt": "Quem tem o par de bispos?",
+    "fen": "1k1r1b1r/ppq3p1/3p1pn1/1B5p/1Q2P1n1/2N1B2N/PP3PP1/2R2R1K b - - 1 22",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Os dois lados",
+     "Nenhum dos lados"
+    ],
+    "answer": 0,
+    "explanation": "As Brancas têm os dois bispos e as Pretas não."
+   },
+   {
+    "type": "choice",
+    "prompt": "Quem tem o par de bispos?",
+    "fen": "rnb3k1/pp3p1p/2pB2p1/7q/8/7P/P1P3P1/bN2Q2K w - - 0 19",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Os dois lados",
+     "Nenhum dos lados"
+    ],
+    "answer": 1,
+    "explanation": "As Pretas têm os dois bispos e as Brancas não."
+   },
+   {
+    "type": "choice",
+    "prompt": "Quem tem o par de bispos?",
+    "fen": "2b3k1/p1p3pp/1p1p3r/3PP3/5QqP/P1P2pB1/5P1K/R4B2 b - - 2 30",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Os dois lados",
+     "Nenhum dos lados"
+    ],
+    "answer": 0,
+    "explanation": "As Brancas têm os dois bispos e as Pretas não."
+   },
+   {
+    "type": "choice",
+    "prompt": "Quem tem o par de bispos?",
+    "fen": "4rr1k/p2n2p1/bpp1qn1p/3p4/2PP3B/1P1BPNQ1/P5PP/R4RK1 b - - 5 22",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Os dois lados",
+     "Nenhum dos lados"
+    ],
+    "answer": 0,
+    "explanation": "As Brancas têm os dois bispos e as Pretas não."
+   },
+   {
+    "type": "choice",
+    "prompt": "Quem tem o par de bispos?",
+    "fen": "r1b1kb1r/pp1n1ppp/5n2/1q1NN3/8/8/PPPP1PPP/R1BQK2R w KQkq - 0 9",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Os dois lados",
+     "Nenhum dos lados"
+    ],
+    "answer": 1,
+    "explanation": "As Pretas têm os dois bispos e as Brancas não."
+   }
+  ]
+ },
+ {
+  "id": "l-maioria-de-peoes",
+  "title": "Maioria de peões",
+  "concepts": [
+   "maioria-de-peoes"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Maioria de peões é ter mais peões que o adversário em uma ala: a ala da dama (colunas a–d) ou a ala do rei (colunas e–h). Avançando a maioria e trocando peões, o lado dela pode criar um peão passado.",
+    "fen": "rq4rk/5p1p/p2b1PpQ/2p3B1/3pP3/1P3RP1/P6P/6K1 w - - 1 27"
+   },
+   {
+    "type": "choice",
+    "prompt": "Onde as Brancas têm maioria de peões?",
+    "fen": "rn3bkr/ppp3pp/5p2/8/8/2Pq4/PP1P2PP/RNBQK2R w KQ - 0 10",
+    "options": [
+     "Na ala da dama (colunas a–d)",
+     "Na ala do rei (colunas e–h)",
+     "Nas duas alas",
+     "Em nenhuma ala"
+    ],
+    "answer": 0,
+    "explanation": "Ala da dama: Brancas 4 x Pretas 3 peões. Ala do rei: Brancas 2 x Pretas 3."
+   },
+   {
+    "type": "choice",
+    "prompt": "Onde as Pretas têm maioria de peões?",
+    "fen": "r1b1k2r/1pp2p1p/1b2pp1n/pP2P2P/P1q5/B4Q2/5PP1/3RK2R w Kkq - 0 19",
+    "options": [
+     "Na ala da dama (colunas a–d)",
+     "Na ala do rei (colunas e–h)",
+     "Nas duas alas",
+     "Em nenhuma ala"
+    ],
+    "answer": 0,
+    "explanation": "Ala da dama: Brancas 2 x Pretas 3 peões. Ala do rei: Brancas 4 x Pretas 4."
+   },
+   {
+    "type": "choice",
+    "prompt": "Onde as Brancas têm maioria de peões?",
+    "fen": "r3k2r/ppp2pp1/2p1b3/2b1P2p/3q1Pn1/2PP4/PP2B1PP/RNBQ1R1K b kq - 0 11",
+    "options": [
+     "Na ala da dama (colunas a–d)",
+     "Na ala do rei (colunas e–h)",
+     "Nas duas alas",
+     "Em nenhuma ala"
+    ],
+    "answer": 1,
+    "explanation": "Ala da dama: Brancas 4 x Pretas 4 peões. Ala do rei: Brancas 4 x Pretas 3."
+   }
+  ]
+ },
+ {
+  "id": "p-maioria-de-peoes",
+  "title": "Maioria de peões (prática)",
+  "concepts": [
+   "maioria-de-peoes"
+  ],
+  "tier": "practice",
+  "steps": [
+   {
+    "type": "choice",
+    "prompt": "Onde as Pretas têm maioria de peões?",
+    "fen": "8/1ppk4/p2p2p1/3Pb2p/8/3B3K/PPR1Nr1P/7N b - - 0 32",
+    "options": [
+     "Na ala da dama (colunas a–d)",
+     "Na ala do rei (colunas e–h)",
+     "Nas duas alas",
+     "Em nenhuma ala"
+    ],
+    "answer": 2,
+    "explanation": "Ala da dama: Brancas 3 x Pretas 4 peões. Ala do rei: Brancas 1 x Pretas 2."
+   },
+   {
+    "type": "choice",
+    "prompt": "Onde as Brancas têm maioria de peões?",
+    "fen": "r4rk1/5p1p/p3p1pP/1p1b2Q1/2qN4/5P2/PPP3P1/1K4RR w - - 0 21",
+    "options": [
+     "Na ala da dama (colunas a–d)",
+     "Na ala do rei (colunas e–h)",
+     "Nas duas alas",
+     "Em nenhuma ala"
+    ],
+    "answer": 0,
+    "explanation": "Ala da dama: Brancas 3 x Pretas 2 peões. Ala do rei: Brancas 3 x Pretas 4."
+   },
+   {
+    "type": "choice",
+    "prompt": "Onde as Pretas têm maioria de peões?",
+    "fen": "r1b2rk1/pp1nqp2/2p4P/4p1b1/2BP4/4P3/PPQ2PP1/2KR3R w - - 0 18",
+    "options": [
+     "Na ala da dama (colunas a–d)",
+     "Na ala do rei (colunas e–h)",
+     "Nas duas alas",
+     "Em nenhuma ala"
+    ],
+    "answer": 3,
+    "explanation": "Ala da dama: Brancas 3 x Pretas 3 peões. Ala do rei: Brancas 4 x Pretas 2."
+   },
+   {
+    "type": "choice",
+    "prompt": "Onde as Brancas têm maioria de peões?",
+    "fen": "1n1q1r2/1ppb1k2/3pnp1Q/7R/2B1P3/P5P1/2P3PP/6K1 w - - 2 24",
+    "options": [
+     "Na ala da dama (colunas a–d)",
+     "Na ala do rei (colunas e–h)",
+     "Nas duas alas",
+     "Em nenhuma ala"
+    ],
+    "answer": 1,
+    "explanation": "Ala da dama: Brancas 2 x Pretas 3 peões. Ala do rei: Brancas 4 x Pretas 1."
+   },
+   {
+    "type": "choice",
+    "prompt": "Onde as Brancas têm maioria de peões?",
+    "fen": "6k1/p3p1bp/4P1p1/2pP4/2Pq4/1K1B2P1/P3Q2P/8 b - - 1 32",
+    "options": [
+     "Na ala da dama (colunas a–d)",
+     "Na ala do rei (colunas e–h)",
+     "Nas duas alas",
+     "Em nenhuma ala"
+    ],
+    "answer": 0,
+    "explanation": "Ala da dama: Brancas 3 x Pretas 2 peões. Ala do rei: Brancas 3 x Pretas 3."
+   }
+  ]
+ },
+ {
+  "id": "l-ataque-de-minoria",
+  "title": "Ataque de minoria",
+  "concepts": [
+   "ataque-de-minoria"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "No ataque de minoria, o lado com menos peões numa ala os avança contra a maioria adversária, por exemplo b4-b5 com dois peões contra três na ala da dama (nos exercícios: colunas a–c, com um peão a menos). O objetivo é trocar peões e deixar um peão adversário atrasado ou isolado.",
+    "fen": "r5rk/pp1B1p1p/8/2P5/1P1PpQ2/P3n1Nq/5P2/R4RK1 b - - 6 27"
+   },
+   {
+    "type": "choice",
+    "prompt": "Na ala da dama (colunas a–c), quem tem a minoria, com um peão a menos que o adversário? O ataque de minoria é dele.",
+    "fen": "5r1k/6b1/4R1qr/p1pQ2N1/2Pp2P1/P2P4/1P1B3P/6K1 b - - 8 39",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Nenhum dos lados"
+    ],
+    "answer": 1,
+    "explanation": "Colunas a–c: Brancas 3 peões, Pretas 2."
+   },
+   {
+    "type": "choice",
+    "prompt": "Na ala da dama (colunas a–c), quem tem a minoria, com um peão a menos que o adversário? O ataque de minoria é dele.",
+    "fen": "r5k1/pb4Pp/1p2r3/2p2P1q/3p3B/1P1P4/P4QPP/R4RK1 b - - 0 23",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Nenhum dos lados"
+    ],
+    "answer": 0,
+    "explanation": "Colunas a–c: Brancas 2 peões, Pretas 3."
+   },
+   {
+    "type": "choice",
+    "prompt": "Na ala da dama (colunas a–c), quem tem a minoria, com um peão a menos que o adversário? O ataque de minoria é dele.",
+    "fen": "4r1k1/5p1p/2Q3pP/2pBbpr1/2P5/5KP1/P7/8 w - - 10 44",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Nenhum dos lados"
+    ],
+    "answer": 1,
+    "explanation": "Colunas a–c: Brancas 2 peões, Pretas 1."
+   }
+  ]
+ },
+ {
+  "id": "p-ataque-de-minoria",
+  "title": "Ataque de minoria (prática)",
+  "concepts": [
+   "ataque-de-minoria"
+  ],
+  "tier": "practice",
+  "steps": [
+   {
+    "type": "choice",
+    "prompt": "Na ala da dama (colunas a–c), quem tem a minoria, com um peão a menos que o adversário? O ataque de minoria é dele.",
+    "fen": "6k1/1p5p/p1p1q3/6p1/3Ppn2/BP4P1/P2P1Q1P/6K1 b - - 0 31",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Nenhum dos lados"
+    ],
+    "answer": 0,
+    "explanation": "Colunas a–c: Brancas 2 peões, Pretas 3."
+   },
+   {
+    "type": "choice",
+    "prompt": "Na ala da dama (colunas a–c), quem tem a minoria, com um peão a menos que o adversário? O ataque de minoria é dele.",
+    "fen": "5b2/2k3qQ/2p1pN2/1p2P1p1/pPpP2P1/P1P5/8/6K1 b - - 2 35",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Nenhum dos lados"
+    ],
+    "answer": 0,
+    "explanation": "Colunas a–c: Brancas 3 peões, Pretas 4."
+   },
+   {
+    "type": "choice",
+    "prompt": "Na ala da dama (colunas a–c), quem tem a minoria, com um peão a menos que o adversário? O ataque de minoria é dele.",
+    "fen": "1R3rk1/5ppp/3p4/2pPp3/Q1P1q3/8/P3rPPP/1R4K1 b - - 1 26",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Nenhum dos lados"
+    ],
+    "answer": 1,
+    "explanation": "Colunas a–c: Brancas 2 peões, Pretas 1."
+   },
+   {
+    "type": "choice",
+    "prompt": "Na ala da dama (colunas a–c), quem tem a minoria, com um peão a menos que o adversário? O ataque de minoria é dele.",
+    "fen": "1R2R3/2p4k/7p/p2p2pP/P5P1/3rb3/5r2/4K3 w - g6 0 49",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Nenhum dos lados"
+    ],
+    "answer": 0,
+    "explanation": "Colunas a–c: Brancas 1 peões, Pretas 2."
+   },
+   {
+    "type": "choice",
+    "prompt": "Na ala da dama (colunas a–c), quem tem a minoria, com um peão a menos que o adversário? O ataque de minoria é dele.",
+    "fen": "8/p1p2rkp/6p1/2R5/3q4/1P6/3P1PPP/2Q3K1 b - - 2 32",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Nenhum dos lados"
+    ],
+    "answer": 0,
+    "explanation": "Colunas a–c: Brancas 1 peões, Pretas 2."
+   }
+  ]
+ },
+ {
+  "id": "l-espaco",
+  "title": "Espaço",
+  "concepts": [
+   "espaco"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Ter espaço é controlar mais casas, principalmente no campo adversário, em geral com peões avançados. As peças ganham mobilidade e a defesa do rival fica apertada. Quem tem menos espaço costuma querer trocar peças; quem tem mais, evita trocas."
+   },
+   {
+    "type": "choice",
+    "prompt": "Qual lado costuma querer trocar peças?",
+    "options": [
+     "O lado com menos espaço, para ganhar mobilidade",
+     "Nenhum dos dois: trocas não mudam nada",
+     "O lado com mais espaço"
+    ],
+    "answer": 0,
+    "explanation": "Com pouco espaço, as peças se atrapalham. As trocas aliviam a pressão. O lado com mais espaço prefere manter as peças no tabuleiro."
+   },
+   {
+    "type": "choice",
+    "prompt": "Como se ganha espaço, em geral?",
+    "options": [
+     "Movendo o rei para o centro no meio-jogo",
+     "Avançando peões que o adversário não consegue desafiar",
+     "Trocando todas as peças menores"
+    ],
+    "answer": 1,
+    "explanation": "Peões avançados controlam casas no campo adversário. O avanço só vale se os peões forem sustentados; senão viram alvo."
+   }
+  ]
+ },
+ {
+  "id": "l-vantagem-de-desenvolvimento",
+  "title": "Vantagem de desenvolvimento",
+  "concepts": [
+   "vantagem-de-desenvolvimento"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Vantagem de desenvolvimento é ter mais peças em jogo do que o adversário (nos exercícios, conta-se quantos cavalos e bispos ainda estão nas casas iniciais). É uma vantagem temporária: aproveite abrindo o centro e atacando antes que o rival se organize, senão ela some.",
+    "fen": "r4rk1/bpp2ppp/p1np1q2/P3p3/1PB1Pn2/2PP1N1b/5PP1/R1BQRNK1 w - - 0 14"
+   },
+   {
+    "type": "choice",
+    "prompt": "Quem está mais desenvolvido (menos cavalos e bispos nas casas iniciais)?",
+    "fen": "rnb2rk1/pp2ppbp/3p2p1/2q5/4NB2/1P1B1N2/P1PQ1PPP/2KR3R b - - 0 12",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Igual"
+    ],
+    "answer": 0,
+    "explanation": "Peças menores ainda em casa: Brancas 0, Pretas 2."
+   },
+   {
+    "type": "choice",
+    "prompt": "Quem está mais desenvolvido (menos cavalos e bispos nas casas iniciais)?",
+    "fen": "r1bBk2r/pppp1ppp/2n5/4p3/2P1n3/P2P4/1P2KbPP/RN1Q1BNR b kq - 1 7",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Igual"
+    ],
+    "answer": 1,
+    "explanation": "Peças menores ainda em casa: Brancas 3, Pretas 1."
+   },
+   {
+    "type": "choice",
+    "prompt": "Quem está mais desenvolvido (menos cavalos e bispos nas casas iniciais)?",
+    "fen": "r2qk2r/pppb1Npp/2nbpn2/8/3P1B2/7P/PPP2PP1/RN1QKB1R b KQkq - 0 8",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Igual"
+    ],
+    "answer": 1,
+    "explanation": "Peças menores ainda em casa: Brancas 2, Pretas 0."
+   }
+  ]
+ },
+ {
+  "id": "p-vantagem-de-desenvolvimento",
+  "title": "Vantagem de desenvolvimento (prática)",
+  "concepts": [
+   "vantagem-de-desenvolvimento"
+  ],
+  "tier": "practice",
+  "steps": [
+   {
+    "type": "choice",
+    "prompt": "Quem está mais desenvolvido (menos cavalos e bispos nas casas iniciais)?",
+    "fen": "r1bqkb1r/5pp1/p1n1pn1p/1ppp4/Q2P1B2/2PBPN2/PP1N1PPP/R3K2R w KQkq - 0 9",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Igual"
+    ],
+    "answer": 0,
+    "explanation": "Peças menores ainda em casa: Brancas 0, Pretas 2."
+   },
+   {
+    "type": "choice",
+    "prompt": "Quem está mais desenvolvido (menos cavalos e bispos nas casas iniciais)?",
+    "fen": "rnbqkbnr/ppp4p/6p1/6N1/2Qpp3/8/PPP2PPP/RNB1K2R w KQkq - 0 9",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Igual"
+    ],
+    "answer": 0,
+    "explanation": "Peças menores ainda em casa: Brancas 2, Pretas 4."
+   },
+   {
+    "type": "choice",
+    "prompt": "Quem está mais desenvolvido (menos cavalos e bispos nas casas iniciais)?",
+    "fen": "r2qr1k1/p1p2pp1/1pn2n1p/3p4/1b1P2PP/4B3/PPP2Q2/1NKR1BNR b - - 0 13",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Igual"
+    ],
+    "answer": 1,
+    "explanation": "Peças menores ainda em casa: Brancas 3, Pretas 0."
+   },
+   {
+    "type": "choice",
+    "prompt": "Quem está mais desenvolvido (menos cavalos e bispos nas casas iniciais)?",
+    "fen": "2r1k2r/pp1b1ppp/1q2p3/2bpPn2/1n1P4/P1Q2N2/1P3PPP/R1B1KB1R w KQk - 0 13",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Igual"
+    ],
+    "answer": 1,
+    "explanation": "Peças menores ainda em casa: Brancas 2, Pretas 0."
+   },
+   {
+    "type": "choice",
+    "prompt": "Quem está mais desenvolvido (menos cavalos e bispos nas casas iniciais)?",
+    "fen": "rnbq1r2/ppp1bp1k/3p1n1p/5N2/2B1P1Q1/1PN5/P1P2PPP/R4RK1 w - - 4 12",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Igual"
+    ],
+    "answer": 0,
+    "explanation": "Peças menores ainda em casa: Brancas 0, Pretas 2."
+   }
+  ]
+ },
+ {
+  "id": "l-profilaxia",
+  "title": "Profilaxia",
+  "concepts": [
+   "profilaxia"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Profilaxia é impedir o plano ou o lance do adversário antes de agir. A pergunta é: o que o meu adversário quer jogar agora? Se a resposta o incomoda, o seu lance deve evitá-lo, de preferência melhorando a sua posição ao mesmo tempo."
+   },
+   {
+    "type": "choice",
+    "prompt": "Qual pergunta resume o pensamento profilático?",
+    "options": [
+     "O que o meu adversário quer jogar agora?",
+     "Que peças posso trocar?",
+     "Qual é o lance mais forte para o meu ataque?"
+    ],
+    "answer": 0,
+    "explanation": "A profilaxia olha primeiro para o plano do rival e o previne, de preferência com um lance que também melhora a sua posição."
+   },
+   {
+    "type": "choice",
+    "prompt": "Você vê que o adversário quer pôr um cavalo numa boa casa de ataque. O que é profilaxia?",
+    "options": [
+     "Dar um xeque para ganhar tempo",
+     "Tirar ou cobrir essa casa antes, por exemplo com um peão",
+     "Ignorar e atacar do outro lado"
+    ],
+    "answer": 1,
+    "explanation": "Prevenir o lance antes de ele ser jogado é mais barato do que reagir depois."
+   }
+  ]
+ },
+ {
+  "id": "l-melhorar-a-pior-peca",
+  "title": "Melhorar a pior peça",
+  "concepts": [
+   "melhorar-a-pior-peca"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Quando não há tática nem plano claro, procure a sua peça pior colocada, a que menos faz, e leve-a para uma casa melhor. Repetir isso é um jeito simples de melhorar a posição sem criar fraquezas."
+   },
+   {
+    "type": "choice",
+    "prompt": "Não há tática nem plano claro. Qual é um bom método?",
+    "options": [
+     "Mover um peão qualquer para esperar",
+     "Trocar as damas",
+     "Achar a peça pior colocada e levá-la a uma casa melhor"
+    ],
+    "answer": 2,
+    "explanation": "A peça que menos faz é a que mais ganha com uma boa casa. O lance não costuma criar fraquezas."
+   },
+   {
+    "type": "choice",
+    "prompt": "Qual destas peças é a primeira candidata a melhorar?",
+    "options": [
+     "Uma dama que domina uma diagonal aberta",
+     "Uma torre atrás de peões, sem coluna aberta",
+     "Um cavalo central bem apoiado"
+    ],
+    "answer": 1,
+    "explanation": "A torre fechada atrás dos peões não participa do jogo; as outras duas já estão bem colocadas."
+   }
+  ]
+ },
+ {
+  "id": "l-duas-fraquezas",
+  "title": "Duas fraquezas",
+  "concepts": [
+   "duas-fraquezas"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Uma fraqueza só costuma ser defendida. O princípio das duas fraquezas diz que o ataque a uma fraqueza obriga as peças adversárias a se fixarem nela; então se cria uma segunda, em outra parte do tabuleiro, e a defesa não dá conta das duas."
+   },
+   {
+    "type": "choice",
+    "prompt": "Você ataca com sucesso uma fraqueza do adversário, mas ele a defende. O que o princípio das duas fraquezas sugere?",
+    "options": [
+     "Criar uma segunda fraqueza, em outra ala, para sobrecarregar a defesa",
+     "Trocar todas as peças e aceitar o empate",
+     "Repetir o ataque à mesma fraqueza"
+    ],
+    "answer": 0,
+    "explanation": "Quando as peças adversárias estão presas a uma fraqueza, o ataque a uma segunda, distante, costuma vencer: elas não chegam a tempo."
+   },
+   {
+    "type": "choice",
+    "prompt": "Por que duas fraquezas distantes são melhores que duas vizinhas?",
+    "options": [
+     "O rei fica mais seguro",
+     "Os peões ficam mais baratos",
+     "As peças do adversário precisam correr de uma para a outra"
+    ],
+    "answer": 2,
+    "explanation": "Defender dois pontos longe um do outro obriga a defesa a se dividir."
+   }
+  ]
+ },
+ {
+  "id": "l-sem-pressa",
+  "title": "Não se apresse",
+  "concepts": [
+   "sem-pressa"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Quando a posição é boa e não há ameaça, não se apresse. Melhore as peças, tire as chances do adversário, e só então faça o lance decisivo. Pressa costuma significar um lance que cria fraquezas ou dá ao rival um contrajogo."
+   },
+   {
+    "type": "choice",
+    "prompt": "Você tem vantagem e o adversário não ameaça nada. O que fazer?",
+    "options": [
+     "Oferecer empate",
+     "Jogar logo o lance que parece mais forte",
+     "Melhorar as peças e tirar as chances dele antes do lance decisivo"
+    ],
+    "answer": 2,
+    "explanation": "Sem ameaças, há tempo. Um lance a mais de preparação costuma garantir a vantagem; a pressa pode abrir o jogo ao rival."
+   },
+   {
+    "type": "choice",
+    "prompt": "Qual é o risco de apressar um ataque sem preparação?",
+    "options": [
+     "Criar fraquezas e dar contrajogo",
+     "Gastar tempo no relógio",
+     "Perder o direito de roque"
+    ],
+    "answer": 0,
+    "explanation": "Um lance precipitado costuma ceder uma casa, uma coluna ou um tempo ao rival."
+   }
+  ]
+ },
+ {
+  "id": "l-rei-ativo-meio-jogo",
+  "title": "O rei na passagem para o final",
+  "concepts": [
+   "rei-ativo-meio-jogo"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Quando as damas saem e poucas peças restam, o rei deixa de ser alvo e passa a ser uma peça de ataque e defesa. Leve-o ao centro e para onde estão os peões. Antes disso, verifique que não há mais ameaças de mate ao seu rei."
+   },
+   {
+    "type": "choice",
+    "prompt": "Quando as damas saem do tabuleiro, o que costuma mudar para o rei?",
+    "options": [
+     "Ele deve ficar na casa do roque",
+     "Ele passa a ser uma peça ativa, que deve ir ao centro",
+     "Nada muda"
+    ],
+    "answer": 1,
+    "explanation": "Sem damas, o risco de mate cai muito e o rei ajuda a atacar e a defender peões."
+   },
+   {
+    "type": "choice",
+    "prompt": "Antes de levar o rei ao centro, o que você verifica?",
+    "options": [
+     "Que o rei não passa por casa escura",
+     "Que todos os peões ainda estão em casa",
+     "Que o adversário não tem mais ameaças perigosas ao rei"
+    ],
+    "answer": 2,
+    "explanation": "A atividade do rei só é boa quando o ataque rival já acabou: damas e peças pesadas fora do jogo, sem xeques perigosos."
+   }
+  ]
+ },
+ {
+  "id": "cp-e2-estrutura",
+  "title": "Checkpoint: estrutura de peões e colunas",
+  "concepts": [
+   "peao-isolado",
+   "peao-dobrado",
+   "peao-passado",
+   "coluna-aberta",
+   "setima-fileira"
+  ],
+  "checkpoint": true,
+  "steps": [
+   {
+    "type": "choice",
+    "prompt": "Como está a coluna g?",
+    "fen": "r4r1k/pbp3pp/1p1pp3/6q1/3P3b/2PB3P/PPQN3K/R4R1N b - - 2 25",
+    "options": [
+     "Aberta",
+     "Semiaberta para as Brancas",
+     "Semiaberta para as Pretas",
+     "Fechada"
+    ],
+    "answer": 1,
+    "explanation": "Sem peões brancos, mas com peão preto: semiaberta para as Brancas (as torres brancas pressionam esse peão)."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num peão isolado das Brancas.",
+    "fen": "2b5/2ppk1pp/p7/1p2Pr2/P3Q2q/2N5/1PP2bPP/4RR1K b - - 1 19",
+    "answers": [
+     "e5"
+    ],
+    "explanation": "Peões brancos isolados: e5. Não há peões brancos nas colunas vizinhas."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num peão isolado das Brancas.",
+    "fen": "7r/2B5/p4kp1/1ppp1b2/7q/P2P1B2/1PP3P1/R4QK1 b - - 3 27",
+    "answers": [
+     "g2"
+    ],
+    "explanation": "Peões brancos isolados: g2. Não há peões brancos nas colunas vizinhas."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num dos peões dobrados das Brancas.",
+    "fen": "r6r/pp2k1p1/3R1n1p/2p1n3/4P3/1B3P2/PP3P1P/3R2K1 w - - 5 20",
+    "answers": [
+     "f2",
+     "f3"
+    ],
+    "explanation": "Os peões brancos em f2, f3 estão na mesma coluna."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque numa casa da coluna aberta (sem nenhum peão).",
+    "fen": "2r3k1/1pr1Bppp/1q2n3/p2pP3/3N4/1P2P2P/P5P1/2RQ1RK1 b - - 0 22",
+    "answers": [
+     "c1",
+     "c2",
+     "c3",
+     "c4",
+     "c5",
+     "c6",
+     "c7",
+     "c8"
+    ],
+    "explanation": "A coluna c não tem peões de nenhuma cor: é a única coluna aberta."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num peão passado das Brancas.",
+    "fen": "8/Q4pkp/6p1/8/1p1P4/P6P/KP3PP1/3q4 b - - 2 32",
+    "answers": [
+     "d4"
+    ],
+    "explanation": "Nenhum peão preto está à frente de d4 nas colunas vizinhas ou na dele."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque na torre das Brancas que está na sétima fileira.",
+    "fen": "5r1k/1Rp3p1/p7/P2Pp2p/2P2n2/6q1/2Q3N1/5RK1 b - - 1 30",
+    "answers": [
+     "b7"
+    ],
+    "explanation": "A torre em b7 está na sétima fileira relativa: ataca peões e prende o rei."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num peão passado das Brancas.",
+    "fen": "8/5Rk1/7p/1p6/pPpP2P1/P1P2p1n/2KB4/8 b - - 0 43",
+    "answers": [
+     "d4"
+    ],
+    "explanation": "Nenhum peão preto está à frente de d4 nas colunas vizinhas ou na dele."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num dos peões dobrados das Pretas.",
+    "fen": "8/4bpk1/7p/1p1NP1pP/q2P1p2/8/P2R1QPK/2r5 b - - 0 36",
+    "answers": [
+     "f4",
+     "f7"
+    ],
+    "explanation": "Os peões pretos em f4, f7 estão na mesma coluna."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque na torre das Brancas que está na sétima fileira.",
+    "fen": "8/R7/1p4pk/3Pb2p/2P2p2/7P/Pr3BP1/6K1 b - - 0 35",
+    "answers": [
+     "a7"
+    ],
+    "explanation": "A torre em a7 está na sétima fileira relativa: ataca peões e prende o rei."
+   }
+  ]
+ },
+ {
+  "id": "cp-e3-estrategia",
+  "title": "Checkpoint: estrategia: reconhecimento",
+  "concepts": [
+   "posto-avancado",
+   "peao-atrasado",
+   "peoes-pendentes",
+   "bom-e-mau-bispo",
+   "par-de-bispos",
+   "maioria-de-peoes",
+   "ataque-de-minoria",
+   "vantagem-de-desenvolvimento"
+  ],
+  "checkpoint": true,
+  "steps": [
+   {
+    "type": "choice",
+    "prompt": "Quem tem o par de bispos?",
+    "fen": "r2q1rk1/3pbppp/p3b3/1pp5/3P4/1PP5/P3QPPP/RNB1R1K1 w - - 0 17",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Os dois lados",
+     "Nenhum dos lados"
+    ],
+    "answer": 1,
+    "explanation": "As Pretas têm os dois bispos e as Brancas não."
+   },
+   {
+    "type": "choice",
+    "prompt": "Onde as Brancas têm maioria de peões?",
+    "fen": "rn2k1nr/ppp3pp/5q2/2bp1b2/4P3/6N1/PPP2PPP/RNBQKB1R b KQkq - 0 8",
+    "options": [
+     "Na ala da dama (colunas a–d)",
+     "Na ala do rei (colunas e–h)",
+     "Nas duas alas",
+     "Em nenhuma ala"
+    ],
+    "answer": 1,
+    "explanation": "Ala da dama: Brancas 3 x Pretas 4 peões. Ala do rei: Brancas 4 x Pretas 2."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque numa casa que seja posto avançado para as Brancas (5ª ou 6ª fileira, defendida por peão e fora do alcance de peões adversários).",
+    "fen": "r1b2rk1/4qppp/1npb1p2/R6Q/3P4/1B2BN2/1PP2PPP/5RK1 b - - 0 14",
+    "answers": [
+     "c5"
+    ],
+    "explanation": "Postos avançados das Brancas: c5. Há um peão branco que a defende e nenhum peão adversário pode atacá-la."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque no peão atrasado das Pretas.",
+    "fen": "4r3/2pk1r2/p1p2p1p/5Rp1/1PNPP1P1/P2K3P/8/8 w - - 1 31",
+    "answers": [
+     "h6"
+    ],
+    "explanation": "O peão em h6 ficou atrás dos vizinhos, e a casa à frente dele é atacada por um peão adversário."
+   },
+   {
+    "type": "choice",
+    "prompt": "Pelo critério da lição, o bispo das Pretas em d5 é bom ou ruim?",
+    "fen": "5rk1/6pp/p3p1p1/1p1bN1r1/3Pp2q/1PP1Q2P/P4PP1/2R2RK1 b - - 2 24",
+    "options": [
+     "Bispo ruim",
+     "Bispo bom",
+     "Nem um nem outro"
+    ],
+    "answer": 0,
+    "explanation": "As Pretas têm 6 peões na cor do bispo e 1 na outra: bispo ruim (4 ou mais, e mais que na outra cor)."
+   },
+   {
+    "type": "choice",
+    "prompt": "Na ala da dama (colunas a–c), quem tem a minoria, com um peão a menos que o adversário? O ataque de minoria é dele.",
+    "fen": "2k1r1r1/ppp5/2p2R1p/5b2/8/N5P1/PPP2P1P/4RK2 b - - 0 21",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Nenhum dos lados"
+    ],
+    "answer": 0,
+    "explanation": "Colunas a–c: Brancas 3 peões, Pretas 4."
+   },
+   {
+    "type": "tap",
+    "prompt": "Toque num dos peões pendentes das Brancas.",
+    "fen": "4r1k1/2p4p/p2p3q/3P2pN/2P3Q1/2N4P/P4r2/R1K4R b - - 1 27",
+    "answers": [
+     "c4",
+     "d5"
+    ],
+    "explanation": "Os peões em c4, d5 são vizinhos, avançados e sem peões amigos nas colunas ao lado."
+   },
+   {
+    "type": "choice",
+    "prompt": "Quem está mais desenvolvido (menos cavalos e bispos nas casas iniciais)?",
+    "fen": "r2qkb1r/ppp2ppp/2n2n2/4p1N1/6b1/1QPp2P1/PP3P1P/RNB1KB1R w KQkq - 0 8",
+    "options": [
+     "Brancas",
+     "Pretas",
+     "Igual"
+    ],
+    "answer": 1,
+    "explanation": "Peças menores ainda em casa: Brancas 3, Pretas 1."
+   }
+  ]
+ },
+ {
+  "id": "l-principios-da-abertura",
+  "title": "Princípios da abertura",
+  "concepts": [
+   "principios-da-abertura"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Na abertura, três ideias guiam quase todos os lances: ocupar ou controlar o centro com peões e peças, desenvolver cavalos e bispos rapidamente (sem mover a mesma peça duas vezes sem motivo) e pôr o rei em segurança, em geral com o roque. A dama não precisa sair cedo."
+   },
+   {
+    "type": "choice",
+    "prompt": "Que ideia as Brancas costumam seguir aqui, depois de dois lances de cada lado?",
+    "options": [
+     "Trocar as damas cedo",
+     "Mover o mesmo bispo de novo sem motivo",
+     "Roquear e preparar c3 e d4 no centro"
+    ],
+    "answer": 2,
+    "explanation": "Peças desenvolvidas, centro disputado: falta o roque e a ruptura no centro, por exemplo c3 e d4.",
+    "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4"
+   },
+   {
+    "type": "choice",
+    "prompt": "As Brancas abrem com 2.Dh5. Por que isso não é recomendado?",
+    "options": [
+     "A dama não pode se mover tão cedo",
+     "A dama sai cedo e vira alvo de ataques que dão tempo ao adversário",
+     "Ela deixa o rei em xeque"
+    ],
+    "answer": 1,
+    "explanation": "A dama exposta é atacada por peças menores (por exemplo ...Cc6 e ...Cf6); cada ataque rende um tempo ao adversário.",
+    "fen": "rnbqkbnr/pppp1ppp/8/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2"
+   },
+   {
+    "type": "choice",
+    "prompt": "Qual é o objetivo do roque na abertura?",
+    "options": [
+     "Pôr o rei em segurança e levar a torre para o jogo",
+     "Ganhar um peão",
+     "Evitar o desenvolvimento do cavalo"
+    ],
+    "answer": 0,
+    "explanation": "O roque tira o rei do centro e liga as torres."
+   }
+  ]
+ },
+ {
+  "id": "l-familias-de-aberturas",
+  "title": "Famílias de aberturas",
+  "concepts": [
+   "familias-de-aberturas"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "As aberturas costumam ser agrupadas pelo primeiro lance e pela resposta. Jogos abertos: 1.e4 e5. Jogos semiabertos: 1.e4 com outra resposta (Siciliana, Francesa, Caro-Kann). Jogos fechados: 1.d4 d5. Jogos semifechados: 1.d4 com outra resposta, como as defesas Índias. Gambitos oferecem um peão por desenvolvimento ou iniciativa. Alguns autores agrupam de outro jeito."
+   },
+   {
+    "type": "choice",
+    "prompt": "Esta é a Ruy Lopez. A que família pertence?",
+    "options": [
+     "Jogo semiaberto",
+     "Jogo fechado",
+     "Jogo aberto (1.e4 e5)"
+    ],
+    "answer": 2,
+    "explanation": "1.e4 e5 define os jogos abertos.",
+    "fen": "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3"
+   },
+   {
+    "type": "choice",
+    "prompt": "A Defesa Siciliana (1.e4 c5) pertence a que família?",
+    "options": [
+     "Jogo semiaberto",
+     "Jogo aberto",
+     "Gambito"
+    ],
+    "answer": 0,
+    "explanation": "1.e4 com resposta diferente de e5 é um jogo semiaberto.",
+    "fen": "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+   },
+   {
+    "type": "choice",
+    "prompt": "Gambito da Dama Recusado (1.d4 d5 2.c4 e6). Família?",
+    "options": [
+     "Jogo fechado (1.d4 d5)",
+     "Jogo semiaberto",
+     "Jogo aberto"
+    ],
+    "answer": 0,
+    "explanation": "1.d4 d5 define os jogos fechados.",
+    "fen": "rnbqkbnr/ppp2ppp/4p3/3p4/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3"
+   },
+   {
+    "type": "choice",
+    "prompt": "Defesa Índia do Rei. Família?",
+    "options": [
+     "Gambito",
+     "Jogo semifechado (1.d4 sem ...d5): defesa Índia",
+     "Jogo aberto"
+    ],
+    "answer": 1,
+    "explanation": "As defesas Índias respondem a 1.d4 com ...Cf6 em vez de ...d5 e controlam o centro à distância.",
+    "fen": "rnbqk2r/ppppppbp/5np1/8/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4"
+   },
+   {
+    "type": "choice",
+    "prompt": "Gambito do Rei (1.e4 e5 2.f4). O que é um gambito?",
+    "options": [
+     "Uma defesa com ...d6 e ...e5",
+     "Uma abertura em que se oferece um peão por desenvolvimento ou iniciativa",
+     "Uma abertura sem peões no centro"
+    ],
+    "answer": 1,
+    "explanation": "O gambito dá material em troca de tempo, iniciativa ou espaço.",
+    "fen": "rnbqkbnr/pppp1ppp/8/4p3/4PP2/8/PPPP2PP/RNBQKBNR b KQkq - 0 2"
+   }
+  ]
+ },
+ {
+  "id": "l-armadilhas-da-abertura",
+  "title": "Armadilhas da abertura",
+  "concepts": [
+   "armadilhas-da-abertura"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Cinco armadilhas conhecidas: três para punir quem cai e duas para não cair. Cada uma foi checada com um engine: o lance de armadilha perde material ou o jogo contra a resposta certa."
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. O bispo preto crava o cavalo de f3 contra a dama. Há um sacrifício forte.",
+    "fen": "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
+    "line": [
+     "Nxe5",
+     "Bxd1",
+     "Bxf7+",
+     "Ke7",
+     "Nd5#"
+    ],
+    "explanation": "Armadilha de Légal: 5.Cxe5! Se 5...Bxd1?, 6.Bxf7+ Re7 7.Cd5#. As Pretas não deveriam tomar a dama."
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. As Brancas tomaram o peão d5 com o cavalo.",
+    "fen": "r1bqkb1r/pppn1ppp/5n2/3N2B1/3P4/8/PP2PPPP/R2QKBNR b KQkq - 0 6",
+    "line": [
+     "Nxd5",
+     "Bxd8",
+     "Bb4+",
+     "Qd2",
+     "Bxd2+",
+     "Kxd2",
+     "Kxd8"
+    ],
+    "explanation": "Armadilha do Elefante: 6...Cxd5! 7.Bxd8 Bb4+ 8.Dd2 Bxd2+ 9.Rxd2 Rxd8, e as Pretas ficam uma peça à frente."
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. As Brancas ameaçam Dxf7#.",
+    "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+    "line": [
+     "g6"
+    ],
+    "explanation": "Depois de 3.Dh5, o lance 3...Cf6?? perde para 4.Dxf7#. Defendem 3...g6 (que ainda ataca a dama) e 3...De7.",
+    "alts": [
+     "Qe7"
+    ]
+   },
+   {
+    "type": "move",
+    "prompt": "Brancas jogam. Um lance de dama prepara uma armadilha clássica da Caro-Kann.",
+    "fen": "r1bqkbnr/pp1npppp/2p5/8/3PN3/8/PPP2PPP/R1BQKBNR w KQkq - 1 5",
+    "line": [
+     "Qe2",
+     "Ngf6",
+     "Nd6#"
+    ],
+    "explanation": "5.De2! Se 5...Cgf6?? (o cavalo de g8), 6.Cd6#: o cavalo de d7 fecha a dama preta, o peão e7 fecha o bispo e o rei não tem casa."
+   },
+   {
+    "type": "move",
+    "prompt": "Pretas jogam. As Brancas tomaram o peão d4 com a dama.",
+    "fen": "r1bqkbnr/2p2ppp/p2p4/1p6/3QP3/1B6/PPP2PPP/RNB1K2R b KQkq - 0 8",
+    "line": [
+     "c5",
+     "Qd5",
+     "Be6",
+     "Qc6+",
+     "Bd7",
+     "Qd5",
+     "c4"
+    ],
+    "explanation": "Arca de Noé: 8...c5! expulsa a dama e depois ...c4 prende o bispo de b3, que fica sem casa de retirada."
+   }
+  ]
+ },
+ {
+  "id": "cp-e1-aberturas",
+  "title": "Checkpoint: aberturas",
+  "concepts": [
+   "principios-da-abertura",
+   "familias-de-aberturas",
+   "armadilhas-da-abertura"
+  ],
+  "checkpoint": true,
+  "steps": [
+   {
+    "type": "choice",
+    "prompt": "Qual destes lances segue os princípios da abertura?",
+    "options": [
+     "Desenvolver um cavalo para o centro",
+     "Mover a dama para pegar um peão de borda",
+     "Jogar o mesmo bispo três vezes"
+    ],
+    "answer": 0,
+    "explanation": "Desenvolver peças menores para o centro cumpre as duas primeiras ideias: centro e desenvolvimento."
+   },
+   {
+    "type": "choice",
+    "prompt": "1.e4 c6 (Caro-Kann). Que família é essa?",
+    "options": [
+     "Jogo fechado",
+     "Jogo semiaberto",
+     "Jogo aberto"
+    ],
+    "answer": 1,
+    "explanation": "1.e4 sem ...e5 é um jogo semiaberto."
+   },
+   {
+    "type": "choice",
+    "prompt": "1.d4 Cf6 2.c4 e6 (sem ...d5). Que família é essa?",
+    "options": [
+     "Jogo aberto",
+     "Jogo semiaberto",
+     "Jogo semifechado (defesa Índia)"
+    ],
+    "answer": 2,
+    "explanation": "1.d4 sem ...d5 é um jogo semifechado."
+   },
+   {
+    "type": "choice",
+    "prompt": "Por que não se deve mover a mesma peça várias vezes na abertura?",
+    "options": [
+     "Perde-se tempo de desenvolvimento",
+     "É proibido pelas regras",
+     "A peça fica presa à borda"
+    ],
+    "answer": 0,
+    "explanation": "Cada lance a mais com a mesma peça é um lance a menos para desenvolver o resto."
+   }
+  ]
+ },
+ {
+  "id": "l-gestao-de-tempo",
+  "title": "Gestão de tempo",
+  "concepts": [
+   "gestao-de-tempo"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Gestão de tempo é decidir onde gastar os minutos da partida. Gaste tempo nas posições críticas (lances com mais de uma boa ideia, ou táticas), jogue rápido nos lances forçados e na abertura que você conhece, e guarde uma reserva para o fim. Evite entrar em apuros de tempo numa posição boa."
+   },
+   {
+    "type": "choice",
+    "prompt": "Em que tipo de lance vale gastar mais tempo?",
+    "options": [
+     "Nos lances obrigatórios, como uma recaptura única",
+     "Nas posições críticas, com ideias que mudam o jogo",
+     "Nos lances de abertura que você já conhece"
+    ],
+    "answer": 1,
+    "explanation": "Os minutos têm mais valor nos pontos em que a decisão muda a partida. Lances forçados e teoria conhecida pedem pouco tempo."
+   },
+   {
+    "type": "choice",
+    "prompt": "Você está com muito menos tempo que o adversário, em posição boa. O que fazer?",
+    "options": [
+     "Calcular cada variante até o fim",
+     "Oferecer empate",
+     "Simplificar e escolher lances claros, sem calcular tudo"
+    ],
+    "answer": 2,
+    "explanation": "Com o tempo curto, vale reduzir o risco: lances simples e claros. Uma posição boa se joga rápido se o plano for claro."
+   },
+   {
+    "type": "choice",
+    "prompt": "Antes de cada lance, o que ajuda a evitar erros de tempo apertado?",
+    "options": [
+     "Jogar o primeiro lance que vier à cabeça",
+     "Olhar a ameaça do adversário e conferir se o lance não deixa peça sem defesa",
+     "Pensar só no seu ataque"
+    ],
+    "answer": 1,
+    "explanation": "Uma checagem curta de ameaças e peças soltas evita a maior parte das gafes."
+   },
+   {
+    "type": "choice",
+    "prompt": "A abertura que você conhece bem chegou ao fim da teoria. Qual é o uso melhor do relógio?",
+    "options": [
+     "Continuar rápido para não perder tempo",
+     "Trocar as damas imediatamente",
+     "Parar e pensar na posição nova"
+    ],
+    "answer": 2,
+    "explanation": "Quando a teoria acaba, a posição passa a ser nova: é o momento de gastar tempo e escolher um plano."
+   }
+  ]
+ },
+ {
+  "id": "l-defender-posicao-pior",
+  "title": "Defender uma posição pior",
+  "concepts": [
+   "defender-posicao-pior"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Numa posição pior, o objetivo é tornar a vitória difícil: troque as peças atacantes, elimine as ameaças, evite criar novas fraquezas e procure um contrajogo ou uma fortaleza. Não desista e não se jogue em ataques sem base. Faça perguntas: o que ameaça agora? Qual peça posso trocar?"
+   },
+   {
+    "type": "choice",
+    "prompt": "Você está pior e o adversário tem uma peça muito ativa. O que é uma boa ideia?",
+    "options": [
+     "Ignorar e atacar do outro lado",
+     "Trocar essa peça, se possível",
+     "Deixar o rei no centro"
+    ],
+    "answer": 1,
+    "explanation": "Trocar a peça mais ativa tira o ataque do rival. Na defesa, as trocas em geral ajudam quem está pior."
+   },
+   {
+    "type": "choice",
+    "prompt": "O que evitar ao defender?",
+    "options": [
+     "Fazer perguntas ao adversário",
+     "Criar novas fraquezas com lances desnecessários de peão",
+     "Procurar uma fortaleza"
+    ],
+    "answer": 1,
+    "explanation": "Cada avanço de peão cria casas fracas. O defensor deve evitar esses lances, a não ser que tenham um propósito."
+   },
+   {
+    "type": "choice",
+    "prompt": "Qual é a atitude mais útil quando se está pior?",
+    "options": [
+     "Procurar o lance mais resistente a cada vez, sem desistir",
+     "Aceitar a derrota e jogar rápido",
+     "Tentar um sacrifício duvidoso para acabar logo"
+    ],
+    "answer": 0,
+    "explanation": "A maioria das posições piores não está perdida. Quem resiste tem chances de o adversário errar ou de achar um empate."
+   },
+   {
+    "type": "choice",
+    "prompt": "Qual é o objetivo de um contrajogo na defesa?",
+    "options": [
+     "Repetir lances até o relógio acabar",
+     "Trocar peças para chegar ao final",
+     "Obrigar o adversário a se preocupar com ameaças suas"
+    ],
+    "answer": 2,
+    "explanation": "O contrajogo tira iniciativa: o adversário não pode só atacar se também precisa se defender."
+   }
+  ]
+ },
+ {
+  "id": "l-recursos-e-armadilhas",
+  "title": "Recursos e armadilhas práticas",
+  "concepts": [
+   "recursos-e-armadilhas"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Recurso prático é um lance que cria o maior problema para o adversário, mesmo se não for o melhor objetivamente: uma ameaça, um xeque perpétuo, uma armadilha. Use quando a posição está pior. Escolha entre as defesas razoáveis a mais difícil de enfrentar, e nunca um lance que perde sem chance de volta."
+   },
+   {
+    "type": "choice",
+    "prompt": "A posição está pior. Qual critério ajuda a escolher entre dois lances defensáveis?",
+    "options": [
+     "O lance que perde mais rápido",
+     "O lance que cria mais problemas ao adversário",
+     "O lance mais simples sem riscos"
+    ],
+    "answer": 1,
+    "explanation": "Entre alternativas de valor parecido, escolha a que exige respostas precisas do adversário."
+   },
+   {
+    "type": "choice",
+    "prompt": "O que é um recurso prático?",
+    "options": [
+     "Um lance de abertura",
+     "Uma troca de damas para empatar",
+     "Um lance que complica o jogo e dá chance de erro do adversário"
+    ],
+    "answer": 2,
+    "explanation": "A ideia é criar dificuldades concretas, como uma ameaça de xeque perpétuo ou de mate."
+   },
+   {
+    "type": "choice",
+    "prompt": "Quando NÃO vale uma armadilha?",
+    "options": [
+     "Quando a posição já está pior",
+     "Quando o relógio está curto",
+     "Quando perde por força se o adversário achar a resposta natural"
+    ],
+    "answer": 2,
+    "explanation": "Armadilha que não tem plano B e perde sem chance contra a boa resposta é uma aposta ruim; use só quando o risco é pequeno ou a posição já está difícil."
+   }
+  ]
+ },
+ {
+  "id": "l-tilt",
+  "title": "Tilt e equilíbrio emocional",
+  "concepts": [
+   "tilt"
+  ],
+  "tier": "learn",
+  "steps": [
+   {
+    "type": "explain",
+    "text": "Tilt é jogar pior por causa da emoção: raiva de uma derrota, pressa para recuperar pontos, medo de errar. Sinais: lances rápidos demais, ignorar ameaças, jogar sem plano. Remédios simples: parar depois de duas ou três derrotas seguidas, fazer uma pausa, e voltar ao básico (ameaças, peças soltas, plano)."
+   },
+   {
+    "type": "choice",
+    "prompt": "Duas derrotas seguidas e a vontade de jogar de novo para se recuperar. O que fazer?",
+    "options": [
+     "Fazer uma pausa antes de continuar",
+     "Mudar de abertura na hora",
+     "Jogar mais rápido para recuperar"
+    ],
+    "answer": 0,
+    "explanation": "A vontade de recuperar logo é um sinal clássico de tilt; uma pausa curta costuma ajudar mais que mais partidas."
+   },
+   {
+    "type": "choice",
+    "prompt": "Qual destes é um sinal de tilt?",
+    "options": [
+     "Rever a partida depois",
+     "Gastar tempo numa posição crítica",
+     "Jogar lances rapidamente sem checar ameaças"
+    ],
+    "answer": 2,
+    "explanation": "Pressa e falta de checagem mostram que a emoção está guiando o jogo."
+   },
+   {
+    "type": "choice",
+    "prompt": "Depois de uma derrota, o que ajuda mais a evoluir?",
+    "options": [
+     "Jogar logo de novo sem olhar",
+     "Culpar o adversário",
+     "Rever a partida e achar o ponto onde ela mudou"
+    ],
+    "answer": 2,
+    "explanation": "A análise curta transforma a derrota em aprendizado e acalma a cabeça."
+   }
+  ]
+ },
+ {
+  "id": "cp-e2-pratica",
+  "title": "Checkpoint: jogo prático",
+  "concepts": [
+   "gestao-de-tempo",
+   "defender-posicao-pior",
+   "recursos-e-armadilhas",
+   "tilt"
+  ],
+  "checkpoint": true,
+  "steps": [
+   {
+    "type": "choice",
+    "prompt": "Em que tipo de lance vale gastar mais tempo?",
+    "options": [
+     "Nos lances obrigatórios, como uma recaptura única",
+     "Nas posições críticas, com ideias que mudam o jogo",
+     "Nos lances de abertura que você já conhece"
+    ],
+    "answer": 1,
+    "explanation": "Os minutos têm mais valor nos pontos em que a decisão muda a partida. Lances forçados e teoria conhecida pedem pouco tempo."
+   },
+   {
+    "type": "choice",
+    "prompt": "Você está pior e o adversário tem uma peça muito ativa. O que é uma boa ideia?",
+    "options": [
+     "Ignorar e atacar do outro lado",
+     "Trocar essa peça, se possível",
+     "Deixar o rei no centro"
+    ],
+    "answer": 1,
+    "explanation": "Trocar a peça mais ativa tira o ataque do rival. Na defesa, as trocas em geral ajudam quem está pior."
+   },
+   {
+    "type": "choice",
+    "prompt": "A posição está pior. Qual critério ajuda a escolher entre dois lances defensáveis?",
+    "options": [
+     "O lance que perde mais rápido",
+     "O lance que cria mais problemas ao adversário",
+     "O lance mais simples sem riscos"
+    ],
+    "answer": 1,
+    "explanation": "Entre alternativas de valor parecido, escolha a que exige respostas precisas do adversário."
+   },
+   {
+    "type": "choice",
+    "prompt": "Duas derrotas seguidas e a vontade de jogar de novo para se recuperar. O que fazer?",
+    "options": [
+     "Jogar mais rápido para recuperar",
+     "Fazer uma pausa antes de continuar",
+     "Mudar de abertura na hora"
+    ],
+    "answer": 1,
+    "explanation": "A vontade de recuperar logo é um sinal clássico de tilt; uma pausa curta costuma ajudar mais que mais partidas."
+   }
+  ]
  }
 ]

@@ -152,11 +152,11 @@
     "eliminacao-do-defensor",
     "lance-intermediario",
     "lucena",
-    "philidor"
+    "philidor",
+    "peao-passado"
    ],
    "topics": [
-    "Ataque ao rei",
-    "Peão passado"
+    "Ataque ao rei"
    ],
    "books": [
     {
@@ -265,18 +265,19 @@
     "Calcular com lances candidatos e árvore (Kotov); treinar no modo cálculo do Gambito.",
     "Defender posições piores sem desabar."
    ],
-   "concepts": [],
+   "concepts": [
+    "casa-fraca",
+    "posto-avancado",
+    "par-de-bispos",
+    "peao-isolado",
+    "profilaxia"
+   ],
    "topics": [
     "Desequilíbrios",
-    "Casa fraca",
-    "Posto avançado",
     "Coluna aberta",
     "Bispo bom e bispo mau",
-    "Par de bispos",
     "Ataque da minoria",
-    "Peão isolado",
     "Peões pendurados",
-    "Profilaxia",
     "Lances candidatos",
     "Dois pontos fracos"
    ],
@@ -408,6 +409,14 @@
     {
      "id": "e3",
      "text": "Finais das partes 4–5 de Silman mastered."
+    },
+    {
+     "id": "x1",
+     "text": "Library concepts of this stage at mastery 2 or more (computed)",
+     "auto": {
+      "kind": "concepts",
+      "min": 2
+     }
     }
    ]
   },

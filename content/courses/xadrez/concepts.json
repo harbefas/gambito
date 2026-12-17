@@ -1934,5 +1934,402 @@
   "examples": [],
   "study": "Dvoretsky's Endgame Manual; Silman, Parte 6",
   "related": []
+ },
+ {
+  "id": "peao-isolado",
+  "name": "Peão isolado",
+  "area": "strategy",
+  "stage": 2,
+  "theme": "",
+  "definition": "Peão isolado é um peão que não tem peões amigos nas colunas vizinhas. Nenhum peão pode defendê-lo: só as peças. A casa à frente dele é um bom posto para as peças do adversário. Em troca, o dono do peão costuma ter peças ativas e colunas abertas.",
+  "examples": [],
+  "related": [
+   "peao-atrasado",
+   "casa-fraca",
+   "peoes-pendentes"
+  ],
+  "train": "Faça os exercícios de reconhecimento da lição e, nas suas partidas, procure o traço em cada posição.",
+  "study": "Onde estudar: Silman, How to Reassess Your Chess (desequilíbrios); Chernev, Logical Chess; Yusupov, Build Up Your Chess."
+ },
+ {
+  "id": "peao-dobrado",
+  "name": "Peões dobrados",
+  "area": "strategy",
+  "stage": 2,
+  "theme": "",
+  "definition": "Peões dobrados são dois peões do mesmo lado na mesma coluna. Em geral são uma fraqueza: um não defende o outro, juntos controlam menos casas e um bloqueia o outro. Às vezes compensam, por exemplo abrindo uma coluna para as torres.",
+  "examples": [],
+  "related": [
+   "peao-isolado"
+  ],
+  "train": "Faça os exercícios de reconhecimento da lição e, nas suas partidas, procure o traço em cada posição.",
+  "study": "Onde estudar: Silman, How to Reassess Your Chess (desequilíbrios); Chernev, Logical Chess; Yusupov, Build Up Your Chess."
+ },
+ {
+  "id": "peao-passado",
+  "name": "Peão passado",
+  "area": "strategy",
+  "stage": 2,
+  "theme": "",
+  "definition": "Peão passado é um peão sem peões adversários à frente dele, nem na sua coluna nem nas colunas vizinhas. Só as peças do adversário podem detê-lo. Ele ameaça promover e prende peças para vigiá-lo; quanto mais avançado e mais bem apoiado, mais forte.",
+  "examples": [],
+  "related": [
+   "maioria-de-peoes"
+  ],
+  "train": "Faça os exercícios de reconhecimento da lição e, nas suas partidas, procure o traço em cada posição.",
+  "study": "Onde estudar: Silman, How to Reassess Your Chess (desequilíbrios); Chernev, Logical Chess; Yusupov, Build Up Your Chess."
+ },
+ {
+  "id": "coluna-aberta",
+  "name": "Coluna aberta e semiaberta",
+  "area": "strategy",
+  "stage": 2,
+  "theme": "",
+  "definition": "Coluna aberta é uma coluna sem nenhum peão. Coluna semiaberta (para um lado) é a que não tem peões desse lado, mas tem peão adversário: a torre pressiona esse peão. As torres precisam de colunas abertas para entrar no campo inimigo.",
+  "examples": [],
+  "related": [
+   "setima-fileira"
+  ],
+  "train": "Faça os exercícios de reconhecimento da lição e, nas suas partidas, procure o traço em cada posição.",
+  "study": "Onde estudar: Silman, How to Reassess Your Chess (desequilíbrios); Chernev, Logical Chess; Yusupov, Build Up Your Chess."
+ },
+ {
+  "id": "setima-fileira",
+  "name": "Torre na sétima",
+  "area": "strategy",
+  "stage": 2,
+  "theme": "",
+  "definition": "A sétima fileira é a segunda fileira do adversário (a 7ª para as Brancas, a 2ª para as Pretas). Uma torre ali ataca os peões que ainda estão em casa e confina o rei na última fileira; duas torres na sétima costumam ser decisivas.",
+  "examples": [],
+  "related": [
+   "coluna-aberta"
+  ],
+  "train": "Faça os exercícios de reconhecimento da lição e, nas suas partidas, procure o traço em cada posição.",
+  "study": "Onde estudar: Silman, How to Reassess Your Chess (desequilíbrios); Chernev, Logical Chess; Yusupov, Build Up Your Chess."
+ },
+ {
+  "id": "casa-fraca",
+  "name": "Casa fraca",
+  "area": "strategy",
+  "stage": 3,
+  "theme": "",
+  "definition": "Casa fraca é uma casa que nenhum peão seu poderá defender de novo, porque os peões das colunas vizinhas já avançaram ou não existem. As peças adversárias podem se instalar ali sem serem expulsas por peões. A fraqueza vale pela casa, não pelo peão.",
+  "examples": [],
+  "related": [
+   "posto-avancado",
+   "peao-atrasado",
+   "duas-fraquezas"
+  ],
+  "train": "Faça os exercícios de reconhecimento da lição e, nas suas partidas, procure o traço em cada posição.",
+  "study": "Onde estudar: Silman, How to Reassess Your Chess (desequilíbrios); Chernev, Logical Chess; Yusupov, Build Up Your Chess."
+ },
+ {
+  "id": "posto-avancado",
+  "name": "Posto avançado",
+  "area": "strategy",
+  "stage": 3,
+  "theme": "",
+  "definition": "Posto avançado é uma casa no campo adversário (nos exercícios, a 5ª ou a 6ª fileira) defendida por um peão seu e que nenhum peão adversário pode atacar, agora ou depois. Um cavalo num posto assim é muito forte: não pode ser expulso por peões.",
+  "examples": [],
+  "related": [
+   "casa-fraca"
+  ],
+  "train": "Faça os exercícios de reconhecimento da lição e, nas suas partidas, procure o traço em cada posição.",
+  "study": "Onde estudar: Silman, How to Reassess Your Chess (desequilíbrios); Chernev, Logical Chess; Yusupov, Build Up Your Chess."
+ },
+ {
+  "id": "peao-atrasado",
+  "name": "Peão atrasado",
+  "area": "strategy",
+  "stage": 3,
+  "theme": "",
+  "definition": "Peão atrasado é um peão que ficou para trás dos peões amigos das colunas vizinhas e não pode avançar com segurança, porque a casa à frente dele é controlada por um peão adversário (nos exercícios: o peão tem vizinhos, nenhum à altura dele ou atrás, e a casa à frente está vazia e atacada por peão). Ele costuma ficar numa coluna semiaberta do adversário, e a casa à frente dele vira uma casa fraca.",
+  "examples": [],
+  "related": [
+   "casa-fraca",
+   "peao-isolado"
+  ],
+  "train": "Faça os exercícios de reconhecimento da lição e, nas suas partidas, procure o traço em cada posição.",
+  "study": "Onde estudar: Silman, How to Reassess Your Chess (desequilíbrios); Chernev, Logical Chess; Yusupov, Build Up Your Chess."
+ },
+ {
+  "id": "peoes-pendentes",
+  "name": "Peões pendentes",
+  "area": "strategy",
+  "stage": 3,
+  "theme": "",
+  "definition": "Peões pendentes são dois peões vizinhos, em geral c e d, avançados (nos exercícios, na 4ª ou 5ª fileira), sem peões amigos nas colunas ao lado. Dão espaço e atividade, mas são alvos se forem bloqueados; o lado que os tem procura avançá-los em bom momento para liberar o jogo.",
+  "examples": [],
+  "related": [
+   "peao-isolado"
+  ],
+  "train": "Faça os exercícios de reconhecimento da lição e, nas suas partidas, procure o traço em cada posição.",
+  "study": "Onde estudar: Silman, How to Reassess Your Chess (desequilíbrios); Chernev, Logical Chess; Yusupov, Build Up Your Chess."
+ },
+ {
+  "id": "bom-e-mau-bispo",
+  "name": "Bom e mau bispo",
+  "area": "strategy",
+  "stage": 3,
+  "theme": "",
+  "definition": "Um bispo é ruim quando os peões do próprio lado ficam nas casas da sua cor e tiram a mobilidade dele. Critério usado nos exercícios: bispo ruim = pelo menos 4 peões seus na cor do bispo e mais deles nessa cor do que na outra; bispo bom = no máximo 2 peões seus na cor dele. É uma regra prática: o que decide de fato é a mobilidade.",
+  "examples": [],
+  "related": [
+   "par-de-bispos"
+  ],
+  "train": "Faça os exercícios de reconhecimento da lição e, nas suas partidas, procure o traço em cada posição.",
+  "study": "Onde estudar: Silman, How to Reassess Your Chess (desequilíbrios); Chernev, Logical Chess; Yusupov, Build Up Your Chess."
+ },
+ {
+  "id": "par-de-bispos",
+  "name": "Par de bispos",
+  "area": "strategy",
+  "stage": 3,
+  "theme": "",
+  "definition": "Ter o par de bispos é ter os dois bispos quando o adversário não os tem. Os dois bispos cobrem casas das duas cores e ganham força com o jogo aberto e peões nas duas alas. É uma pequena vantagem duradoura, que costuma ser avaliada em algo como meio peão.",
+  "examples": [],
+  "related": [
+   "bom-e-mau-bispo"
+  ],
+  "train": "Faça os exercícios de reconhecimento da lição e, nas suas partidas, procure o traço em cada posição.",
+  "study": "Onde estudar: Silman, How to Reassess Your Chess (desequilíbrios); Chernev, Logical Chess; Yusupov, Build Up Your Chess."
+ },
+ {
+  "id": "maioria-de-peoes",
+  "name": "Maioria de peões",
+  "area": "strategy",
+  "stage": 3,
+  "theme": "",
+  "definition": "Maioria de peões é ter mais peões que o adversário em uma ala: a ala da dama (colunas a–d) ou a ala do rei (colunas e–h). Avançando a maioria e trocando peões, o lado dela pode criar um peão passado.",
+  "examples": [],
+  "related": [
+   "peao-passado",
+   "ataque-de-minoria"
+  ],
+  "train": "Faça os exercícios de reconhecimento da lição e, nas suas partidas, procure o traço em cada posição.",
+  "study": "Onde estudar: Silman, How to Reassess Your Chess (desequilíbrios); Chernev, Logical Chess; Yusupov, Build Up Your Chess."
+ },
+ {
+  "id": "ataque-de-minoria",
+  "name": "Ataque de minoria",
+  "area": "strategy",
+  "stage": 3,
+  "theme": "",
+  "definition": "No ataque de minoria, o lado com menos peões numa ala os avança contra a maioria adversária, por exemplo b4-b5 com dois peões contra três na ala da dama (nos exercícios: colunas a–c, com um peão a menos). O objetivo é trocar peões e deixar um peão adversário atrasado ou isolado.",
+  "examples": [],
+  "related": [
+   "maioria-de-peoes",
+   "peao-atrasado"
+  ],
+  "train": "Faça os exercícios de reconhecimento da lição e, nas suas partidas, procure o traço em cada posição.",
+  "study": "Onde estudar: Silman, How to Reassess Your Chess (desequilíbrios); Chernev, Logical Chess; Yusupov, Build Up Your Chess."
+ },
+ {
+  "id": "espaco",
+  "name": "Espaço",
+  "area": "strategy",
+  "stage": 3,
+  "theme": "",
+  "definition": "Ter espaço é controlar mais casas, principalmente no campo adversário, em geral com peões avançados. As peças ganham mobilidade e a defesa do rival fica apertada. Quem tem menos espaço costuma querer trocar peças; quem tem mais, evita trocas.",
+  "examples": [],
+  "related": [
+   "vantagem-de-desenvolvimento"
+  ],
+  "train": "Faça os exercícios de reconhecimento da lição e, nas suas partidas, procure o traço em cada posição.",
+  "study": "Onde estudar: Silman, How to Reassess Your Chess (desequilíbrios); Chernev, Logical Chess; Yusupov, Build Up Your Chess."
+ },
+ {
+  "id": "vantagem-de-desenvolvimento",
+  "name": "Vantagem de desenvolvimento",
+  "area": "strategy",
+  "stage": 3,
+  "theme": "",
+  "definition": "Vantagem de desenvolvimento é ter mais peças em jogo do que o adversário (nos exercícios, conta-se quantos cavalos e bispos ainda estão nas casas iniciais). É uma vantagem temporária: aproveite abrindo o centro e atacando antes que o rival se organize, senão ela some.",
+  "examples": [],
+  "related": [
+   "espaco"
+  ],
+  "train": "Faça os exercícios de reconhecimento da lição e, nas suas partidas, procure o traço em cada posição.",
+  "study": "Onde estudar: Silman, How to Reassess Your Chess (desequilíbrios); Chernev, Logical Chess; Yusupov, Build Up Your Chess."
+ },
+ {
+  "id": "profilaxia",
+  "name": "Profilaxia",
+  "area": "strategy",
+  "stage": 3,
+  "theme": "",
+  "definition": "Profilaxia é impedir o plano ou o lance do adversário antes de agir. A pergunta é: o que o meu adversário quer jogar agora? Se a resposta o incomoda, o seu lance deve evitá-lo, de preferência melhorando a sua posição ao mesmo tempo.",
+  "examples": [],
+  "related": [
+   "melhorar-a-pior-peca",
+   "sem-pressa"
+  ],
+  "train": "Faça os exercícios de reconhecimento da lição e, nas suas partidas, procure o traço em cada posição.",
+  "study": "Onde estudar: Silman, How to Reassess Your Chess (desequilíbrios); Chernev, Logical Chess; Yusupov, Build Up Your Chess."
+ },
+ {
+  "id": "melhorar-a-pior-peca",
+  "name": "Melhorar a pior peça",
+  "area": "strategy",
+  "stage": 3,
+  "theme": "",
+  "definition": "Quando não há tática nem plano claro, procure a sua peça pior colocada, a que menos faz, e leve-a para uma casa melhor. Repetir isso é um jeito simples de melhorar a posição sem criar fraquezas.",
+  "examples": [],
+  "related": [
+   "profilaxia"
+  ],
+  "train": "Faça os exercícios de reconhecimento da lição e, nas suas partidas, procure o traço em cada posição.",
+  "study": "Onde estudar: Silman, How to Reassess Your Chess (desequilíbrios); Chernev, Logical Chess; Yusupov, Build Up Your Chess."
+ },
+ {
+  "id": "duas-fraquezas",
+  "name": "Duas fraquezas",
+  "area": "strategy",
+  "stage": 3,
+  "theme": "",
+  "definition": "Uma fraqueza só costuma ser defendida. O princípio das duas fraquezas diz que o ataque a uma fraqueza obriga as peças adversárias a se fixarem nela; então se cria uma segunda, em outra parte do tabuleiro, e a defesa não dá conta das duas.",
+  "examples": [],
+  "related": [
+   "casa-fraca"
+  ],
+  "train": "Faça os exercícios de reconhecimento da lição e, nas suas partidas, procure o traço em cada posição.",
+  "study": "Onde estudar: Silman, How to Reassess Your Chess (desequilíbrios); Chernev, Logical Chess; Yusupov, Build Up Your Chess."
+ },
+ {
+  "id": "sem-pressa",
+  "name": "Não se apresse",
+  "area": "strategy",
+  "stage": 3,
+  "theme": "",
+  "definition": "Quando a posição é boa e não há ameaça, não se apresse. Melhore as peças, tire as chances do adversário, e só então faça o lance decisivo. Pressa costuma significar um lance que cria fraquezas ou dá ao rival um contrajogo.",
+  "examples": [],
+  "related": [
+   "profilaxia"
+  ],
+  "train": "Faça os exercícios de reconhecimento da lição e, nas suas partidas, procure o traço em cada posição.",
+  "study": "Onde estudar: Silman, How to Reassess Your Chess (desequilíbrios); Chernev, Logical Chess; Yusupov, Build Up Your Chess."
+ },
+ {
+  "id": "rei-ativo-meio-jogo",
+  "name": "O rei na passagem para o final",
+  "area": "strategy",
+  "stage": 3,
+  "theme": "",
+  "definition": "Quando as damas saem e poucas peças restam, o rei deixa de ser alvo e passa a ser uma peça de ataque e defesa. Leve-o ao centro e para onde estão os peões. Antes disso, verifique que não há mais ameaças de mate ao seu rei.",
+  "examples": [],
+  "related": [
+   "peao-passado"
+  ],
+  "train": "Faça os exercícios de reconhecimento da lição e, nas suas partidas, procure o traço em cada posição.",
+  "study": "Onde estudar: Silman, How to Reassess Your Chess (desequilíbrios); Chernev, Logical Chess; Yusupov, Build Up Your Chess."
+ },
+ {
+  "id": "principios-da-abertura",
+  "name": "Princípios da abertura",
+  "area": "opening",
+  "stage": 1,
+  "theme": "",
+  "definition": "Na abertura, três ideias guiam quase todos os lances: ocupar ou controlar o centro com peões e peças, desenvolver cavalos e bispos rapidamente (sem mover a mesma peça duas vezes sem motivo) e pôr o rei em segurança, em geral com o roque. A dama não precisa sair cedo.",
+  "examples": [],
+  "related": [
+   "familias-de-aberturas",
+   "armadilhas-da-abertura"
+  ],
+  "train": "Reveja as lições e jogue as aberturas do seu repertório com atenção aos princípios.",
+  "study": "Onde estudar: Chernev, Logical Chess (partidas 1-10); Starting Out (Everyman) para cada abertura do repertório."
+ },
+ {
+  "id": "familias-de-aberturas",
+  "name": "Famílias de aberturas",
+  "area": "opening",
+  "stage": 1,
+  "theme": "",
+  "definition": "As aberturas costumam ser agrupadas pelo primeiro lance e pela resposta. Jogos abertos: 1.e4 e5. Jogos semiabertos: 1.e4 com outra resposta (Siciliana, Francesa, Caro-Kann). Jogos fechados: 1.d4 d5. Jogos semifechados: 1.d4 com outra resposta, como as defesas Índias. Gambitos oferecem um peão por desenvolvimento ou iniciativa. Alguns autores agrupam de outro jeito.",
+  "examples": [],
+  "related": [
+   "principios-da-abertura",
+   "armadilhas-da-abertura"
+  ],
+  "train": "Reveja as lições e jogue as aberturas do seu repertório com atenção aos princípios.",
+  "study": "Onde estudar: Chernev, Logical Chess (partidas 1-10); Starting Out (Everyman) para cada abertura do repertório."
+ },
+ {
+  "id": "armadilhas-da-abertura",
+  "name": "Armadilhas da abertura",
+  "area": "opening",
+  "stage": 1,
+  "theme": "",
+  "definition": "Armadilha é um lance de aparência natural que perde material ou o jogo contra uma resposta precisa. Conhecer as mais comuns serve para dois fins: não cair nelas e punir quem cai. Nenhuma armadilha vale como estratégia: contra o lance certo, a posição costuma ficar igual ou pior para quem a armou.",
+  "examples": [],
+  "related": [
+   "principios-da-abertura",
+   "familias-de-aberturas"
+  ],
+  "train": "Reveja as lições e jogue as aberturas do seu repertório com atenção aos princípios.",
+  "study": "Onde estudar: Chernev, Logical Chess (partidas 1-10); Starting Out (Everyman) para cada abertura do repertório."
+ },
+ {
+  "id": "gestao-de-tempo",
+  "name": "Gestão de tempo",
+  "area": "practical",
+  "stage": 2,
+  "theme": "",
+  "definition": "Gestão de tempo é decidir onde gastar os minutos da partida. Gaste tempo nas posições críticas (lances com mais de uma boa ideia, ou táticas), jogue rápido nos lances forçados e na abertura que você conhece, e guarde uma reserva para o fim. Evite entrar em apuros de tempo numa posição boa.",
+  "examples": [],
+  "related": [
+   "defender-posicao-pior",
+   "recursos-e-armadilhas",
+   "tilt"
+  ],
+  "train": "Aplique nas suas partidas rápidas e anote depois o que funcionou.",
+  "study": "Onde estudar: Yusupov, Build Up Your Chess; Silman, The Amateur's Mind."
+ },
+ {
+  "id": "defender-posicao-pior",
+  "name": "Defender uma posição pior",
+  "area": "practical",
+  "stage": 2,
+  "theme": "",
+  "definition": "Numa posição pior, o objetivo é tornar a vitória difícil: troque as peças atacantes, elimine as ameaças, evite criar novas fraquezas e procure um contrajogo ou uma fortaleza. Não desista e não se jogue em ataques sem base. Faça perguntas: o que ameaça agora? Qual peça posso trocar?",
+  "examples": [],
+  "related": [
+   "gestao-de-tempo",
+   "recursos-e-armadilhas",
+   "tilt"
+  ],
+  "train": "Aplique nas suas partidas rápidas e anote depois o que funcionou.",
+  "study": "Onde estudar: Yusupov, Build Up Your Chess; Silman, The Amateur's Mind."
+ },
+ {
+  "id": "recursos-e-armadilhas",
+  "name": "Recursos e armadilhas práticas",
+  "area": "practical",
+  "stage": 2,
+  "theme": "",
+  "definition": "Recurso prático é um lance que cria o maior problema para o adversário, mesmo se não for o melhor objetivamente: uma ameaça, um xeque perpétuo, uma armadilha. Use quando a posição está pior. Escolha entre as defesas razoáveis a mais difícil de enfrentar, e nunca um lance que perde sem chance de volta.",
+  "examples": [],
+  "related": [
+   "gestao-de-tempo",
+   "defender-posicao-pior",
+   "tilt"
+  ],
+  "train": "Aplique nas suas partidas rápidas e anote depois o que funcionou.",
+  "study": "Onde estudar: Yusupov, Build Up Your Chess; Silman, The Amateur's Mind."
+ },
+ {
+  "id": "tilt",
+  "name": "Tilt e equilíbrio emocional",
+  "area": "practical",
+  "stage": 2,
+  "theme": "",
+  "definition": "Tilt é jogar pior por causa da emoção: raiva de uma derrota, pressa para recuperar pontos, medo de errar. Sinais: lances rápidos demais, ignorar ameaças, jogar sem plano. Remédios simples: parar depois de duas ou três derrotas seguidas, fazer uma pausa, e voltar ao básico (ameaças, peças soltas, plano).",
+  "examples": [],
+  "related": [
+   "gestao-de-tempo",
+   "defender-posicao-pior",
+   "recursos-e-armadilhas"
+  ],
+  "train": "Aplique nas suas partidas rápidas e anote depois o que funcionou.",
+  "study": "Onde estudar: Yusupov, Build Up Your Chess; Silman, The Amateur's Mind."
  }
 ]

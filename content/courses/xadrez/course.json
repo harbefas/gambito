@@ -76,6 +76,16 @@
       "l-promocao-dominar",
       "cp-e1-tactic"
      ]
+    },
+    {
+     "id": "e1-aberturas",
+     "title": "Aberturas: princípios, famílias e armadilhas",
+     "lessons": [
+      "l-principios-da-abertura",
+      "l-familias-de-aberturas",
+      "l-armadilhas-da-abertura",
+      "cp-e1-aberturas"
+     ]
     }
    ]
   },
@@ -196,6 +206,34 @@
       "l-xeque-duplo-dominar",
       "cp-e2-tactic"
      ]
+    },
+    {
+     "id": "e2-estrutura",
+     "title": "Estrutura: peões, colunas e sétima",
+     "lessons": [
+      "l-peao-isolado",
+      "p-peao-isolado",
+      "l-peao-dobrado",
+      "p-peao-dobrado",
+      "l-peao-passado",
+      "p-peao-passado",
+      "l-coluna-aberta",
+      "p-coluna-aberta",
+      "l-setima-fileira",
+      "p-setima-fileira",
+      "cp-e2-estrutura"
+     ]
+    },
+    {
+     "id": "e2-pratica",
+     "title": "Jogo prático: tempo, defesa e emoção",
+     "lessons": [
+      "l-gestao-de-tempo",
+      "l-defender-posicao-pior",
+      "l-recursos-e-armadilhas",
+      "l-tilt",
+      "cp-e2-pratica"
+     ]
     }
    ]
   },
@@ -266,6 +304,36 @@
       "l-subpromocao-praticar",
       "l-subpromocao-dominar",
       "cp-e3-tactic"
+     ]
+    },
+    {
+     "id": "e3-estrategia",
+     "title": "Estratégia: planos e desequilíbrios",
+     "lessons": [
+      "l-casa-fraca",
+      "l-posto-avancado",
+      "p-posto-avancado",
+      "l-peao-atrasado",
+      "p-peao-atrasado",
+      "l-peoes-pendentes",
+      "p-peoes-pendentes",
+      "l-bom-e-mau-bispo",
+      "p-bom-e-mau-bispo",
+      "l-par-de-bispos",
+      "p-par-de-bispos",
+      "l-maioria-de-peoes",
+      "p-maioria-de-peoes",
+      "l-ataque-de-minoria",
+      "p-ataque-de-minoria",
+      "l-espaco",
+      "l-vantagem-de-desenvolvimento",
+      "p-vantagem-de-desenvolvimento",
+      "l-profilaxia",
+      "l-melhorar-a-pior-peca",
+      "l-duas-fraquezas",
+      "l-sem-pressa",
+      "l-rei-ativo-meio-jogo",
+      "cp-e3-estrategia"
      ]
     }
    ]
