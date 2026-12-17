@@ -28,7 +28,7 @@ ColumnLayout {
     readonly property var example: detail && detail.concept.examples.length ? detail.concept.examples[exIdx] : null
     readonly property var links: detail ? detail.related.concat(detail.backlinks.filter(b => !detail.related.some(r => r.id === b.id))) : []
     readonly property var tierNames: ({learn: "Learn", practice: "Practice", master: "Master"})
-    readonly property var areaNames: ({tactic: "Tactics", mate: "Mate patterns", endgame: "Endgames"})
+    readonly property var areaNames: ({tactic: "Tactics", mate: "Mate patterns", endgame: "Endgames", strategy: "Strategy", opening: "Openings", practical: "Practical play"})
 
     function send(cmd, data) { return app.send(cmd, data || {}); }
     function buildRows() {

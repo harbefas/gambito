@@ -212,6 +212,7 @@ pub fn parse_pgn(pgn: &str) -> Result<Vec<Chapter>> {
                 if key=="Variant" {ensure!(matches!(value.as_str(),"Standard"|"From Position"),"Only standard chess studies are supported");}
                 if key=="FEN" {ch.nodes[0]=root_node(&value)?;}
                 if key=="Event" {ch.title=value.clone();}
+                if key=="Orientation" && matches!(value.as_str(),"white"|"black") {ch.side=value.clone();}
                 ch.headers.insert(key,value);
             },
             Token::Comment(text) => apply_comment(&mut ch.nodes[at],&text),
@@ -423,6 +424,12 @@ mod tests {
         assert_eq!(chapter.nodes[1].marks, vec!["Ge2e4", "Rf7"]);
         assert_eq!(chapter.nodes[1].children.len(), 2);
         assert!(chapter.nodes[0].comment.contains("Plan"));
+    }
+
+    #[test]
+    fn orientation_header_sets_the_training_side() {
+        let c = parse_pgn("[Event \"A\"]\n[Orientation \"black\"]\n\n1. e4 c6 *\n\n[Event \"B\"]\n\n1. d4 *").unwrap();
+        assert_eq!((c[0].side.as_str(), c[1].side.as_str()), ("black", "white"));
     }
 
     #[test]
