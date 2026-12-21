@@ -52,6 +52,7 @@ ColumnLayout {
             if (n >= 1 && n <= root.groups.length) { root.group = root.groups[n - 1][0]; return true; }
             if (key === "s") { root.sync(); return true; }
             if (key === "o") { root.openChest(); return true; }
+            if (key === "c") { root.app.view = "collection"; return true; }
             if (key === "j" || event.key === Qt.Key_Down) { grid.flick(0, -900); return true; }
             if (key === "k" || event.key === Qt.Key_Up) { grid.flick(0, 900); return true; }
             return false;
@@ -104,7 +105,9 @@ ColumnLayout {
                 anchors { fill: parent; margins: 10 } spacing: 6
                 Text { color: root.app.fg; font { pixelSize: 22; weight: Font.DemiBold } text: "💎 " + (root.quests ? root.quests.gems : 0) }
                 Text { color: root.app.muted; font.pixelSize: 11; text: root.quests && root.quests.chests.length ? "🎁 " + root.quests.chests.length + " chest" + (root.quests.chests.length > 1 ? "s" : "") + " to open" : "No chests yet" }
-                ActionButton { theme: root.app; compact: true; kind: "primary"; visible: !!root.quests && root.quests.chests.length > 0; label: "Open chest"; hint: "o"; onClicked: root.openChest() }
+                RowLayout { spacing: 6
+                    ActionButton { theme: root.app; compact: true; kind: "primary"; visible: !!root.quests && root.quests.chests.length > 0; label: "Open"; hint: "o"; onClicked: root.openChest() }
+                    ActionButton { theme: root.app; compact: true; label: "Shop"; hint: "c"; onClicked: root.app.view = "collection" } }
             }
         }
     }
@@ -170,13 +173,15 @@ ColumnLayout {
     // Chest reveal
     Rectangle {
         parent: root.parent; z: 10; visible: !!root.opened
-        anchors.centerIn: parent; width: 300; height: 150; radius: 16; color: root.app.raised; border.width: 2; border.color: root.app.accent
+        anchors.centerIn: parent; width: 320; height: 170; radius: 16; color: root.app.raised; border.width: 2; border.color: root.app.accent
         scale: visible ? 1 : 0.5; Behavior on scale { NumberAnimation { duration: 320; easing.type: Easing.OutBack } }
         Column {
             anchors.centerIn: parent; spacing: 6
             Text { anchors.horizontalCenter: parent.horizontalCenter; text: "🎁"; font.pixelSize: 40 }
             Text { anchors.horizontalCenter: parent.horizontalCenter; color: root.app.fg; font { pixelSize: 18; weight: Font.DemiBold }
                 text: root.opened ? root.opened.kind.charAt(0).toUpperCase() + root.opened.kind.slice(1) + " chest · +" + root.opened.gems + " 💎" : "" }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; color: root.app.accent; font { pixelSize: 13; weight: Font.DemiBold } visible: !!root.opened && !!root.opened.item
+                text: root.opened && root.opened.item ? "✨ New " + root.opened.item.kind + ": " + root.opened.item.name : "" }
             Text { anchors.horizontalCenter: parent.horizontalCenter; color: root.app.muted; font.pixelSize: 11; text: root.opened ? root.opened.from : "" }
         }
     }

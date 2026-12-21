@@ -31,6 +31,7 @@ jobs:
           cp target/${{ env.TARGET }}/release/gambito package/gambito
           cp target/qt-build/gambito-qt package/gambito-qt
           cp ui/*.qml package/ui/
+          cp -r ui/pieces package/ui/
           tar -czf ${{ env.ASSET }} -C package .
           sha256sum ${{ env.ASSET }} > ${{ env.ASSET }}.sha256
       - uses: actions/upload-artifact@v4

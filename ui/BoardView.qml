@@ -132,8 +132,14 @@ Flickable {
                                 }
                                 // Center the glyph's ink, not its font line box (ascent/descent skew it).
                                 TextMetrics { id: ink; font: pieceText.font; text: pieceText.text }
+                                Image {
+                                    anchors { fill: parent; margins: cell.width * 0.04 }
+                                    visible: !!source; source: app.pieceUrl(cell.piece)
+                                    sourceSize { width: width; height: height } smooth: true; mipmap: true
+                                }
                                 Text {
                                     id: pieceText
+                                    visible: !app.cosmetics.pieces
                                     x: (cell.width - ink.tightBoundingRect.width) / 2 - ink.tightBoundingRect.x
                                     y: (cell.height - ink.tightBoundingRect.height) / 2 - ink.tightBoundingRect.y - baselineOffset
                                     text: app.glyph(cell.piece); color: cell.piece === cell.piece.toUpperCase() ? "#fbf8ee" : "#1f2629"; style: Text.Outline; styleColor: cell.piece === cell.piece.toUpperCase() ? "#2b3533" : "#55615c"; font { family: "DejaVu Sans"; pixelSize: cell.width * 0.8 }
@@ -205,7 +211,8 @@ Flickable {
                                         scale: choiceMouse.pressed ? 0.95 : choiceMouse.containsMouse ? 1.04 : 1
                                         Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutQuad } }
                                         Behavior on color { ColorAnimation { duration: 120 } }
-                                        Text { anchors.centerIn: parent; text: app.glyph(choice.modelData); color: choice.white ? "#fbf8ee" : "#1f2629"; style: Text.Outline; styleColor: choice.white ? "#2b3533" : "#55615c"; font { family: "DejaVu Sans"; pixelSize: choice.width * 0.62 } }
+                                        Image { anchors { fill: parent; margins: parent.width * 0.14 } visible: !!source; source: app.pieceUrl(choice.white ? choice.modelData.toUpperCase() : choice.modelData); sourceSize { width: width; height: height } smooth: true }
+                                        Text { anchors.centerIn: parent; visible: !app.cosmetics.pieces; text: app.glyph(choice.modelData); color: choice.white ? "#fbf8ee" : "#1f2629"; style: Text.Outline; styleColor: choice.white ? "#2b3533" : "#55615c"; font { family: "DejaVu Sans"; pixelSize: choice.width * 0.62 } }
                                         Text { anchors { right: parent.right; bottom: parent.bottom; margins: 6 } text: choice.modelData; color: app.muted; font { family: app.mono; pixelSize: 11 } }
                                         MouseArea { id: choiceMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: app.promote(choice.modelData) }
                                     }

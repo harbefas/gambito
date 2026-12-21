@@ -43,9 +43,14 @@ Item {
                 width: grid.width / 8; height: width
                 readonly property bool lifted: square === root.dragFrom
                 color: square === root.selected ? root.app.mix(light ? root.app.squareLight : root.app.squareDark, root.app.selection, 0.55) : light ? root.app.squareLight : root.app.squareDark
+                Image {
+                    anchors.fill: parent; anchors.margins: parent.width * 0.04
+                    visible: !parent.lifted && !!source; source: root.app.pieceUrl(parent.piece)
+                    sourceSize { width: width; height: height } smooth: true; mipmap: true
+                }
                 Text {
                     anchors.centerIn: parent
-                    visible: !parent.lifted
+                    visible: !parent.lifted && !root.app.cosmetics.pieces
                     text: root.app.glyph(parent.piece)
                     color: parent.piece === parent.piece.toUpperCase() ? "#fbf8ee" : "#1f2629"
                     style: Text.Outline
@@ -87,8 +92,14 @@ Item {
         }
         onCanceled: { root.dragFrom = -1; pressedSquare = -1; }
     }
+    Image {
+        parent: grid; z: 10; x: ghost.x; y: ghost.y; width: root.cell; height: root.cell
+        visible: root.dragFrom >= 0 && !!source; source: root.dragFrom >= 0 ? root.app.pieceUrl(root.board[root.dragFrom] || "") : ""
+        sourceSize { width: width; height: height } smooth: true
+    }
     Text {
         id: ghost
+        opacity: root.app.cosmetics.pieces ? 0 : 1
         visible: root.dragFrom >= 0
         parent: grid; z: 10; width: root.cell; height: root.cell
         horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter

@@ -899,7 +899,7 @@ impl App {
     async fn command(self: &Arc<Self>, req: Value, progress: tokio::sync::watch::Sender<Option<Value>>) -> Result<Value> {
         let cmd = req["cmd"].as_str().unwrap_or("").to_owned();
         if cmd.starts_with("xp_") || cmd.starts_with("quick_") { return self.xp_command(&cmd, &req).await; }
-        if cmd.starts_with("ach_") || cmd.starts_with("quest_") { return self.ach_command(&cmd).await; }
+        if cmd.starts_with("ach_") || cmd.starts_with("quest_") { return self.ach_command(&cmd, &req).await; }
         let mut reply = self.command_inner(req.clone(), progress).await?;
         if reply.is_object() {
             let clock = crate::xp::Clock::system(); let mut x = self.xp.lock().await;
@@ -964,10 +964,15 @@ impl App {
         if !lines.is_empty() { notify("", "Quests".into(), lines.join("\n")); }
         let _ = r.save(&crate::data_dir().join("quests.json"));
     }
-    async fn ach_command(&self, cmd: &str) -> Result<Value> {
+    async fn ach_command(&self, cmd: &str, req: &Value) -> Result<Value> {
         let clock = crate::xp::Clock::system();
         match cmd {
             "quest_status" => { let x = self.xp.lock().await; self.ach_refresh(&x).await; return Ok(self.rewards.lock().await.status(&clock)); }
+            "quest_buy" | "quest_equip" => {
+                let mut r = self.rewards.lock().await; let id = req["id"].as_str().unwrap_or("");
+                if cmd == "quest_buy" { r.buy(&clock, id)?; } else { r.equip(id)?; }
+                let _ = r.save(&crate::data_dir().join("quests.json")); return Ok(r.status(&clock));
+            }
             "quest_open" => { let mut r = self.rewards.lock().await; let mut got = r.open_chest(&clock)?; let _ = r.save(&crate::data_dir().join("quests.json")); got["status"] = r.status(&clock); return Ok(got); }
             "ach_status" => { let x = self.xp.lock().await; self.ach_refresh(&x).await; }
             "ach_seen" => { let mut a = self.ach.lock().await; a.mark_viewed(); let _ = a.save(&crate::data_dir().join("achievements.json")); }

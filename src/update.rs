@@ -19,6 +19,15 @@ fn command_status(program: &str, args: &[&str]) -> Result<()> {
     Ok(())
 }
 
+/// Copies the UI tree (QML files and asset folders such as pieces/<set>/).
+fn copy_dir(from: &Path, to: &Path) -> Result<()> {
+    fs::create_dir_all(to)?;
+    for entry in fs::read_dir(from)? {
+        let entry = entry?;
+        if entry.file_type()?.is_dir() { copy_dir(&entry.path(), &to.join(entry.file_name()))?; } else { fs::copy(entry.path(), to.join(entry.file_name()))?; }
+    }
+    Ok(())
+}
 fn install_tree(root: &Path, executable: &Path) -> Result<()> {
     let binary = root.join("gambito");
     let qt_binary = root.join("gambito-qt");
@@ -29,11 +38,7 @@ fn install_tree(root: &Path, executable: &Path) -> Result<()> {
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(std::env::var_os("HOME").unwrap()).join(".local/share"))
         .join("gambito/qt-ui");
-    fs::create_dir_all(&target_ui)?;
-    for entry in fs::read_dir(&ui)? {
-        let entry = entry?;
-        fs::copy(entry.path(), target_ui.join(entry.file_name()))?;
-    }
+    copy_dir(&ui, &target_ui)?;
     let staged = install_dir.join(".gambito-update");
     fs::copy(binary, &staged)?;
     let mut permissions = fs::metadata(&staged)?.permissions();
@@ -78,4 +83,17 @@ pub async fn run() -> Result<()> {
     result?;
     println!("Updated Gambito to {tag}");
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn copy_dir_keeps_asset_folders() {
+        let (from, to) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        std::fs::create_dir_all(from.path().join("pieces/cburnett")).unwrap();
+        std::fs::write(from.path().join("A.qml"), "a").unwrap(); std::fs::write(from.path().join("pieces/cburnett/wK.svg"), "k").unwrap();
+        super::copy_dir(from.path(), &to.path().join("qt-ui")).unwrap();
+        assert_eq!(std::fs::read_to_string(to.path().join("qt-ui/pieces/cburnett/wK.svg")).unwrap(), "k");
+        assert_eq!(std::fs::read_to_string(to.path().join("qt-ui/A.qml")).unwrap(), "a");
+    }
 }

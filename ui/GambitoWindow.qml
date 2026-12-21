@@ -59,8 +59,11 @@ Scope {
     property bool checklist: false
     property bool checklistRequired: false
     property int fadeSecs: 10
-    onReplied: (cmd, data, error) => { if (cmd === "train_checklist" && data) { checklist = data.settings.checklist; checklistRequired = data.settings.checklist_required; fadeSecs = data.settings.fade_secs; } }
-    onDaemonConnectedChanged: if (daemonConnected) send("train_checklist")
+    onReplied: (cmd, data, error) => {
+        if (cmd === "train_checklist" && data) { checklist = data.settings.checklist; checklistRequired = data.settings.checklist_required; fadeSecs = data.settings.fade_secs; }
+        if (cmd.startsWith("quest_") && data) { const eq = data.equipped || (data.status && data.status.equipped); if (eq) cosmetics = eq; }
+    }
+    onDaemonConnectedChanged: if (daemonConnected) { send("train_checklist"); send("quest_status"); }
     // Replies for view-owned requests (profile, perf, history, puzzle, blog), so their data is freed with the view.
     signal replied(string cmd, var data, string error)
     // Broadcast replies include request IDs so views can discard responses after navigation.
@@ -147,7 +150,7 @@ Scope {
     property var board: decodeFen(game ? (rewound ? positions.fens[viewPly] : game.fen) : "")
     readonly property var helpSections: [
         {title: "board", rows: [["c", "player chat"], ["T / Y", "request or accept / decline takeback"], ["h j k l / arrows", "move cursor"], ["enter / space", "select square"], ["[  ]", "previous / next move"], ["Home / End", "start / live position"], ["e", "engine on / off"], ["m", "opening explorer on / off"], ["a", "analyse / branch here"], ["S", "save game position for study"], ["Backspace", "back to source / previous page"], ["v u y", "puzzle hint / solution / retry"], ["F", "FEN"], ["L", "open on lichess.org"], ["D R", "draw / resign"], ["z", "zen mode: board only"], ["r", "load Lichess analysis"], ["x", "delete analysis board"], ["- / +", "decrease / increase depth"], ["d", "set analysis depth"], ["i", "type a move"], [":", "command"], ["f", "flip board"], ["esc", "cancel"]]},
-        {title: "window", rows: [["C", "challenges (u player, t time, c color, v rated, s send)"], ["Backspace", "back one level"], ["e", "quick session (mixed practice, daily goal and streak)"], ["a", "academy (course lessons and concept library)"], ["h", "trophies and quests (1–7 groups, s sync Lichess games, o open chest)"], ["p", "profile (1–4 tabs, s r o history filters, l sign out)"], ["s c d g", "find opponent / computer / study / drills"], ["l", "sign in / out (Enter confirms)"], ["t", "Lichess TV (b tournaments, j/k select, Enter open, Backspace back, a analyse, r refresh, 1–4 filters)"], ["o", "openings (arrows pick, enter play, Backspace back, Home start, a analyse, s r filters)"], ["z", "puzzle themes ([ ] category, d difficulty)"], ["m", "training modes: Woodpecker, calculation, visualization (1 2 3)"], ["K", "thinking checklist on / off"], ["j k / enter", "lobby: games in progress, then news"], ["n", "new local game"], ["w", "new window"], ["?", "help"], ["q", "close"]]},
+        {title: "window", rows: [["C", "challenges (u player, t time, c color, v rated, s send)"], ["Backspace", "back one level"], ["e", "quick session (mixed practice, daily goal and streak)"], ["a", "academy (course lessons and concept library)"], ["h", "trophies and quests (1–7 groups, s sync Lichess games, o open chest, c shop and collection)"], ["p", "profile (1–4 tabs, s r o history filters, l sign out)"], ["s c d g", "find opponent / computer / study / drills"], ["l", "sign in / out (Enter confirms)"], ["t", "Lichess TV (b tournaments, j/k select, Enter open, Backspace back, a analyse, r refresh, 1–4 filters)"], ["o", "openings (arrows pick, enter play, Backspace back, Home start, a analyse, s r filters)"], ["z", "puzzle themes ([ ] category, d difficulty)"], ["m", "training modes: Woodpecker, calculation, visualization (1 2 3)"], ["K", "thinking checklist on / off"], ["j k / enter", "lobby: games in progress, then news"], ["n", "new local game"], ["w", "new window"], ["?", "help"], ["q", "close"]]},
         {title: "commands", rows: [[":challenges", "send and respond to invitations"], [":challenge USER [MIN INC rated]", "challenge a player"], [":accept / :decline / :cancelchallenge ID", "respond to an invitation"], [":chat [MESSAGE]", "toggle chat or send message"], [":takeback [no]", "request / accept / decline takeback"], [":analyse", "branch from viewed position"], [":fen FEN", "analyse a FEN position"], [":source", "return to source game"], [":lichess", "load Lichess analysis"], [":explorer", "opening explorer on / off"], [":puzzle", "daily puzzle on the board"], [":hint", "puzzle hint"], [":retry", "restart puzzle"], [":solution", "show puzzle solution"], [":delete", "delete analysis board"], [":depth N", "set analysis depth (1–245)"], [":local", "new local game"], [":open ID", "open Lichess game"], [":seek 10 5 [rated]", "seek opponent"], [":cancel", "cancel seek"], [":ai 1-8", "play Lichess AI"], [":play", "online play options"], [":login", "connect Lichess"], [":logout", "sign out of Lichess"], [":resign", "resign"], [":draw", "offer or accept draw"], [":confirm", "confirm action"], [":games", "lobby"], [":profile", "profile: ratings, history, boards"], [":tv", "Lichess TV"], [":zen", "board only (z on the board)"], [":openings", "opening explorer page"], [":puzzles", "puzzle themes"], [":progress", "stage, tests and mistake stats"], [":drills", "endgame drills and sparring"], [":next", "next puzzle of this theme"], [":window", "new window"], [":quit", "close"]]},
         {title: "moves", rows: [["e4  Nf3  O-O", "SAN"], ["e2e4", "UCI"], ["e7e8q", "promotion"]]}
     ]
@@ -172,8 +175,10 @@ Scope {
     readonly property color muted: mix(fg, bg, 0.4)
     readonly property color faint: mix(fg, bg, 0.62)
     readonly property string mono: theme.font || "monospace"
-    readonly property color squareLight: themed ? mix(tc("bright_white", "#f4f1e8"), tc("bright_yellow", "#d8b878"), 0.22) : "#ddd6c3"
-    readonly property color squareDark: themed ? mix(tc("green", "#8f9f52"), tc(["bright_black", "muted"], "#4f5b4a"), 0.5) : "#778a80"
+    // Equipped cosmetics (quests.rs): piece set folder under pieces/ ("" = glyphs), board colours ([] = desktop theme), title.
+    property var cosmetics: ({pieces: "", board: [], title: ""})
+    readonly property color squareLight: cosmetics.board.length === 2 ? cosmetics.board[0] : themed ? mix(tc("bright_white", "#f4f1e8"), tc("bright_yellow", "#d8b878"), 0.22) : "#ddd6c3"
+    readonly property color squareDark: cosmetics.board.length === 2 ? cosmetics.board[1] : themed ? mix(tc("green", "#8f9f52"), tc(["bright_black", "muted"], "#4f5b4a"), 0.5) : "#778a80"
     readonly property color highlight: tc("yellow", "#c9c46a")
     readonly property color selection: tc(["bright_green", "green"], "#b0bd68")
     // Score coloring (leading / trailing), from the terminal theme like the rest of the palette.
@@ -206,6 +211,8 @@ Scope {
     }
     function square(index) { return "abcdefgh"[index % 8] + (8 - Math.floor(index / 8)); }
     function canonical(index) { return flipped ? 63 - index : index; }
+    // SVG of a piece in the equipped set; "" while the glyph set is on.
+    function pieceUrl(piece) { return piece && cosmetics.pieces ? Qt.resolvedUrl("pieces/" + cosmetics.pieces + "/" + (piece === piece.toUpperCase() ? "w" : "b") + piece.toUpperCase() + ".svg") : ""; }
     function glyph(piece) {
         const set = { k:"♚", q:"♛", r:"♜", b:"♝", n:"♞", p:"♟" };
         return set[(piece || "").toLowerCase()] || "";
@@ -481,6 +488,7 @@ Scope {
         case "quick": selectedId = ""; view = "quick"; break;
         case "academy": selectedId = ""; view = "concepts"; break;
         case "trophies": selectedId = ""; view = "trophies"; break;
+        case "collection": case "shop": selectedId = ""; view = "collection"; break;
         case "next": if (game && game.puzzle && game.puzzle.angle) send("puzzle_next", {angle: game.puzzle.angle, difficulty: puzzleDifficulty}); break;
         case "open": send("open", {game:words[0] || ""}); break;
         case "seek":
@@ -717,6 +725,7 @@ Scope {
                 Loader { anchors.fill: parent; active: !root.selectedId && root.view === "quick"; sourceComponent: Component { QuickView { app: root; focusScope: boardFocus } } }
                 Loader { anchors.fill: parent; active: !root.selectedId && root.view === "progress"; sourceComponent: Component { ProgressView { app: root; focusScope: boardFocus } } }
                 Loader { anchors.fill: parent; active: !root.selectedId && root.view === "trophies"; sourceComponent: Component { TrophyView { app: root; focusScope: boardFocus } } }
+                Loader { anchors.fill: parent; active: !root.selectedId && root.view === "collection"; sourceComponent: Component { CollectionView { app: root; focusScope: boardFocus } } }
                 Loader { anchors.fill: parent; active: !!root.game; sourceComponent: Component { BoardView { app: root; focusScope: boardFocus } } }
                 // Optional thinking process card beside slow games (toggle: K).
                 ThinkingChecklist {
@@ -811,7 +820,7 @@ Scope {
                     ActionButton { objectName: "quickButton"; visible: !root.game && root.view === ""; theme: root; compact: true; icon: "▶"; label: commandBar.narrow ? "" : "Quick"; hint: "e"; onClicked: root.view = "quick" }
                     ActionButton { objectName: "trophyButton"; visible: !root.game && root.view === ""; theme: root; compact: true; icon: "★"; label: commandBar.narrow ? "" : "Trophies"; hint: "h"; onClicked: root.view = "trophies" }
                     ActionButton { objectName: "trainingButton"; visible: !root.game && root.view === ""; theme: root; compact: true; icon: "◷"; label: commandBar.narrow ? "" : "Modes"; hint: "m"; onClicked: root.view = "training" }
-                    ActionButton { objectName: "profileButton"; visible: !root.game && root.view === ""; theme: root; compact: true; icon: "♔"; label: commandBar.narrow ? "" : root.account ? root.account.username : "Profile"; hint: "p"; onClicked: root.view = "profile" }
+                    ActionButton { objectName: "profileButton"; visible: !root.game && root.view === ""; theme: root; compact: true; icon: "♔"; label: commandBar.narrow ? "" : root.account ? root.account.username + (root.cosmetics.title ? " · " + root.cosmetics.title : "") : "Profile"; hint: "p"; onClicked: root.view = "profile" }
                     ActionButton { visible: !root.game && !commandBar.tiny; theme: root; compact: true; icon: "+"; label: commandBar.narrow ? "" : "New window"; hint: "w"; onClicked: root.newWindow() }
                     ActionButton { visible: !root.game && !commandBar.narrow; theme: root; objectName: "lobbyHelpButton"; compact: true; icon: "?"; label: "Help"; onClicked: root.helpVisible = true }
                 }

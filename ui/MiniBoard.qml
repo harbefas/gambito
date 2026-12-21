@@ -55,7 +55,15 @@ Rectangle {
     // Center each glyph's ink, not its font line box, like the main board.
     FontMetrics { id: metrics; font { family: "DejaVu Sans"; pixelSize: mini.cell * 0.8 } }
     Repeater {
-        model: mini.pieces
+        model: mini.app.cosmetics.pieces ? mini.pieces : []
+        Image {
+            required property var modelData
+            x: mini.squareX(modelData[0]); y: mini.squareY(modelData[0]); width: mini.cell; height: mini.cell
+            source: mini.app.pieceUrl(modelData[1]); sourceSize { width: width; height: height } smooth: true
+        }
+    }
+    Repeater {
+        model: mini.app.cosmetics.pieces ? [] : mini.pieces
         Text {
             required property var modelData
             readonly property string piece: modelData[1]

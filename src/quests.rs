@@ -2,6 +2,8 @@
 //! Progress reads the XP ledger (XP per day, goal days, and how many times each XP kind was earned), so every activity that earns XP counts.
 //! Rewards: daily quest 10 gems, all three dailies a common chest; weekly quest 40 gems, both weeklies a rare chest;
 //! each achievement tier pays by rarity (common 10, rare 25, epic 50, legendary 100), once, also for tiers reached before the wallet existed.
+//! Cosmetics (never affect training): piece sets (ui/pieces, see ATTRIBUTION.md), board themes and titles. They come from the shop
+//! (4 items a day, priced by rarity), from chests (a chance of an unowned item up to the chest's rarity) or from achievements.
 use crate::xp::{Clock, date_of};
 use anyhow::{Result, bail};
 use serde::{Deserialize, Serialize};
@@ -35,6 +37,45 @@ const DAILY_GEMS: u32 = 10;
 const WEEKLY_GEMS: u32 = 40;
 pub fn tier_gems(rarity: &str) -> u32 { match rarity { "legendary" => 100, "epic" => 50, "rare" => 25, _ => 10 } }
 fn chest_range(kind: &str) -> (u32, u32) { match kind { "epic" => (100, 250), "rare" => (40, 100), _ => (15, 40) } }
+/// Chance in percent that a chest also holds a cosmetic.
+fn chest_drop(kind: &str) -> u64 { match kind { "epic" => 70, "rare" => 35, _ => 15 } }
+fn rank(rarity: &str) -> u8 { match rarity { "legendary" => 3, "epic" => 2, "rare" => 1, _ => 0 } }
+pub fn price(rarity: &str) -> u32 { match rarity { "epic" => 350, "rare" => 150, _ => 60 } }
+const SHOP_SIZE: usize = 4;
+
+/// A cosmetic: `kind` pieces | board | title; `data` = board colours "light,dark"; `source` shop | chest | ach:<achievement id>.
+pub struct Item { pub id: &'static str, kind: &'static str, name: &'static str, rarity: &'static str, source: &'static str, data: &'static str }
+const fn it(id: &'static str, kind: &'static str, name: &'static str, rarity: &'static str, source: &'static str, data: &'static str) -> Item { Item { id, kind, name, rarity, source, data } }
+pub const CATALOG: &[Item] = &[
+    it("pieces-glyph", "pieces", "Classic glyphs", "common", "default", ""),
+    it("pieces-cburnett", "pieces", "Cburnett", "common", "shop", ""),
+    it("pieces-merida", "pieces", "Merida", "common", "shop", ""),
+    it("pieces-chessnut", "pieces", "Chessnut", "rare", "shop", ""),
+    it("pieces-mpchess", "pieces", "MPChess", "rare", "chest", ""),
+    it("pieces-celtic", "pieces", "Celtic", "rare", "shop", ""),
+    it("pieces-fantasy", "pieces", "Fantasy", "epic", "chest", ""),
+    it("pieces-rhosgfx", "pieces", "Pixel (RhosGFX)", "epic", "shop", ""),
+    it("pieces-papercut", "pieces", "Papercut", "epic", "chest", ""),
+    it("board-desktop", "board", "Desktop theme", "common", "default", ""),
+    it("board-walnut", "board", "Walnut", "common", "shop", "#e8c99b,#a97a50"),
+    it("board-tournament", "board", "Tournament", "common", "shop", "#eeeed2,#769656"),
+    it("board-ice", "board", "Ice", "common", "chest", "#dee3e6,#8ca2ad"),
+    it("board-coral", "board", "Coral", "rare", "shop", "#f3d9c4,#c9756a"),
+    it("board-marble", "board", "Marble", "rare", "chest", "#e9e4dc,#9a8f86"),
+    it("board-zurich", "board", "Zürich 1953", "rare", "shop", "#ecdcb3,#7b6a4c"),
+    it("board-midnight", "board", "Midnight", "epic", "chest", "#8a94a6,#3b4355"),
+    it("title-none", "title", "No title", "common", "default", ""),
+    it("title-woodpusher", "title", "Woodpusher", "common", "shop", ""),
+    it("title-tactician", "title", "Tactician", "rare", "shop", ""),
+    it("title-gambiteer", "title", "Gambiteer", "rare", "chest", ""),
+    it("title-endgame-monk", "title", "Endgame Monk", "epic", "shop", ""),
+    it("title-smother-artist", "title", "Smother Artist", "rare", "ach:mate-smothered", ""),
+    it("title-giant-killer", "title", "Giant Killer", "rare", "ach:upset", ""),
+    it("title-bridge-builder", "title", "Bridge Builder", "rare", "ach:lucena", ""),
+    it("title-flawless", "title", "Flawless", "rare", "ach:perfect-session", ""),
+    it("title-on-fire", "title", "On Fire", "rare", "ach:streak", ""),
+];
+fn item(id: &str) -> Option<&'static Item> { CATALOG.iter().find(|i| i.id == id) }
 
 #[derive(Clone, Serialize, Deserialize)]
 struct Quest { id: String, target: u32, base: u32, progress: u32, done: Option<u64> }
@@ -53,6 +94,11 @@ pub struct Rewards {
     daily: Period,
     weekly: Period,
     log: Vec<Value>,
+    #[serde(default)]
+    owned: BTreeSet<String>,
+    /// Equipped item per kind (pieces, board, title); a missing kind uses its default.
+    #[serde(default)]
+    equipped: BTreeMap<String, String>,
 }
 /// XP facts the quests read: today's XP and goal, the last 30 days (xp_status history), and the kind counters.
 pub struct Facts<'a> { pub status: &'a Value, pub kinds: &'a BTreeMap<String, u32> }
@@ -81,6 +127,7 @@ impl Rewards {
     pub fn pay_achievements(&mut self, clock: &Clock, tiers: &[(String, &str, &str)]) -> u32 {
         let mut total = 0;
         for (key, rarity, name) in tiers { if self.paid.insert(key.clone()) { let g = tier_gems(rarity); total += g; self.credit(clock, g, format!("Achievement: {name}")); } }
+        for i in CATALOG { if let Some(a) = i.source.strip_prefix("ach:") && tiers.iter().any(|t| t.0.split(':').next() == Some(a)) { self.owned.insert(i.id.into()); } }
         total
     }
     fn value(m: Measure, f: &Facts, days: std::ops::RangeInclusive<i64>, today: i64) -> u32 {
@@ -130,13 +177,50 @@ impl Rewards {
         }
         lines
     }
-    /// Opens the oldest chest: its gems (random within the chest's range).
+    /// Opens the oldest chest: its gems (random within the chest's range) and maybe an unowned shop/chest cosmetic up to its rarity.
     pub fn open_chest(&mut self, clock: &Clock) -> Result<Value> {
         if self.chests.is_empty() { bail!("No chest to open"); }
-        let c = self.chests.remove(0); let (lo, hi) = chest_range(&c.kind);
-        let gems = lo + (mix(clock.now_ms ^ c.at) % (hi - lo + 1) as u64) as u32;
+        let c = self.chests.remove(0); let (lo, hi) = chest_range(&c.kind); let r = mix(clock.now_ms ^ c.at);
+        let gems = lo + (r % (hi - lo + 1) as u64) as u32;
         self.credit(clock, gems, format!("{} chest", c.kind));
-        Ok(json!({"kind": c.kind, "from": c.from, "gems": gems, "balance": self.gems}))
+        let pool: Vec<&Item> = CATALOG.iter().filter(|i| matches!(i.source, "shop" | "chest") && rank(i.rarity) <= rank(&c.kind) && !self.owned.contains(i.id)).collect();
+        let drop = (mix(r) % 100 < chest_drop(&c.kind) && !pool.is_empty()).then(|| pool[(mix(r ^ 1) % pool.len() as u64) as usize]);
+        if let Some(i) = drop { self.owned.insert(i.id.into()); }
+        Ok(json!({"kind": c.kind, "from": c.from, "gems": gems, "balance": self.gems, "item": drop.map(|i| self.item_json(i, clock))}))
+    }
+    fn owns(&self, i: &Item) -> bool { i.source == "default" || self.owned.contains(i.id) }
+    fn equipped_id(&self, kind: &str) -> &str {
+        self.equipped.get(kind).map(String::as_str).filter(|id| item(id).is_some()).unwrap_or(match kind { "pieces" => "pieces-glyph", "board" => "board-desktop", _ => "title-none" })
+    }
+    /// Today's shop: SHOP_SIZE unowned shop items, the same all day.
+    fn shop(&self, clock: &Clock) -> Vec<&'static Item> {
+        let mut c: Vec<(u64, &Item)> = CATALOG.iter().filter(|i| i.source == "shop" && !self.owned.contains(i.id)).map(|i| (mix(clock.today() as u64 ^ i.id.bytes().fold(0, |h, b| mix(h ^ u64::from(b)))), i)).collect();
+        c.sort_by_key(|x| x.0); c.into_iter().take(SHOP_SIZE).map(|x| x.1).collect()
+    }
+    fn item_json(&self, i: &Item, clock: &Clock) -> Value {
+        let how = match i.source { "default" => "Default".to_owned(), "shop" => "Shop rotation".to_owned(), "chest" => "Chest drop only".to_owned(), s => format!("Achievement: {}", s.trim_start_matches("ach:")) };
+        json!({"id": i.id, "kind": i.kind, "name": i.name, "rarity": i.rarity, "price": price(i.rarity), "owned": self.owns(i), "equipped": self.equipped_id(i.kind) == i.id,
+            "in_shop": self.shop(clock).iter().any(|s| s.id == i.id), "how": how, "colors": i.data, "set": i.id.strip_prefix("pieces-").unwrap_or("")})
+    }
+    pub fn buy(&mut self, clock: &Clock, id: &str) -> Result<()> {
+        let Some(i) = item(id) else { bail!("Unknown item") };
+        if self.owns(i) { bail!("Already in your collection"); }
+        if !self.shop(clock).iter().any(|s| s.id == id) { bail!("Not in today's shop"); }
+        let cost = price(i.rarity); if self.gems < cost { bail!("Needs {cost} gems; you have {}", self.gems); }
+        self.gems -= cost; self.owned.insert(id.into());
+        self.log.push(json!({"at": clock.now_ms, "gems": -(cost as i64), "why": format!("Bought {}", i.name)})); Ok(())
+    }
+    pub fn equip(&mut self, id: &str) -> Result<()> {
+        let Some(i) = item(id) else { bail!("Unknown item") };
+        if !self.owns(i) { bail!("Not in your collection yet"); }
+        self.equipped.insert(i.kind.into(), id.into()); Ok(())
+    }
+    /// What the boards and headers draw: piece set folder ("" = glyphs), board colours ([] = desktop theme), title.
+    pub fn equipped(&self) -> Value {
+        let (p, b, t) = (item(self.equipped_id("pieces")), item(self.equipped_id("board")), item(self.equipped_id("title")));
+        json!({"pieces": p.and_then(|i| i.id.strip_prefix("pieces-")).filter(|s| *s != "glyph").unwrap_or(""),
+            "board": b.map(|i| i.data.split(',').filter(|c| !c.is_empty()).collect::<Vec<_>>()).unwrap_or_default(),
+            "title": t.filter(|i| i.id != "title-none").map_or("", |i| i.name)})
     }
     pub fn status(&self, clock: &Clock) -> Value {
         let today = clock.today();
@@ -148,7 +232,8 @@ impl Rewards {
         };
         json!({"gems": self.gems, "earned": self.earned, "chests": self.chests.iter().map(|c| json!({"kind": c.kind, "from": c.from})).collect::<Vec<_>>(),
             "daily": list(&self.daily, DAILY, today), "weekly": list(&self.weekly, WEEKLY, week(today) * 7 + 3), "log": self.log.iter().rev().take(10).collect::<Vec<_>>(),
-            "rewards": {"daily": DAILY_GEMS, "weekly": WEEKLY_GEMS}})
+            "rewards": {"daily": DAILY_GEMS, "weekly": WEEKLY_GEMS}, "equipped": self.equipped(),
+            "items": CATALOG.iter().map(|i| self.item_json(i, clock)).collect::<Vec<_>>(), "shop": self.shop(clock).iter().map(|i| i.id).collect::<Vec<_>>()})
     }
 }
 
@@ -202,5 +287,32 @@ mod tests {
             let (lo, hi) = chest_range(kind); assert!((lo..=hi).contains(&g), "{kind}: {g}");
         }
         assert_eq!(r.status(&c)["chests"].as_array().unwrap().len(), 0);
+    }
+    #[test]
+    fn shop_buy_equip_and_achievement_titles() {
+        let mut r = fresh(); let c = clock(20_000);
+        assert_eq!(r.equipped(), json!({"pieces": "", "board": [], "title": ""}), "defaults: glyphs, desktop colours, no title");
+        let shop = r.shop(&c); assert_eq!(shop.len(), SHOP_SIZE); assert!(shop.iter().all(|i| i.source == "shop"));
+        assert_eq!(r.shop(&c).iter().map(|i| i.id).collect::<Vec<_>>(), shop.iter().map(|i| i.id).collect::<Vec<_>>(), "same all day");
+        let first = shop[0];
+        assert!(r.buy(&c, first.id).unwrap_err().to_string().starts_with("Needs"));
+        r.gems = 1000; r.buy(&c, first.id).unwrap(); assert_eq!(r.gems, 1000 - price(first.rarity));
+        assert!(r.buy(&c, first.id).is_err(), "owned"); assert!(!r.shop(&c).iter().any(|i| i.id == first.id), "leaves the shop");
+        assert!(r.buy(&c, "pieces-fantasy").is_err(), "chest-only item is never sold");
+        r.equip(first.id).unwrap(); assert!(r.equip("pieces-fantasy").is_err());
+        r.owned.insert("pieces-cburnett".into()); r.equip("pieces-cburnett").unwrap(); r.owned.insert("board-zurich".into()); r.equip("board-zurich").unwrap();
+        assert_eq!((r.equipped()["pieces"].clone(), r.equipped()["board"].clone()), (json!("cburnett"), json!(["#ecdcb3", "#7b6a4c"])));
+        r.pay_achievements(&c, &[("mate-smothered:0".into(), "rare", "Smothered")]); r.equip("title-smother-artist").unwrap();
+        assert_eq!(r.equipped()["title"], "Smother Artist");
+    }
+    #[test]
+    fn chest_drops_stay_within_rarity_and_never_repeat() {
+        let mut r = fresh(); let mut got = BTreeSet::new();
+        for n in 0..400u64 {
+            r.chests.push(Chest { kind: "common".into(), from: "t".into(), at: n });
+            if let Some(id) = r.open_chest(&Clock::fixed(n * 7919, 0)).unwrap()["item"]["id"].as_str() { assert!(got.insert(id.to_owned()), "repeat {id}"); assert_eq!(item(id).unwrap().rarity, "common"); }
+        }
+        let commons = CATALOG.iter().filter(|i| matches!(i.source, "shop" | "chest") && i.rarity == "common").count();
+        assert_eq!(got.len(), commons, "400 common chests eventually drop every common item, once");
     }
 }
