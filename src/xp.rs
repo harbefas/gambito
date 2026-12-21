@@ -100,6 +100,9 @@ pub struct Ledger {
     last_sync: u64,
     sync_status: String,
     puzzle_status: String,
+    /// Times each kind was earned (achievements count perfect lessons, units… from it); seeded from `recent` for older ledgers.
+    #[serde(default)]
+    kinds: BTreeMap<String, u32>,
 }
 /// Lichess activity fetched outside the lock: (id, speed, at) games and (id, at) solved puzzles.
 #[derive(Default)]
@@ -113,6 +116,7 @@ impl Ledger {
         if !path.exists() { return Ok(Self::fresh(clock)); }
         let l: Self = serde_json::from_slice(&std::fs::read(path)?).map_err(|e| anyhow::anyhow!("Invalid xp file; kept for recovery: {e}"))?;
         if l.version != 1 { bail!("Unsupported xp version"); }
+        let mut l = l; if l.kinds.is_empty() { for e in &l.recent { *l.kinds.entry(e.kind.clone()).or_default() += 1; } }
         Ok(l)
     }
     fn fresh(clock: &Clock) -> Self { Self { version: 1, since: clock.day_start_ms(clock.today()), level: "regular".into(), goals: vec![(clock.today(), DEFAULT_GOAL)], ..Self::default() } }
@@ -121,6 +125,7 @@ impl Ledger {
         let tmp = path.with_extension("tmp"); std::fs::write(&tmp, serde_json::to_vec(self)?)?; std::fs::rename(tmp, path)?; Ok(())
     }
     fn goal_on(&self, day: i64) -> u32 { self.goals.iter().rev().find(|g| g.0 <= day).or(self.goals.first()).map(|g| g.1).unwrap_or(DEFAULT_GOAL) }
+    pub fn kinds(&self) -> &BTreeMap<String, u32> { &self.kinds }
     pub fn today_xp(&self, clock: &Clock) -> u32 { self.days.get(&clock.today()).copied().unwrap_or(0) }
     pub fn set_goal(&mut self, clock: &Clock, level: &str) -> Result<()> {
         let Some(xp) = goal_xp(level) else { bail!("Goal must be casual, regular or intense") };
@@ -140,7 +145,7 @@ impl Ledger {
     pub fn award(&mut self, clock: &Clock, at: u64, kind: &str, xp: u32, key: Option<String>) -> u32 {
         if xp == 0 { return 0; }
         if let Some(k) = key && !self.seen.insert(k) { return 0; }
-        *self.days.entry(clock.day(at)).or_default() += xp;
+        *self.days.entry(clock.day(at)).or_default() += xp; *self.kinds.entry(kind.into()).or_default() += 1;
         self.recent.push(Ev { at, kind: kind.into(), xp }); let n = self.recent.len(); if n > 200 { self.recent.drain(..n - 200); }
         xp
     }

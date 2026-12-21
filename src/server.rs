@@ -41,6 +41,8 @@ pub struct App {
     modes: Mutex<crate::modes::Training>,
     xp: Mutex<crate::xp::Ledger>,
     xp_sync: Mutex<()>,
+    ach: Mutex<crate::ach::Book>,
+    ach_sync: Mutex<()>,
     api: RwLock<Option<Api>>,
     tx: broadcast::Sender<Value>,
     streams: Mutex<BTreeMap<String, JoinHandle<()>>>,
@@ -896,10 +898,11 @@ impl App {
     async fn command(self: &Arc<Self>, req: Value, progress: tokio::sync::watch::Sender<Option<Value>>) -> Result<Value> {
         let cmd = req["cmd"].as_str().unwrap_or("").to_owned();
         if cmd.starts_with("xp_") || cmd.starts_with("quick_") { return self.xp_command(&cmd, &req).await; }
+        if cmd.starts_with("ach_") { return self.ach_command(&cmd).await; }
         let mut reply = self.command_inner(req.clone(), progress).await?;
         if reply.is_object() {
             let clock = crate::xp::Clock::system(); let mut x = self.xp.lock().await;
-            if let Some(summary) = x.reward(&clock, &req, &reply) { let _ = x.save(&crate::data_dir().join("xp.json")); reply["xp"] = summary; }
+            if let Some(summary) = x.reward(&clock, &req, &reply) { let _ = x.save(&crate::data_dir().join("xp.json")); reply["xp"] = summary; self.ach_refresh(&x).await; }
         }
         Ok(reply)
     }
@@ -929,7 +932,7 @@ impl App {
                 let mut x = self.xp.lock().await; let before = x.today_xp(&clock);
                 let perfect = correct == total && total >= 8;
                 let gained = x.award(&clock, clock.now_ms, "session", 5, None) + if perfect { x.award(&clock, clock.now_ms, "perfect", 10, None) } else { 0 };
-                self.xp_save(&x).await;
+                self.xp_save(&x).await; self.ach_refresh(&x).await;
                 Ok(json!({"xp": x.brief(&clock, gained, before), "perfect": perfect, "bonus": gained, "status": x.status(&clock)}))
             }
             _ => bail!("Unknown xp command"),
@@ -944,6 +947,37 @@ impl App {
         let result = crate::xp::fetch(&api, &user, g, p).await;
         let clock = crate::xp::Clock::system(); let mut x = self.xp.lock().await;
         match result { Ok(f) => { x.apply(&clock, f); self.xp_save(&x).await; Ok(()) } Err(e) => { x.sync_failed(&clock, &format!("{e:#}")); self.xp_save(&x).await; Err(e) } }
+    }
+    /// Re-reads the XP facts into the achievements (xp lock held by the caller: order is always xp, then ach) and announces new tiers.
+    async fn ach_refresh(&self, x: &crate::xp::Ledger) {
+        let clock = crate::xp::Clock::system(); let mut a = self.ach.lock().await;
+        a.absorb_xp(&x.status(&clock), x.kinds()); self.ach_announce(&mut a, &clock);
+    }
+    fn ach_announce(&self, a: &mut crate::ach::Book, clock: &crate::xp::Clock) {
+        let fresh = a.check(clock); let _ = a.save(&crate::data_dir().join("achievements.json"));
+        if let Some(text) = crate::ach::announce(&fresh) { notify("", "Achievement unlocked".into(), text); }
+    }
+    async fn ach_command(&self, cmd: &str) -> Result<Value> {
+        match cmd {
+            "ach_status" => { let x = self.xp.lock().await; self.ach_refresh(&x).await; }
+            "ach_seen" => { let mut a = self.ach.lock().await; a.mark_viewed(); let _ = a.save(&crate::data_dir().join("achievements.json")); }
+            "ach_sync" => self.ach_sync().await?,
+            _ => bail!("Unknown achievements command"),
+        }
+        Ok(self.ach.lock().await.status())
+    }
+    /// Scans real Lichess games (whole history, a few hundred per run) and rating peaks; one sync at a time.
+    async fn ach_sync(&self) -> Result<()> {
+        let Ok(_one) = self.ach_sync.try_lock() else { return Ok(()) };
+        let user = self.state.lock().await.account.as_ref().and_then(|a| a["username"].as_str().map(str::to_owned));
+        let (Some(api), Some(user)) = (self.api.read().await.clone(), user) else { bail!("Sign in to Lichess to sync achievements") };
+        let since = self.ach.lock().await.sync_pointer();
+        let result = crate::ach::fetch(&api, &user, since).await;
+        let clock = crate::xp::Clock::system(); let x = self.xp.lock().await; let mut a = self.ach.lock().await;
+        match result {
+            Ok(f) => { a.apply(&clock, f); a.absorb_xp(&x.status(&clock), x.kinds()); self.ach_announce(&mut a, &clock); Ok(()) }
+            Err(e) => { a.sync_failed(&clock, &format!("{e:#}")); let _ = a.save(&crate::data_dir().join("achievements.json")); Err(e) }
+        }
     }
     async fn command_inner(
         self: &Arc<Self>,
@@ -2464,6 +2498,8 @@ pub async fn run() -> Result<()> {
         modes: Mutex::new(crate::modes::Training::load(&crate::data_dir().join("modes.json"))?),
         xp: Mutex::new({ let path = crate::data_dir().join("xp.json"); let l = crate::xp::Ledger::load(&path, &crate::xp::Clock::system())?; if !path.exists() { let _ = l.save(&path); } l }),
         xp_sync: Mutex::new(()),
+        ach: Mutex::new(crate::ach::Book::load(&crate::data_dir().join("achievements.json"))?),
+        ach_sync: Mutex::new(()),
         api: RwLock::new(None),
         tx,
         streams: Mutex::new(BTreeMap::new()),
@@ -2504,7 +2540,7 @@ pub async fn run() -> Result<()> {
     let a = app.clone();
     tokio::spawn(async move {
         tokio::time::sleep(Duration::from_secs(20)).await;
-        loop { let _ = a.xp_sync().await; tokio::time::sleep(Duration::from_secs(900)).await; }
+        loop { let _ = a.xp_sync().await; let _ = a.ach_sync().await; tokio::time::sleep(Duration::from_secs(900)).await; }
     });
     // Daily goal reminder (off by default; xp_reminder turns it on).
     let a = app.clone();
