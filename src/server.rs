@@ -896,6 +896,26 @@ impl App {
         }
     }
 
+    /// Course replies marked with the tactics the user keeps missing in real games (unfixed mistakes, by concept theme):
+    /// "missed" on path lessons, concept rows and the concept page, and "weak" (most missed first) on the course.
+    async fn mark_missed(&self, cmd: &str, mut v: Value) -> Value {
+        let themes = self.training.lock().await.weak_themes();
+        if themes.is_empty() { return v; }
+        let missed: BTreeMap<String, (String, u32)> = self.course.themed().into_iter().filter_map(|(id, name, t)| themes.get(&t).map(|n| (id, (name, *n)))).collect();
+        let count = |ids: &Value| ids.as_array().into_iter().flatten().filter_map(|i| missed.get(i.as_str()?)).map(|x| x.1).max().unwrap_or(0);
+        match cmd {
+            "course_get" => {
+                for s in v["course"]["stages"].as_array_mut().into_iter().flatten() { for u in s["units"].as_array_mut().into_iter().flatten() { for l in u["lessons"].as_array_mut().into_iter().flatten() {
+                    let n = count(&l["concepts"]); if n > 0 { l["missed"] = json!(n); }
+                } } }
+                let mut weak: Vec<Value> = missed.iter().map(|(id, (name, n))| json!({"id":id,"name":name,"missed":n})).collect();
+                weak.sort_by_key(|w| std::cmp::Reverse(w["missed"].as_u64())); v["course"]["weak"] = json!(weak);
+            }
+            "concept_list" => for c in v["concepts"].as_array_mut().into_iter().flatten() { if let Some((_, n)) = c["id"].as_str().and_then(|id| missed.get(id)) { c["missed"] = json!(n); } },
+            _ => if let Some((_, n)) = v["concept"]["id"].as_str().and_then(|id| missed.get(id)) { v["missed"] = json!(n); },
+        }
+        v
+    }
     /// Finished games the user played (and solved puzzles), for the training log.
     async fn finished_games(&self) -> Vec<Game> {
         self.state.lock().await.games.values().filter(|g| !g.analysis && !matches!(g.status.as_str(), "started" | "created")).cloned().collect()
@@ -1039,7 +1059,8 @@ impl App {
                 self.course.handle(&req).await
             }
             cmd if cmd.starts_with("ref_") || cmd.starts_with("note_") || cmd.starts_with("book_") => self.course.handle(&req).await,
-            "course_list" | "course_get" | "course_review" | "course_season_seen" | "concept_list" | "concept_get" | "lesson_start" | "lesson_finish" => self.course.handle(&req).await,
+            "course_get" | "concept_list" | "concept_get" => { let v = self.course.handle(&req).await?; Ok(self.mark_missed(req["cmd"].as_str().unwrap_or(""), v).await) }
+            "course_list" | "course_review" | "course_season_seen" | "lesson_start" | "lesson_finish" => self.course.handle(&req).await,
             // A drill step is judged by the drills engine, never by the client: the daemon injects the session's outcome.
             "lesson_answer" => {
                 let mut req = req.clone();

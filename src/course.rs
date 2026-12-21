@@ -503,6 +503,10 @@ impl Courses {
         let mut v: Vec<(&String, u64)> = p.concepts.iter().filter(|(id, c)| c.cracked(now) && self.lib.concepts.contains_key(*id)).map(|(id, c)| (id, c.due)).collect();
         v.sort_by_key(|x| x.1); v.into_iter().map(|x| x.0.clone()).collect()
     }
+    /// (id, name, theme) of the concepts that have a Lichess puzzle theme.
+    pub fn themed(&self) -> Vec<(String, String, String)> {
+        self.lib.concepts.values().filter(|c| !c.theme.is_empty()).map(|c| (c.id.clone(), c.name.clone(), c.theme.clone())).collect()
+    }
     /// Quick-session items from the concepts due for review.
     pub async fn due_positions(&self, n: usize, now: u64) -> Vec<Value> {
         let p = self.progress.lock().await; self.lib.due_positions(&self.due_concepts(&p, now), n, now)

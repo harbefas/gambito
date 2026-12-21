@@ -215,6 +215,15 @@ impl Store {
         if m.level < 3 { m.due = now + OWN_INTERVALS[m.level as usize] * DAY + if ok { 0 } else { DAY }; }
         Ok(json!({"id": id, "level": m.level, "fixed": was < 3 && m.level == 3, "correct": ok}))
     }
+    /// Motifs of the tactical mistakes not fixed yet (missed, or else allowed), by count.
+    pub fn weak_themes(&self) -> BTreeMap<String, u32> {
+        let mut by = BTreeMap::new();
+        for m in self.mistakes.iter().filter(|m| m.level < 3) {
+            let theme = if m.motif.is_empty() { &m.allowed } else { &m.motif };
+            if !theme.is_empty() { *by.entry(theme.clone()).or_default() += 1; }
+        }
+        by
+    }
     /// Missed motifs in the user's games: (theme, count, fixed), most frequent first.
     pub fn motifs(&self) -> Value {
         let mut by: BTreeMap<&str, (u32, u32)> = BTreeMap::new();
@@ -410,6 +419,7 @@ mod tests {
         s.absorb(vec![allowed]); let q = s.quick_own(5, 0);
         assert_eq!((q[0]["side"].as_str(), q[0]["answer"].as_str(), q[0]["mistake"].as_str()), (Some("black"), Some("b5c3"), Some("h:20")));
         assert!(q[0]["title"].as_str().unwrap().contains("you played Ke2?, find the fork it allowed"));
+        assert_eq!(s.weak_themes(), BTreeMap::from([("fork".to_owned(), 1)]), "the fixed fork no longer counts, the allowed one does");
     }
     #[test]
     fn tags_stats_and_tests() {

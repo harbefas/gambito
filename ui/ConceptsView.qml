@@ -167,7 +167,7 @@ ColumnLayout {
                 text: header ? modelData.title : modelData.title || modelData.name }
             Text { anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } color: root.app.muted; font.pixelSize: 12
                 text: header ? "" : root.mode === "course" ? (modelData.completed ? "✓ " + modelData.best + "% · " : "") + (root.tierNames[modelData.tier] ? root.tierNames[modelData.tier] + " · " : modelData.checkpoint ? "Checkpoint · " : "") + modelData.steps + " steps"
-                    : (root.areaNames[modelData.area] || modelData.area) + " · stage " + modelData.stage + " · " + modelData.examples + " ex · " + root.pct(modelData) }
+                    : (modelData.missed ? "missed " + modelData.missed + "× in your games · " : "") + (root.areaNames[modelData.area] || modelData.area) + " · stage " + modelData.stage + " · " + modelData.examples + " ex · " + root.pct(modelData) }
             MouseArea { anchors.fill: parent; enabled: !header; onClicked: { root.index = index; root.focusScope.forceActiveFocus(); root.enter(); } }
         }
     }
@@ -214,6 +214,8 @@ ColumnLayout {
             Layout.preferredWidth: 380; Layout.maximumWidth: 380; Layout.fillHeight: true; spacing: 8
             Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: root.app.muted; font.pixelSize: 12
                 text: root.detail ? (root.areaNames[root.detail.concept.area] || root.detail.concept.area) + " · stage " + root.detail.concept.stage + " · attempts " + root.detail.progress.attempts + ", correct " + root.detail.progress.correct + " · mastery " + root.detail.progress.mastery + "/5" + (root.detail.progress.cracked ? " (cracked, due for review)" : "") : "" }
+            Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; visible: !!root.detail && !!root.detail.missed; color: root.app.danger; font.pixelSize: 13
+                text: root.detail && root.detail.missed ? "You missed this " + root.detail.missed + "× in your own games. Those positions come back in quick sessions (e) until you find them three times in a row." : "" }
             Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: root.app.fg; font.pixelSize: 14; text: root.detail ? root.detail.concept.definition : "" }
             Text { Layout.fillWidth: true; visible: !!root.example; color: root.app.fg; font { pixelSize: 13; weight: Font.DemiBold }
                 text: root.example ? "Example " + (root.exIdx + 1) + " of " + root.detail.concept.examples.length + (root.example.caption ? " · " + root.example.caption : "") : "" }

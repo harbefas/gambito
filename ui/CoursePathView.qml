@@ -34,7 +34,7 @@ Item {
                 out.push({kind: "unit", unit: u});
                 for (const l of u.lessons) {
                     const off = Math.round(Math.sin(i * 0.95) * amp); i++;
-                    out.push({kind: "node", stage: s.id, id: l.id, title: l.title, state: l.state, tier: l.tier, checkpoint: l.checkpoint, testout: l.testout, mastery: l.mastery, cracked: l.cracked, concepts: l.concepts, best: l.best, steps: l.steps, off: off, prev: prev});
+                    out.push({kind: "node", stage: s.id, id: l.id, title: l.title, state: l.state, tier: l.tier, checkpoint: l.checkpoint, testout: l.testout, mastery: l.mastery, cracked: l.cracked, concepts: l.concepts, best: l.best, steps: l.steps, missed: l.missed || 0, off: off, prev: prev});
                     prev = off;
                 }
             }
@@ -51,6 +51,13 @@ Item {
         let i = index;
         do { i += d; } while (i >= 0 && i < rows.length && rows[i].kind !== "node");
         if (i >= 0 && i < rows.length) { index = i; list.positionViewAtIndex(index, ListView.Contain); }
+    }
+    // The open lesson on the concept missed most often in your games (unfixed mistakes).
+    function goWeak() {
+        let best = -1;
+        rows.forEach((r, i) => { if (r.kind === "node" && r.missed && r.state !== "locked" && (best < 0 || r.missed > rows[best].missed)) best = i; });
+        if (best < 0) { notice = course && course.weak && course.weak.length ? "The lessons on " + course.weak[0].name + " are still locked." : "No tactic from your games to work on."; return; }
+        notice = ""; index = best; list.positionViewAtIndex(best, ListView.Center);
     }
     function goCurrent() { if (course && course.current) { const i = rows.findIndex(r => r.kind === "node" && r.id === course.current.lesson); if (i >= 0) { index = i; list.positionViewAtIndex(i, ListView.Center); } } }
     function enter() {
@@ -71,6 +78,7 @@ Item {
         if (enter) { root.enter(); return true; }
         if (key === "r") { review(); return true; }
         if (key === "c") { goCurrent(); return true; }
+        if (key === "w") { goWeak(); return true; }
         return false;
     }
 
@@ -130,14 +138,14 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 Text { width: parent.width; horizontalAlignment: parent.alignRight ? Text.AlignLeft : Text.AlignRight; elide: Text.ElideRight; color: row.kind === "node" && modelData.state === "locked" ? root.app.muted : root.app.fg; font.pixelSize: 13; text: row.kind === "node" ? modelData.title : "" }
                 Text { width: parent.width; horizontalAlignment: parent.alignRight ? Text.AlignLeft : Text.AlignRight; elide: Text.ElideRight; color: row.kind === "node" && modelData.state === "cracked" ? root.app.danger : root.app.muted; font.pixelSize: 11
-                    text: row.kind !== "node" ? "" : modelData.state === "cracked" ? "Cracked · review (r)" : modelData.checkpoint || !modelData.concepts.length || modelData.state === "locked" ? root.kindName(modelData) : root.kindName(modelData) + " " + root.dots(modelData.mastery) }
+                    text: row.kind !== "node" ? "" : modelData.state === "cracked" ? "Cracked · review (r)" : modelData.checkpoint || !modelData.concepts.length || modelData.state === "locked" ? root.kindName(modelData) : root.kindName(modelData) + " " + root.dots(modelData.mastery) + (modelData.missed ? " · missed " + modelData.missed + "× in your games" : "") }
             }
             // Stage exam placeholder
             Rectangle {
                 visible: row.kind === "boss"; width: 44; height: 44; radius: 22; x: list.width / 2 - 22; y: 10; color: root.app.panel; border.width: 1; border.color: root.app.line; opacity: 0.6
                 Text { anchors.centerIn: parent; color: root.app.muted; font.pixelSize: 18; text: "♛" }
             }
-            Text { visible: row.kind === "boss"; anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 52 } color: root.app.muted; font.pixelSize: 11; text: "Season exam · coming soon" }
+            Text { visible: row.kind === "boss"; anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 52 } color: root.app.muted; font.pixelSize: 11; text: "Stage boss · Drills, b" }
 
             MouseArea { anchors.fill: parent; enabled: row.kind === "node"; onClicked: { root.index = row.index; root.focusScope.forceActiveFocus(); root.enter(); } }
         }
@@ -146,7 +154,7 @@ Item {
         id: footer
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 34; wrapMode: Text.WordWrap; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
         color: root.notice ? root.app.danger : root.app.muted; font.pixelSize: 12
-        text: root.notice || (root.node ? root.node.title + " · " + root.kindName(root.node) + " · " + root.node.state + (root.node.best ? " · best " + root.node.best + "%" : "") + "   Enter start · r review · c current · i stage · N note · j/k move" : "")
+        text: root.notice || (root.node ? root.node.title + " · " + root.kindName(root.node) + " · " + root.node.state + (root.node.best ? " · best " + root.node.best + "%" : "") + "   Enter start · r review · c current" + (root.course && root.course.weak && root.course.weak.length ? " · w your weak spot (" + root.course.weak[0].name + ")" : "") + " · i stage · N note · j/k move" : "")
     }
 
     // Season unlock screen
