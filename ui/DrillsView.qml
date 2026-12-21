@@ -21,7 +21,7 @@ Item {
     property int origin: -1
     property string error: ""
     readonly property bool narrow: width < 820
-    readonly property var list: mode === "sets" ? sets : mode === "bots" ? (bots ? bots.bots : []) : drills
+    readonly property var list: mode === "sets" ? sets : mode === "bots" ? (bots ? bots.bots.concat(bots.bosses) : []) : drills
     readonly property bool done: !!session && session.status === "done"
 
     function send(cmd, data) { error = ""; return app.send(cmd, data || {}); }
@@ -127,10 +127,10 @@ Item {
                         Column { anchors { fill: parent; margins: 10 } spacing: 4
                             opacity: root.mode === "bots" && !modelData.unlocked ? 0.5 : 1
                             Text { width: parent.width; elide: Text.ElideRight; color: root.app.fg; font.weight: Font.DemiBold
-                                text: root.mode === "bots" ? (modelData.unlocked ? "" : "🔒 ") + modelData.name + " · " + (modelData.estimate ? "≈" : "") + modelData.rating + (modelData.won ? "  ✓" : "") : modelData.title }
+                                text: root.mode === "bots" ? (modelData.unlocked ? "" : "🔒 ") + (modelData.boss ? "👑 " : "") + modelData.name + " · " + (modelData.estimate ? "≈" : "") + modelData.rating + (modelData.won ? "  ✓" : "") : modelData.title }
                             Text { width: parent.width; elide: Text.ElideRight; color: root.mode === "sets" || root.mode === "bots" ? root.app.muted : root.statusColor(modelData.status); font.pixelSize: 11
                                 text: root.mode === "sets" ? modelData.total + " drills · " + modelData.mastered + " mastered · " + modelData.failed + " failed · " + modelData.new + " new"
-                                    : root.mode === "bots" ? modelData.style + (modelData.won + modelData.drawn + modelData.lost ? " · " + modelData.won + "W " + modelData.drawn + "D " + modelData.lost + "L" : "")
+                                    : root.mode === "bots" ? modelData.style + (modelData.side ? " · you play " + modelData.side : "") + (modelData.won + modelData.drawn + modelData.lost ? " · " + modelData.won + "W " + modelData.drawn + "D " + modelData.lost + "L" : "")
                                     : modelData.status + " · " + modelData.goal + " as " + modelData.side + (modelData.moves ? " · " + modelData.moves + " moves" : "") + (modelData.source ? " · " + modelData.source : "") }
                         }
                         MouseArea { anchors.fill: parent; onClicked: { root.index = index; root.focusScope.forceActiveFocus(); if (root.mode === "sets") root.openSet(modelData.id); else if (root.mode === "bots") root.startBot(modelData); else root.start(modelData.id); } }
@@ -169,7 +169,9 @@ Item {
                 theme: root.app; Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: root.narrow ? 0 : 340
                 ColumnLayout { anchors { fill: parent; margins: 16 } spacing: 10
                     Text { Layout.fillWidth: true; wrapMode: Text.Wrap; color: root.app.fg; font { pixelSize: 15; weight: Font.DemiBold }
-                        text: !root.session ? "" : root.session.bot ? "Beat " + root.session.title : root.session.goal === "win" ? "Goal: win" : root.session.goal === "draw" ? "Goal: hold the draw" : "Sparring" + (root.session.elo ? " · engine " + root.session.elo : "") }
+                        text: !root.session ? "" : root.session.bot ? (root.session.famous ? root.session.title : "Beat " + root.session.title) : root.session.goal === "win" ? "Goal: win" : root.session.goal === "draw" ? "Goal: hold the draw" : "Sparring" + (root.session.elo ? " · engine " + root.session.elo : "") }
+                    Text { Layout.fillWidth: true; wrapMode: Text.Wrap; visible: !!root.session && !!root.session.famous; color: root.session && root.session.left_book ? root.app.danger : root.app.muted; font.pixelSize: 12
+                        text: root.session && root.session.left_book ? "You left the historical line: the engine defends now. Still win it." : "Play the winner's moves; the bot answers as in the real game." }
                     Text { visible: !!root.session && !!root.session.limit; color: root.app.muted; font.pixelSize: 13; text: root.session && root.session.limit ? root.session.moves_left + " of " + root.session.limit + " moves left" : "" }
                     Text { visible: !!root.session && root.session.eval_label !== undefined && root.session.eval_label !== null; color: root.app.muted; font.pixelSize: 12; text: root.session && root.session.eval_label ? "Engine eval for you: " + root.session.eval_label : "" }
                     Text { objectName: "drillThinking"; visible: root.busy && !root.done; color: root.app.accent; font.pixelSize: 13; text: "Stockfish is thinking…" }
@@ -182,7 +184,7 @@ Item {
                         border.color: outcome === "success" ? root.app.winColor : outcome === "fail" ? root.app.danger : root.app.accent
                         Column { id: banner; anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 } spacing: 3
                             Text { text: root.session && root.session.bot ? (parent.parent.outcome === "success" ? "You won" : "Not this time") : parent.parent.outcome === "success" ? "Solved" : parent.parent.outcome === "fail" ? "Not this time" : "Game over"; color: root.app.fg; font { pixelSize: 16; weight: Font.DemiBold } }
-                            Text { width: parent.width; wrapMode: Text.Wrap; color: root.app.muted; font.pixelSize: 12; text: (root.done && root.session.result ? root.session.result.reason : "") + (root.done && root.session.first_win ? " · first win, the next bot is unlocked" : "") }
+                            Text { width: parent.width; wrapMode: Text.Wrap; color: root.app.muted; font.pixelSize: 12; text: (root.done && root.session.result ? root.session.result.reason : "") + (root.done && root.session.first_win ? (root.session.boss ? " · boss defeated for the first time" : " · first win, the next bot is unlocked") : "") }
                         }
                     }
                     Item { Layout.fillHeight: true }

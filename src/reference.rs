@@ -75,13 +75,15 @@ impl Reference {
 // ---- Exit exam -------------------------------------------------------------------------------------------------------------------------------
 /// What the daemon found out about the player for the auto items.
 #[derive(Default)]
-pub struct Facts { pub areas: BTreeMap<String, (u64, u64)>, pub sets: Vec<(String, u64, u64)>, pub history: Value, pub perfs: Value, pub today: i64 }
+pub struct Facts { pub areas: BTreeMap<String, (u64, u64)>, pub sets: Vec<(String, u64, u64)>, pub history: Value, pub perfs: Value, pub today: i64, pub bots: BTreeMap<String, u64> }
 impl Facts {
-    /// `v`: {areas: train_progress.areas, sets: drill_sets.sets, history: rating-history, perfs: account perfs, today: days since 1970-01-01}
+    /// `v`: {areas: train_progress.areas, sets: drill_sets.sets, history: rating-history, perfs: account perfs, today: days since 1970-01-01,
+    /// bots: drill_bots.record ({id: [won, drawn, lost]})}
     pub fn from(v: &Value) -> Self {
         let areas = v["areas"].as_object().into_iter().flatten().map(|(k, a)| (k.clone(), (a["correct"].as_u64().unwrap_or(0), a["total"].as_u64().unwrap_or(0)))).collect();
         let sets = v["sets"].as_array().into_iter().flatten().map(|s| (s["title"].as_str().unwrap_or("").to_owned(), s["total"].as_u64().unwrap_or(0), s["mastered"].as_u64().unwrap_or(0))).collect();
-        Self { areas, sets, history: v["history"].clone(), perfs: v["perfs"].clone(), today: v["today"].as_i64().unwrap_or(0) }
+        let bots = v["bots"].as_object().into_iter().flatten().map(|(k, r)| (k.clone(), r[0].as_u64().unwrap_or(0))).collect();
+        Self { areas, sets, history: v["history"].clone(), perfs: v["perfs"].clone(), today: v["today"].as_i64().unwrap_or(0), bots }
     }
 }
 /// Days since 1970-01-01 of a civil date (month 1-12).
@@ -131,6 +133,11 @@ pub fn eval_item(a: &Auto, stage: &StageRef, levels: &BTreeMap<String, u8>, f: &
             let sets: Vec<&(String, u64, u64)> = f.sets.iter().filter(|s| a.terms.iter().any(|t| s.0.to_lowercase().contains(t))).collect();
             if sets.is_empty() { return (None, format!("No drill set imported (looking for: {})", a.terms.join(", "))); }
             (Some(sets.iter().all(|s| s.1 > 0 && s.2 == s.1)), sets.iter().map(|s| format!("{} {}/{}", s.0, s.2, s.1)).collect::<Vec<_>>().join(", "))
+        }
+        "boss" => {
+            let won = a.terms.iter().any(|id| f.bots.get(id).is_some_and(|w| *w > 0));
+            let names: Vec<&str> = a.terms.iter().filter_map(|id| crate::bots::get(id).map(|b| b.name)).collect();
+            (Some(won), format!("{} {}", names.join(", "), if won { "beaten" } else { "not beaten yet (drills: b)" }))
         }
         "concepts" => {
             let known: Vec<&String> = stage.concepts.iter().filter(|c| levels.contains_key(*c)).collect();
@@ -207,7 +214,7 @@ impl Refs {
         let exam: Vec<Value> = s.exam.iter().map(|e| {
             let key = format!("{}:{}", s.id, e.id);
             let (ok, detail) = e.auto.as_ref().map_or((None, String::new()), |a| eval_item(a, s, &ctx.levels, f));
-            let auto = e.auto.as_ref().is_some_and(|a| ["test", "rating", "drills", "concepts"].contains(&a.kind.as_str()));
+            let auto = e.auto.as_ref().is_some_and(|a| ["test", "rating", "drills", "concepts", "boss"].contains(&a.kind.as_str()));
             let checked = st.exam.get(&key).copied().unwrap_or(false);
             json!({"id":e.id,"text":e.text,"auto":auto,"ok":ok,"detail":detail,"checked":checked,"done":if auto && ok.is_some() { ok == Some(true) } else { checked }})
         }).collect();
@@ -303,6 +310,10 @@ mod tests {
         let f = Facts::from(&json!({"areas":{"tactics":{"correct":8,"total":10},"endgame":{"correct":6,"total":10}},"sets":[{"title":"Classic endgames","total":5,"mastered":5},{"title":"Silman 1-2","total":16,"mastered":15}]}));
         let st = stage(); let lv = BTreeMap::from([("a".to_owned(), 3u8), ("b".to_owned(), 1)]);
         let (ok, d) = eval_item(&auto("test"), &st, &lv, &f); assert_eq!(ok, Some(false)); assert!(d.contains("endgame 60%"));
+        let boss = Auto { kind: "boss".into(), terms: vec!["boss-1".into()], ..Default::default() };
+        assert_eq!(eval_item(&boss, &st, &lv, &f).0, Some(false));
+        let won = Facts::from(&json!({"bots":{"boss-1":[1,0,2]}}));
+        let (ok, d) = eval_item(&boss, &st, &lv, &won); assert_eq!(ok, Some(true)); assert!(d.contains("The Gatekeeper beaten"));
         let mut hi = Facts::from(&json!({"areas":{"tactics":{"correct":8,"total":10},"endgame":{"correct":7,"total":10}}})); hi.sets = f.sets.clone();
         assert_eq!(eval_item(&auto("test"), &st, &lv, &hi).0, Some(true));
         assert_eq!(eval_item(&auto("test"), &st, &lv, &Facts::default()).0, None, "no test taken yet");

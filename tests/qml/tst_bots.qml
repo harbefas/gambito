@@ -47,7 +47,9 @@ Item {
     readonly property var ladder: ({beaten: 1, total: 3, bots: [
         {id: "pip", name: "Pip", rating: 800, estimate: true, style: "Still learning.", won: 1, drawn: 0, lost: 2, unlocked: true},
         {id: "rosa", name: "Rosa", rating: 1000, estimate: true, style: "Loves a quick mate.", won: 0, drawn: 0, lost: 0, unlocked: true},
-        {id: "fabio", name: "Fabio", rating: 1200, estimate: true, style: "Coffeehouse Italian.", won: 0, drawn: 0, lost: 0, unlocked: false}]})
+        {id: "fabio", name: "Fabio", rating: 1200, estimate: true, style: "Coffeehouse Italian.", won: 0, drawn: 0, lost: 0, unlocked: false}],
+        bosses: [{id: "boss-1", name: "The Gatekeeper", rating: 1200, estimate: false, style: "Stage 1 boss.", won: 0, drawn: 0, lost: 0, unlocked: true, boss: true, stage: "1", side: ""},
+            {id: "opera", name: "Opera Game (1858)", rating: 2200, estimate: false, style: "Be Morphy.", won: 0, drawn: 0, lost: 0, unlocked: true, boss: true, stage: "", side: "white"}]})
 
     TestCase {
         name: "Bots"
@@ -68,7 +70,7 @@ Item {
             compare(view.mode, "bots"); compare(stub.drillsStart, "");
             verify(last("drill_bots") !== null);
             stub.replied("drill_bots", host.ladder, "");
-            compare(view.list.length, 3);
+            compare(view.list.length, 5);
             compare(view.index, 1, "starts on the first unlocked bot not yet beaten");
             wait(50); shot("bots-ladder");
 
@@ -84,6 +86,11 @@ Item {
             compare(view.mode, "play");
             wait(100); shot("bots-won");
             key("y"); compare(last("drill_start").bot, "rosa");
+
+            view.leave(); view.index = 4; key("", Qt.Key_Return); compare(last("drill_start").bot, "opera");
+            stub.replied("drill_start", {session: "s2", bot: "opera", boss: true, famous: true, left_book: true, title: "Opera Game (1858)", goal: "win", side: "white", status: "playing", turn: "user", legal: ["e2e4"],
+                fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", sans: [], result: null, first_win: false}, "");
+            wait(100); shot("bots-opera");
 
             stub.sent = []; view.leave();
             compare(view.mode, "bots"); verify(last("drill_close") !== null); verify(last("drill_bots") !== null);

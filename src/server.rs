@@ -164,12 +164,13 @@ impl App {
         let reviews = self.studies.lock().await.review_times();
         let areas = self.training.lock().await.handle(&json!({"cmd": "train_progress"}), &games, &reviews).map(|v| v["areas"].clone()).unwrap_or(Value::Null);
         let sets = self.drills.handle(&json!({"cmd": "drill_sets"})).await.map(|v| v["sets"].clone()).unwrap_or(Value::Null);
+        let bots = self.drills.handle(&json!({"cmd": "drill_bots"})).await.map(|v| v["record"].clone()).unwrap_or(Value::Null);
         let history = match Self::username(&*self.state.lock().await) {
             Ok(user) => tokio::time::timeout(Duration::from_secs(5), self.cached_get(&format!("/api/user/{user}/rating-history"))).await.ok().and_then(|r| r.ok()).unwrap_or(Value::Null),
             Err(_) => Value::Null,
         };
         let perfs = tokio::time::timeout(Duration::from_secs(5), self.cached_get("/api/account")).await.ok().and_then(|r| r.ok()).map_or(Value::Null, |a| a["perfs"].clone());
-        json!({"areas": areas, "sets": sets, "history": history, "perfs": perfs, "today": crate::xp::Clock::system().now_ms / 86_400_000})
+        json!({"areas": areas, "sets": sets, "bots": bots, "history": history, "perfs": perfs, "today": crate::xp::Clock::system().now_ms / 86_400_000})
     }
 
     async fn cached_get(&self, path: &str) -> Result<Value> {

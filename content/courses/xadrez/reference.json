@@ -132,6 +132,16 @@
       "kind": "concepts",
       "min": 2
      }
+    },
+    {
+     "id": "boss",
+     "text": "Vencer o chefe da etapa, The Gatekeeper (Treinos → b).",
+     "auto": {
+      "kind": "boss",
+      "match": [
+       "boss-1"
+      ]
+     }
     }
    ]
   },
@@ -251,6 +261,16 @@
      "auto": {
       "kind": "concepts",
       "min": 2
+     }
+    },
+    {
+     "id": "boss",
+     "text": "Vencer o chefe da etapa, The Tactician (Treinos → b).",
+     "auto": {
+      "kind": "boss",
+      "match": [
+       "boss-2"
+      ]
      }
     }
    ]
@@ -417,6 +437,16 @@
       "kind": "concepts",
       "min": 2
      }
+    },
+    {
+     "id": "boss",
+     "text": "Vencer o chefe da etapa, The Strategist (Treinos → b).",
+     "auto": {
+      "kind": "boss",
+      "match": [
+       "boss-3"
+      ]
+     }
     }
    ]
   },
@@ -522,6 +552,16 @@
       "kind": "concepts",
       "min": 2
      }
+    },
+    {
+     "id": "boss",
+     "text": "Vencer o chefe da etapa, The Calculator (Treinos → b).",
+     "auto": {
+      "kind": "boss",
+      "match": [
+       "boss-4"
+      ]
+     }
     }
    ]
   },
@@ -572,6 +612,16 @@
     {
      "id": "e1",
      "text": "Título de FM/IM (normas e rating FIDE)."
+    },
+    {
+     "id": "boss",
+     "text": "Vencer o chefe da etapa, The Master (Treinos → b).",
+     "auto": {
+      "kind": "boss",
+      "match": [
+       "boss-5"
+      ]
+     }
     }
    ]
   },
@@ -590,6 +640,16 @@
     {
      "id": "e1",
      "text": "O título."
+    },
+    {
+     "id": "boss",
+     "text": "Vencer o chefe da etapa, The Champion (Treinos → b).",
+     "auto": {
+      "kind": "boss",
+      "match": [
+       "boss-6"
+      ]
+     }
     }
    ]
   }

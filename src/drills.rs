@@ -184,7 +184,7 @@ struct Session {
     id: String, set: Option<String>, drill: Option<String>, title: String, goal: String, user: Color, start_fen: String,
     moves: Vec<String>, sans: Vec<String>, user_moves: u32, limit: Option<u32>, elo: Option<u32>, skill: Option<u32>,
     started_with_pawns: bool, eval: Option<i64>, result: Option<Verdict>, engine: Option<Stockfish>,
-    bot: Option<String>, book: Vec<String>, first_win: bool,
+    bot: Option<String>, book: Vec<String>, first_win: bool, left_book: bool,
 }
 impl Session {
     fn position(&self) -> Result<Chess> {
@@ -217,7 +217,7 @@ impl Session {
         Ok(json!({"session":self.id,"set":self.set,"drill":self.drill,"title":self.title,"goal":self.goal,"side":color_name(self.user),"fen":fen_of(&pos),"start_fen":self.start_fen,
             "moves":self.moves,"sans":self.sans,"user_moves":self.user_moves,"limit":self.limit,"moves_left":self.limit.map(|l| l.saturating_sub(self.user_moves)),
             "elo":self.elo,"skill":self.skill,"eval":self.eval,"eval_label":self.eval.map(pawns),"status":if self.result.is_some() {"done"} else {"playing"},
-            "turn":if user_turn {"user"} else {"engine"},"legal":legal,"result":result,"bot":self.bot,"first_win":self.first_win}))
+            "turn":if user_turn {"user"} else {"engine"},"legal":legal,"result":result,"bot":self.bot,"boss":self.bot.as_deref().is_some_and(crate::bots::is_boss),"famous":self.bot.as_deref().and_then(crate::bots::get).is_some_and(|b| !b.side.is_empty()),"left_book":self.left_book,"first_win":self.first_win}))
     }
     /// Engine reply after the user's move (or the engine's opening move). Judges the position it finds and the one it leaves.
     async fn engine_turn(&mut self, judge_user_move: bool) -> Result<()> {
@@ -227,6 +227,7 @@ impl Session {
             if let Some(t) = terminal(&self.position()?, self.repetitions()?) { self.finish(judge_terminal(&self.goal, self.user, t)); }
             return Ok(());
         }
+        self.left_book |= !self.book.is_empty();
         let (best, score) = self.engine.as_mut().context("Session has ended")?.search(&self.start_fen, &self.moves).await?;
         self.eval = score.map(|s| -s);
         if judge_user_move {
@@ -305,7 +306,7 @@ impl Drills {
         let text = |k: &str| req[k].as_str().unwrap_or("");
         match text("cmd") {
             "drill_sets" => Ok(json!({"sets":self.store.lock().await.sets.iter().map(Set::summary).collect::<Vec<_>>()})),
-            "drill_bots" => { let s = self.store.lock().await; Ok(crate::bots::ladder(|id| s.bots.get(id).copied().unwrap_or_default())) }
+            "drill_bots" => { let s = self.store.lock().await; let mut v = crate::bots::ladder(|id| s.bots.get(id).copied().unwrap_or_default()); v["record"] = json!(s.bots); Ok(v) }
             "drill_set" => {
                 let s = self.store.lock().await;
                 let set = s.sets.iter().find(|x| x.id == text("set")).context("Drill set not found")?;
@@ -395,7 +396,7 @@ impl Drills {
         let (set, d) = match (drill, bot) {
             (Some((set, d)), _) => (Some(set), d),
             (None, Some(b)) => {
-                let side = match text("side") { "white" | "black" => text("side").to_owned(), _ => if now_ms().is_multiple_of(2) { "white".into() } else { "black".into() } };
+                let side = match if b.side.is_empty() { text("side") } else { b.side } { "white" | "black" => if b.side.is_empty() { text("side").to_owned() } else { b.side.to_owned() }, _ => if now_ms().is_multiple_of(2) { "white".into() } else { "black".into() } };
                 (None, Drill { id: String::new(), title: b.name.into(), source: String::new(), fen: fen_of(&Chess::default()), side, goal: "win".into(), moves: None, elo: b.elo, attempts: vec![] })
             }
             (None, None) => {
@@ -420,7 +421,7 @@ impl Drills {
         };
         let mut s = Session { id: String::new(), set, drill: (!d.id.is_empty()).then(|| d.id.clone()), title: d.title.clone(), goal: d.goal.clone(), user, start_fen: d.fen.clone(), moves: vec![], sans: vec![], user_moves: 0,
             limit: number("moves").or(d.moves), elo, skill, started_with_pawns: pos.board().pawns().any(), eval: None, result: None, engine: Some(Stockfish::spawn(elo, skill, depth).await?),
-            bot: bot.map(|b| b.id.to_owned()), book, first_win: false };
+            bot: bot.map(|b| b.id.to_owned()), book, first_win: false, left_book: false };
         {
             let mut n = self.serial.lock().await; *n += 1; s.id = format!("drill-session-{}", *n);
         }
