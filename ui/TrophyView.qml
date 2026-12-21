@@ -2,7 +2,8 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// Trophy case: achievements from real Lichess games, ratings and training (ach_status / ach_sync / ach_seen).
+// Trophy case: achievements from real Lichess games, ratings and training (ach_status / ach_sync / ach_seen),
+// with the daily/weekly quests, gems and chests on top (quest_status / quest_open).
 // Tiers just reached play an unlock animation once; opening the page marks them as seen. Loaded only while shown.
 ColumnLayout {
     id: root
@@ -14,6 +15,8 @@ ColumnLayout {
     property var ach: null
     property string group: ""
     property bool syncing: false
+    property var quests: null
+    property var opened: null              // last chest opened, for the reveal overlay
     readonly property var groups: [["", "All"], ["games", "Games"], ["mates", "Mates"], ["endgames", "Endgames"], ["rating", "Rating"], ["training", "Training"], ["course", "Course"]]
     readonly property var items: ach ? ach.items.filter(i => !group || i.group === group) : []
     readonly property var medalColors: ({bronze: "#c07a3a", silver: "#aab4bd", gold: "#e0b52a", platinum: "#7fc8c8", diamond: "#8fb4ff", master: "#c58fff", legend: "#ff7a7a"})
@@ -21,6 +24,7 @@ ColumnLayout {
 
     function send(cmd, data) { return app.send(cmd, data || {}); }
     function sync() { if (syncing) return; syncing = true; send("ach_sync"); }
+    function openChest() { if (quests && quests.chests.length) send("quest_open"); }
     function progress(i) {
         if (i.next === null || i.next === undefined) return 1;
         const prev = i.tier > 0 ? i.tiers[i.tier - 1] : 0;
@@ -31,24 +35,28 @@ ColumnLayout {
     Connections {
         target: root.app
         function onReplied(cmd, d, error) {
-            if (!cmd.startsWith("ach_")) return;
+            if (!cmd.startsWith("ach_") && !cmd.startsWith("quest_")) return;
             if (cmd === "ach_sync") root.syncing = false;
             if (error) { root.app.tell(error, true); return; }
-            if (cmd !== "ach_seen") root.ach = d;
+            if (cmd === "quest_status") root.quests = d;
+            else if (cmd === "quest_open") { root.quests = d.status; root.opened = d; revealTimer.restart(); }
+            else if (cmd !== "ach_seen") { root.ach = d; if (cmd === "ach_sync") root.send("quest_status"); }
         }
     }
     // Lets the unlock animations play before the new tiers count as seen.
     Timer { id: seenTimer; interval: 2500; onTriggered: root.send("ach_seen") }
+    Timer { id: revealTimer; interval: 2800; onTriggered: root.opened = null }
     Component.onCompleted: {
         app.viewKeys = (key, event) => {
             const n = Number(key);
             if (n >= 1 && n <= root.groups.length) { root.group = root.groups[n - 1][0]; return true; }
             if (key === "s") { root.sync(); return true; }
+            if (key === "o") { root.openChest(); return true; }
             if (key === "j" || event.key === Qt.Key_Down) { grid.flick(0, -900); return true; }
             if (key === "k" || event.key === Qt.Key_Up) { grid.flick(0, 900); return true; }
             return false;
         };
-        send("ach_status"); seenTimer.start();
+        send("ach_status"); send("quest_status"); seenTimer.start();
     }
     Component.onDestruction: if (app.viewKeys) app.viewKeys = null
 
@@ -59,6 +67,46 @@ ColumnLayout {
         primaryLabel: root.syncing ? "Syncing…" : "Sync Lichess"; primaryHint: "s"
         onPrimaryRequested: root.sync()
         onBackRequested: root.app.navigateBack()
+    }
+    // Quests and wallet
+    RowLayout {
+        objectName: "questStrip"
+        Layout.fillWidth: true; spacing: 10; visible: !!root.quests
+        Repeater {
+            model: root.quests ? [["Daily", root.quests.daily, root.quests.rewards.daily, "common"], ["Weekly", root.quests.weekly, root.quests.rewards.weekly, "rare"]] : []
+            Rectangle {
+                required property var modelData
+                Layout.fillWidth: true; Layout.preferredHeight: 108; radius: 12; color: root.app.panel; border.width: 1; border.color: root.app.line
+                ColumnLayout {
+                    anchors { fill: parent; margins: 10 } spacing: 4
+                    Text { color: root.app.fg; font { pixelSize: 13; weight: Font.DemiBold } Layout.fillWidth: true; elide: Text.ElideRight
+                        text: modelData[0] + " quests · " + modelData[2] + " 💎 each" + (modelData[1].chest_given ? " · chest earned" : " · all for a " + modelData[3] + " chest") }
+                    Repeater {
+                        model: modelData[1].quests
+                        RowLayout {
+                            required property var modelData
+                            Layout.fillWidth: true; spacing: 8
+                            Text { text: modelData.done ? "✔" : "○"; color: modelData.done ? root.app.winColor : root.app.muted; font.pixelSize: 12 }
+                            Text { text: modelData.title; color: modelData.done ? root.app.muted : root.app.fg; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight }
+                            Rectangle { Layout.preferredWidth: 70; height: 5; radius: 2.5; color: root.app.line
+                                Rectangle { height: parent.height; radius: 2.5; color: modelData.done ? root.app.winColor : root.app.accent; width: parent.width * Math.min(1, modelData.progress / Math.max(1, modelData.target))
+                                    Behavior on width { NumberAnimation { duration: 600; easing.type: Easing.OutCubic } } } }
+                            Text { text: modelData.progress + "/" + modelData.target; color: root.app.muted; font.pixelSize: 10; Layout.preferredWidth: 44; horizontalAlignment: Text.AlignRight }
+                        }
+                    }
+                    Item { Layout.fillHeight: true }
+                }
+            }
+        }
+        Rectangle {
+            Layout.preferredWidth: 170; Layout.preferredHeight: 108; radius: 12; color: root.app.panel; border.width: 1; border.color: root.app.line
+            ColumnLayout {
+                anchors { fill: parent; margins: 10 } spacing: 6
+                Text { color: root.app.fg; font { pixelSize: 22; weight: Font.DemiBold } text: "💎 " + (root.quests ? root.quests.gems : 0) }
+                Text { color: root.app.muted; font.pixelSize: 11; text: root.quests && root.quests.chests.length ? "🎁 " + root.quests.chests.length + " chest" + (root.quests.chests.length > 1 ? "s" : "") + " to open" : "No chests yet" }
+                ActionButton { theme: root.app; compact: true; kind: "primary"; visible: !!root.quests && root.quests.chests.length > 0; label: "Open chest"; hint: "o"; onClicked: root.openChest() }
+            }
+        }
     }
     RowLayout {
         spacing: 6
@@ -117,6 +165,19 @@ ColumnLayout {
                     }
                 }
             }
+        }
+    }
+    // Chest reveal
+    Rectangle {
+        parent: root.parent; z: 10; visible: !!root.opened
+        anchors.centerIn: parent; width: 300; height: 150; radius: 16; color: root.app.raised; border.width: 2; border.color: root.app.accent
+        scale: visible ? 1 : 0.5; Behavior on scale { NumberAnimation { duration: 320; easing.type: Easing.OutBack } }
+        Column {
+            anchors.centerIn: parent; spacing: 6
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: "🎁"; font.pixelSize: 40 }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; color: root.app.fg; font { pixelSize: 18; weight: Font.DemiBold }
+                text: root.opened ? root.opened.kind.charAt(0).toUpperCase() + root.opened.kind.slice(1) + " chest · +" + root.opened.gems + " 💎" : "" }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; color: root.app.muted; font.pixelSize: 11; text: root.opened ? root.opened.from : "" }
         }
     }
 }

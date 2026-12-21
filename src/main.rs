@@ -8,6 +8,7 @@ mod lichess;
 mod server;
 mod study;
 mod modes;
+mod quests;
 mod reference;
 mod training;
 mod update;

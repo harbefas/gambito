@@ -43,6 +43,7 @@ pub struct App {
     xp_sync: Mutex<()>,
     ach: Mutex<crate::ach::Book>,
     ach_sync: Mutex<()>,
+    rewards: Mutex<crate::quests::Rewards>,
     api: RwLock<Option<Api>>,
     tx: broadcast::Sender<Value>,
     streams: Mutex<BTreeMap<String, JoinHandle<()>>>,
@@ -898,7 +899,7 @@ impl App {
     async fn command(self: &Arc<Self>, req: Value, progress: tokio::sync::watch::Sender<Option<Value>>) -> Result<Value> {
         let cmd = req["cmd"].as_str().unwrap_or("").to_owned();
         if cmd.starts_with("xp_") || cmd.starts_with("quick_") { return self.xp_command(&cmd, &req).await; }
-        if cmd.starts_with("ach_") { return self.ach_command(&cmd).await; }
+        if cmd.starts_with("ach_") || cmd.starts_with("quest_") { return self.ach_command(&cmd).await; }
         let mut reply = self.command_inner(req.clone(), progress).await?;
         if reply.is_object() {
             let clock = crate::xp::Clock::system(); let mut x = self.xp.lock().await;
@@ -951,14 +952,23 @@ impl App {
     /// Re-reads the XP facts into the achievements (xp lock held by the caller: order is always xp, then ach) and announces new tiers.
     async fn ach_refresh(&self, x: &crate::xp::Ledger) {
         let clock = crate::xp::Clock::system(); let mut a = self.ach.lock().await;
-        a.absorb_xp(&x.status(&clock), x.kinds()); self.ach_announce(&mut a, &clock);
+        a.absorb_xp(&x.status(&clock), x.kinds()); self.ach_announce(&mut a, &clock, &x).await;
     }
-    fn ach_announce(&self, a: &mut crate::ach::Book, clock: &crate::xp::Clock) {
+    /// New achievement tiers, their gems, and quest progress (locks held: xp, ach; takes rewards last).
+    async fn ach_announce(&self, a: &mut crate::ach::Book, clock: &crate::xp::Clock, x: &crate::xp::Ledger) {
         let fresh = a.check(clock); let _ = a.save(&crate::data_dir().join("achievements.json"));
         if let Some(text) = crate::ach::announce(&fresh) { notify("", "Achievement unlocked".into(), text); }
+        let mut r = self.rewards.lock().await; let status = x.status(clock);
+        r.pay_achievements(clock, &a.tiers());
+        let lines = r.refresh(clock, &crate::quests::Facts { status: &status, kinds: x.kinds() });
+        if !lines.is_empty() { notify("", "Quests".into(), lines.join("\n")); }
+        let _ = r.save(&crate::data_dir().join("quests.json"));
     }
     async fn ach_command(&self, cmd: &str) -> Result<Value> {
+        let clock = crate::xp::Clock::system();
         match cmd {
+            "quest_status" => { let x = self.xp.lock().await; self.ach_refresh(&x).await; return Ok(self.rewards.lock().await.status(&clock)); }
+            "quest_open" => { let mut r = self.rewards.lock().await; let mut got = r.open_chest(&clock)?; let _ = r.save(&crate::data_dir().join("quests.json")); got["status"] = r.status(&clock); return Ok(got); }
             "ach_status" => { let x = self.xp.lock().await; self.ach_refresh(&x).await; }
             "ach_seen" => { let mut a = self.ach.lock().await; a.mark_viewed(); let _ = a.save(&crate::data_dir().join("achievements.json")); }
             "ach_sync" => self.ach_sync().await?,
@@ -979,7 +989,7 @@ impl App {
         {
             let x = self.xp.lock().await; let mut a = self.ach.lock().await;
             match result {
-                Ok(f) => { a.apply(&clock, f); a.absorb_xp(&x.status(&clock), x.kinds()); self.ach_announce(&mut a, &clock); }
+                Ok(f) => { a.apply(&clock, f); a.absorb_xp(&x.status(&clock), x.kinds()); self.ach_announce(&mut a, &clock, &x).await; }
                 Err(e) => { a.sync_failed(&clock, &format!("{e:#}")); let _ = a.save(&crate::data_dir().join("achievements.json")); return Err(e); }
             }
         }
@@ -987,7 +997,7 @@ impl App {
         let engine = crate::engine::Engine::default(); let mut results = vec![];
         for p in &batch { match crate::ach::analyse(&engine, p).await { Some(keys) => results.push((p.id.clone(), keys)), None => break } }
         let x = self.xp.lock().await; let mut a = self.ach.lock().await;
-        a.analysed(results); a.absorb_xp(&x.status(&clock), x.kinds()); self.ach_announce(&mut a, &clock);
+        a.analysed(results); a.absorb_xp(&x.status(&clock), x.kinds()); self.ach_announce(&mut a, &clock, &x).await;
         Ok(())
     }
     async fn command_inner(
@@ -2511,6 +2521,7 @@ pub async fn run() -> Result<()> {
         xp_sync: Mutex::new(()),
         ach: Mutex::new(crate::ach::Book::load(&crate::data_dir().join("achievements.json"))?),
         ach_sync: Mutex::new(()),
+        rewards: Mutex::new(crate::quests::Rewards::load(&crate::data_dir().join("quests.json"))?),
         api: RwLock::new(None),
         tx,
         streams: Mutex::new(BTreeMap::new()),

@@ -249,6 +249,10 @@ impl Book {
         }
         fresh
     }
+    /// Every tier reached: ("id:tier", rarity, name), for the gem rewards.
+    pub fn tiers(&self) -> Vec<(String, &'static str, &'static str)> {
+        DEFS.iter().flat_map(|d| (0..self.unlocked.get(d.id).map_or(0, Vec::len)).map(move |i| (format!("{}:{i}", d.id), d.rarity, d.name))).collect()
+    }
     pub fn mark_viewed(&mut self) { for (id, t) in &self.unlocked { for i in 0..t.len() { self.viewed.insert(format!("{id}:{i}")); } } }
     pub fn status(&self) -> Value {
         let items: Vec<Value> = DEFS.iter().map(|def| {
