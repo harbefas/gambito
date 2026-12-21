@@ -42,7 +42,10 @@ pub fn reward(req: &Value, r: &Value) -> Vec<(&'static str, u32)> {
         "lesson_finish" if yes(&r["review"]) => { out.push(("course-review", 5)); for _ in r["mastered"].as_array().into_iter().flatten() { out.push(("mastered", 20)); } }
         "lesson_finish" if yes(&r["replay"]) => out.push(("lesson-replay", 2)),
         "lesson_finish" => { out.push(("lesson", 10)); if yes(&r["perfect"]) { out.push(("lesson-perfect", 10)); } if !r["unit_completed"].is_null() { out.push(("unit", 25)); } }
-        "drill_move" | "drill_resign" => match r["result"]["outcome"].as_str() { Some("success") => out.push(("drill", 12)), Some(_) => out.push(("drill", 3)), None => {} },
+        "drill_move" | "drill_resign" => {
+            match r["result"]["outcome"].as_str() { Some("success") => out.push(("drill", 12)), Some(_) => out.push(("drill", 3)), None => {} }
+            if yes(&r["first_win"]) { out.push(("bot", 30)); }
+        }
         _ => {}
     }
     out
@@ -326,6 +329,7 @@ mod tests {
         assert_eq!(reward(&json!({"cmd":"course_review"}), &json!({"mastered":true})), vec![("mastered", 20)]);
         assert_eq!(reward(&json!({"cmd":"course_review"}), &json!({"mastered":false})), vec![]);
         assert_eq!(reward(&json!({"cmd":"drill_move"}), &json!({"result":{"outcome":"success"}})), vec![("drill", 12)]);
+        assert_eq!(reward(&json!({"cmd":"drill_move"}), &json!({"result":{"outcome":"success"},"first_win":true})), vec![("drill", 12), ("bot", 30)]);
         assert_eq!(reward(&json!({"cmd":"train_wp_answer"}), &json!({"solved":true,"finished":{}})), vec![("puzzle", 5), ("cycle", 10)]);
         let c = clock(100); let mut l = Ledger::fresh(&c);
         let f = || Fetched { games: vec![("g1".into(), Some("rapid".into()), c.now_ms)], puzzles: vec![("p1".into(), c.now_ms)], ..Fetched::default() };

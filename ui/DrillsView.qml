@@ -2,24 +2,26 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// Play-out drills and sparring against local Stockfish: sets, a set's drills, then the board.
+// Play-out drills, sparring and the bot ladder against local Stockfish: sets (or bots), a set's drills, then the board.
 Item {
     id: root
     objectName: "drillsView"
     required property var app
     required property Item focusScope
     anchors.fill: parent
-    property string mode: "sets"   // sets | set | play
+    property string mode: "sets"   // sets | set | bots | play
     property var sets: []
     property var setData: null
     property var drills: []
     property var session: null
+    property var bots: null
+    property string botSide: "random"
     property bool busy: false
     property int index: 0
     property int origin: -1
     property string error: ""
     readonly property bool narrow: width < 820
-    readonly property var list: mode === "sets" ? sets : drills
+    readonly property var list: mode === "sets" ? sets : mode === "bots" ? (bots ? bots.bots : []) : drills
     readonly property bool done: !!session && session.status === "done"
 
     function send(cmd, data) { error = ""; return app.send(cmd, data || {}); }
@@ -27,11 +29,13 @@ Item {
     function openSet(id) { index = 0; mode = "set"; send("drill_set", {set: id}); }
     function start(id) { busy = true; origin = -1; mode = "play"; send("drill_start", {drill: id}); }
     function startNext() { if (setData && setData.set) send("drill_next", {set: setData.set.id}); }
-    function retry() { if (!session) return; busy = true; origin = -1; if (session.drill) send("drill_start", {drill: session.drill}); else send("drill_start", {fen: session.start_fen, side: session.side, goal: session.goal, moves: session.limit || 0, elo: session.elo || 0, skill: session.skill === null ? undefined : session.skill, title: session.title}); }
+    function openBots() { index = 0; mode = "bots"; send("drill_bots"); }
+    function startBot(b) { if (!b.unlocked) { error = "Beat the previous bot first."; return; } busy = true; origin = -1; mode = "play"; send("drill_start", {bot: b.id, side: botSide}); }
+    function retry() { if (!session) return; busy = true; origin = -1; if (session.bot) send("drill_start", {bot: session.bot, side: session.side}); else if (session.drill) send("drill_start", {drill: session.drill}); else send("drill_start", {fen: session.start_fen, side: session.side, goal: session.goal, moves: session.limit || 0, elo: session.elo || 0, skill: session.skill === null ? undefined : session.skill, title: session.title}); }
     function spar() { busy = true; mode = "play"; const elo = Number(sparElo.text); send("drill_start", {fen: sparFen.text.trim(), goal: "play", elo: elo > 0 ? elo : 0, title: "Sparring"}); }
     function leave() {
-        if (mode === "play") { if (session) app.send("drill_close", {session: session.session, quiet: true}); session = null; busy = false; mode = setData ? "set" : "sets"; send(setData ? "drill_set" : "drill_sets", setData ? {set: setData.set.id} : {}); }
-        else if (mode === "set") { mode = "sets"; index = 0; send("drill_sets"); }
+        if (mode === "play") { const bot = session && session.bot; if (session) app.send("drill_close", {session: session.session, quiet: true}); session = null; busy = false; if (bot) { mode = "bots"; send("drill_bots"); return; } mode = setData ? "set" : "sets"; send(setData ? "drill_set" : "drill_sets", setData ? {set: setData.set.id} : {}); }
+        else if (mode === "set" || mode === "bots") { mode = "sets"; index = 0; send("drill_sets"); }
         else app.view = "";
     }
     function move(notation) { if (busy || !session || session.status !== "playing") return; busy = true; app.send("drill_move", {session: session.session, notation: notation}); }
@@ -47,11 +51,13 @@ Item {
 
     Connections {
         target: root.app
+        function onDrillsStartChanged() { if (root.app.drillsStart === "bots") { root.app.drillsStart = ""; root.openBots(); } }
         function onReplied(cmd, data, failure) {
             if (!cmd.startsWith("drill_")) return;
             root.busy = false;
             if (failure) { root.error = failure; return; }
             if (cmd === "drill_sets") root.sets = data.sets;
+            else if (cmd === "drill_bots") { root.bots = data; if (root.index === 0) root.index = Math.max(0, data.bots.findIndex(b => b.unlocked && !b.won)); }
             else if (cmd === "drill_examples" || cmd === "drill_import") root.app.send("drill_sets", {});
             else if (cmd === "drill_set") { root.setData = data; root.drills = data.drills; const n = data.drills.findIndex(d => d.id === data.next); if (root.index === 0 && n > 0) root.index = n; }
             else if (cmd === "drill_next") { if (data.drill) root.start(data.drill.id); else root.error = "Every drill in this set is mastered."; }
@@ -61,7 +67,8 @@ Item {
         }
     }
     Component.onCompleted: {
-        app.viewKeys = handleKey; send("drill_sets");
+        app.viewKeys = handleKey;
+        if (app.drillsStart === "bots") { app.drillsStart = ""; openBots(); } else send("drill_sets");
         Qt.callLater(function() { root.focusScope.forceActiveFocus(); });
     }
     Component.onDestruction: if (app.viewKeys) app.viewKeys = null
@@ -71,7 +78,9 @@ Item {
             const last = list.length - 1;
             if (key === "j" || event.key === Qt.Key_Down) index = Math.min(Math.max(0, last), index + 1);
             else if (key === "k" || event.key === Qt.Key_Up) index = Math.max(0, index - 1);
-            else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { const x = list[index]; if (!x) return true; if (mode === "sets") openSet(x.id); else start(x.id); }
+            else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { const x = list[index]; if (!x) return true; if (mode === "sets") openSet(x.id); else if (mode === "bots") startBot(x); else start(x.id); }
+            else if (key === "b" && mode === "sets") openBots();
+            else if (key === "c" && mode === "bots") botSide = botSide === "random" ? "white" : botSide === "white" ? "black" : "random";
             else if (key === "n" && mode === "set") startNext();
             else if (key === "e" && mode === "sets") send("drill_examples");
             else if (key === "p" && mode === "sets") spar();
@@ -93,8 +102,9 @@ Item {
         anchors.fill: parent; spacing: 12
         PageHeader {
             theme: root.app
-            title: root.mode === "play" && root.session ? root.session.title : root.mode === "set" && root.setData ? root.setData.set.title : "Drills"
-            subtitle: root.mode === "sets" ? "Play positions out against Stockfish. Failed drills come back first." : root.mode === "set" ? "Enter starts a drill · n starts the next due one." : "You play " + (root.session ? root.session.side : "") + "."
+            title: root.mode === "play" && root.session ? root.session.title : root.mode === "set" && root.setData ? root.setData.set.title : root.mode === "bots" ? "Bot ladder" : "Drills"
+            subtitle: root.mode === "sets" ? "Play positions out against Stockfish. Failed drills come back first. b opens the bot ladder." : root.mode === "set" ? "Enter starts a drill · n starts the next due one."
+                : root.mode === "bots" ? (root.bots ? root.bots.beaten + " of " + root.bots.total + " beaten · " : "") + "beat a bot to unlock the next · c side: " + root.botSide : "You play " + (root.session ? root.session.side : "") + "."
             secondaryLabel: root.mode === "sets" ? "Examples" : ""
             secondaryHint: root.narrow ? "" : "e"
             onBackRequested: root.leave()
@@ -115,12 +125,15 @@ Item {
                         required property var modelData; required property int index
                         width: items.width; height: 62; radius: 10; color: index === root.index ? root.app.raised : "transparent"; border.color: index === root.index ? root.app.accent : root.app.line
                         Column { anchors { fill: parent; margins: 10 } spacing: 4
-                            Text { width: parent.width; elide: Text.ElideRight; text: modelData.title; color: root.app.fg; font.weight: Font.DemiBold }
-                            Text { width: parent.width; elide: Text.ElideRight; color: root.mode === "sets" ? root.app.muted : root.statusColor(modelData.status); font.pixelSize: 11
+                            opacity: root.mode === "bots" && !modelData.unlocked ? 0.5 : 1
+                            Text { width: parent.width; elide: Text.ElideRight; color: root.app.fg; font.weight: Font.DemiBold
+                                text: root.mode === "bots" ? (modelData.unlocked ? "" : "🔒 ") + modelData.name + " · " + (modelData.estimate ? "≈" : "") + modelData.rating + (modelData.won ? "  ✓" : "") : modelData.title }
+                            Text { width: parent.width; elide: Text.ElideRight; color: root.mode === "sets" || root.mode === "bots" ? root.app.muted : root.statusColor(modelData.status); font.pixelSize: 11
                                 text: root.mode === "sets" ? modelData.total + " drills · " + modelData.mastered + " mastered · " + modelData.failed + " failed · " + modelData.new + " new"
+                                    : root.mode === "bots" ? modelData.style + (modelData.won + modelData.drawn + modelData.lost ? " · " + modelData.won + "W " + modelData.drawn + "D " + modelData.lost + "L" : "")
                                     : modelData.status + " · " + modelData.goal + " as " + modelData.side + (modelData.moves ? " · " + modelData.moves + " moves" : "") + (modelData.source ? " · " + modelData.source : "") }
                         }
-                        MouseArea { anchors.fill: parent; onClicked: { root.index = index; root.focusScope.forceActiveFocus(); if (root.mode === "sets") root.openSet(modelData.id); else root.start(modelData.id); } }
+                        MouseArea { anchors.fill: parent; onClicked: { root.index = index; root.focusScope.forceActiveFocus(); if (root.mode === "sets") root.openSet(modelData.id); else if (root.mode === "bots") root.startBot(modelData); else root.start(modelData.id); } }
                     }
                     EmptyState { anchors.centerIn: parent; visible: items.count === 0 && root.mode === "sets"; theme: root.app; title: "No drill sets yet"; detail: "Load the classic endgames or import a PGN with FEN, Goal and Side headers."; action: "Load examples"; onActivated: root.send("drill_examples") }
                 }
@@ -133,6 +146,7 @@ Item {
                     ThemedTextField { id: sparFen; Layout.fillWidth: true; theme: root.app; placeholderText: "FEN (empty: start position)"; Keys.onEscapePressed: { focus = false; root.focusScope.forceActiveFocus(); } }
                     ThemedTextField { id: sparElo; Layout.fillWidth: true; theme: root.app; placeholderText: "Engine Elo, 1320-3190 (empty: full strength)"; Keys.onEscapePressed: { focus = false; root.focusScope.forceActiveFocus(); } }
                     ActionButton { Layout.fillWidth: true; theme: root.app; label: "Spar"; hint: "p"; onClicked: root.spar() }
+                    ActionButton { Layout.fillWidth: true; theme: root.app; label: "Bot ladder"; hint: "b"; onClicked: root.openBots() }
                     Text { Layout.fillWidth: true; wrapMode: Text.Wrap; color: root.app.faint; font.pixelSize: 11; text: "m edits the FEN · j k pick · enter opens · e examples" }
                     Item { Layout.fillHeight: true }
                 }
@@ -155,7 +169,7 @@ Item {
                 theme: root.app; Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: root.narrow ? 0 : 340
                 ColumnLayout { anchors { fill: parent; margins: 16 } spacing: 10
                     Text { Layout.fillWidth: true; wrapMode: Text.Wrap; color: root.app.fg; font { pixelSize: 15; weight: Font.DemiBold }
-                        text: !root.session ? "" : root.session.goal === "win" ? "Goal: win" : root.session.goal === "draw" ? "Goal: hold the draw" : "Sparring" + (root.session.elo ? " · engine " + root.session.elo : "") }
+                        text: !root.session ? "" : root.session.bot ? "Beat " + root.session.title : root.session.goal === "win" ? "Goal: win" : root.session.goal === "draw" ? "Goal: hold the draw" : "Sparring" + (root.session.elo ? " · engine " + root.session.elo : "") }
                     Text { visible: !!root.session && !!root.session.limit; color: root.app.muted; font.pixelSize: 13; text: root.session && root.session.limit ? root.session.moves_left + " of " + root.session.limit + " moves left" : "" }
                     Text { visible: !!root.session && root.session.eval_label !== undefined && root.session.eval_label !== null; color: root.app.muted; font.pixelSize: 12; text: root.session && root.session.eval_label ? "Engine eval for you: " + root.session.eval_label : "" }
                     Text { objectName: "drillThinking"; visible: root.busy && !root.done; color: root.app.accent; font.pixelSize: 13; text: "Stockfish is thinking…" }
@@ -167,8 +181,8 @@ Item {
                         color: root.app.mix(root.app.panel, outcome === "success" ? root.app.winColor : outcome === "fail" ? root.app.danger : root.app.accent, 0.18)
                         border.color: outcome === "success" ? root.app.winColor : outcome === "fail" ? root.app.danger : root.app.accent
                         Column { id: banner; anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 } spacing: 3
-                            Text { text: parent.parent.outcome === "success" ? "Solved" : parent.parent.outcome === "fail" ? "Not this time" : "Game over"; color: root.app.fg; font { pixelSize: 16; weight: Font.DemiBold } }
-                            Text { width: parent.width; wrapMode: Text.Wrap; color: root.app.muted; font.pixelSize: 12; text: root.done && root.session.result ? root.session.result.reason : "" }
+                            Text { text: root.session && root.session.bot ? (parent.parent.outcome === "success" ? "You won" : "Not this time") : parent.parent.outcome === "success" ? "Solved" : parent.parent.outcome === "fail" ? "Not this time" : "Game over"; color: root.app.fg; font { pixelSize: 16; weight: Font.DemiBold } }
+                            Text { width: parent.width; wrapMode: Text.Wrap; color: root.app.muted; font.pixelSize: 12; text: (root.done && root.session.result ? root.session.result.reason : "") + (root.done && root.session.first_win ? " · first win, the next bot is unlocked" : "") }
                         }
                     }
                     Item { Layout.fillHeight: true }

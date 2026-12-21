@@ -33,6 +33,8 @@ Item {
             return r;
         }
         function glyph(p) { return ({k:"♚", q:"♛", r:"♜", b:"♝", n:"♞", p:"♟"})[(p || "").toLowerCase()] || ""; }
+        property var cosmetics: ({pieces: "", board: [], title: ""})
+        function pieceUrl(p) { return ""; }
     }
     FocusScope { id: scope; anchors.fill: parent; focus: true }
     Item { id: holder; width: 1000; height: 640 }

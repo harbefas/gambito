@@ -887,6 +887,10 @@ impl App {
                 if result.is_err() { *studies = before; }
                 result
             }
+            "drill_start" if req["bot"] == "mirror" => {
+                let mut r = req.clone(); r["repertoire"] = json!(self.studies.lock().await.repertoire());
+                self.drills.handle(&r).await
+            }
             _ => self.drills.handle(req).await,
         }
     }

@@ -12,7 +12,7 @@ const WIN_CP: i64 = 600;
 const HOLD_CP: i64 = 100;
 
 #[derive(Clone, Serialize, Deserialize, Default)]
-struct Store { version: u32, next_id: u64, sets: Vec<Set> }
+struct Store { version: u32, next_id: u64, sets: Vec<Set>, #[serde(default)] bots: BTreeMap<String, [u32; 3]> }
 #[derive(Clone, Serialize, Deserialize)]
 struct Set { id: String, title: String, drills: Vec<Drill> }
 #[derive(Clone, Serialize, Deserialize)]
@@ -82,15 +82,15 @@ fn parse_drills(text: &str) -> Result<Vec<(String, Drill)>> {
 
 /// Dedicated UCI process for one session: its strength options are its own, and searches never
 /// queue behind (or cancel) the shared analysis engine in `engine.rs`.
-struct Stockfish { _child: Child, stdin: ChildStdin, lines: Lines<BufReader<ChildStdout>>, movetime: u64 }
+struct Stockfish { _child: Child, stdin: ChildStdin, lines: Lines<BufReader<ChildStdout>>, movetime: u64, depth: Option<u32> }
 impl Stockfish {
-    async fn spawn(elo: Option<u32>, skill: Option<u32>) -> Result<Self> {
+    async fn spawn(elo: Option<u32>, skill: Option<u32>, depth: Option<u32>) -> Result<Self> {
         let program = std::env::var("GAMBITO_STOCKFISH").unwrap_or_else(|_| "stockfish".into());
         let mut child = tokio::process::Command::new(program).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).kill_on_drop(true).spawn().context("Stockfish is not installed (set GAMBITO_STOCKFISH)")?;
         let (stdin, out) = (child.stdin.take().context("no stdin")?, child.stdout.take().context("no stdout")?);
         let limited = elo.is_some() || skill.is_some_and(|s| s < 20);
         let movetime = std::env::var("GAMBITO_DRILL_MOVETIME").ok().and_then(|v| v.parse().ok()).unwrap_or(if limited { 300 } else { 700 });
-        let mut sf = Self { _child: child, stdin, lines: BufReader::new(out).lines(), movetime };
+        let mut sf = Self { _child: child, stdin, lines: BufReader::new(out).lines(), movetime, depth };
         sf.send("uci").await?;
         let (mut elo_range, mut name) = ((1320u32, 3190u32), String::new());
         loop {
@@ -123,7 +123,7 @@ impl Stockfish {
     async fn search(&mut self, start: &str, moves: &[String]) -> Result<(String, Option<i64>)> {
         let fen = if start == "startpos" { "startpos".to_owned() } else { format!("fen {start}") };
         self.send(&format!("position {fen} moves {}", moves.join(" "))).await?;
-        self.send(&format!("go movetime {}", self.movetime)).await?;
+        self.send(&format!("go movetime {}{}", self.movetime, self.depth.map(|d| format!(" depth {d}")).unwrap_or_default())).await?;
         let mut score = None;
         loop {
             let line = self.next().await?;
@@ -184,6 +184,7 @@ struct Session {
     id: String, set: Option<String>, drill: Option<String>, title: String, goal: String, user: Color, start_fen: String,
     moves: Vec<String>, sans: Vec<String>, user_moves: u32, limit: Option<u32>, elo: Option<u32>, skill: Option<u32>,
     started_with_pawns: bool, eval: Option<i64>, result: Option<Verdict>, engine: Option<Stockfish>,
+    bot: Option<String>, book: Vec<String>, first_win: bool,
 }
 impl Session {
     fn position(&self) -> Result<Chess> {
@@ -216,11 +217,16 @@ impl Session {
         Ok(json!({"session":self.id,"set":self.set,"drill":self.drill,"title":self.title,"goal":self.goal,"side":color_name(self.user),"fen":fen_of(&pos),"start_fen":self.start_fen,
             "moves":self.moves,"sans":self.sans,"user_moves":self.user_moves,"limit":self.limit,"moves_left":self.limit.map(|l| l.saturating_sub(self.user_moves)),
             "elo":self.elo,"skill":self.skill,"eval":self.eval,"eval_label":self.eval.map(pawns),"status":if self.result.is_some() {"done"} else {"playing"},
-            "turn":if user_turn {"user"} else {"engine"},"legal":legal,"result":result}))
+            "turn":if user_turn {"user"} else {"engine"},"legal":legal,"result":result,"bot":self.bot,"first_win":self.first_win}))
     }
     /// Engine reply after the user's move (or the engine's opening move). Judges the position it finds and the one it leaves.
     async fn engine_turn(&mut self, judge_user_move: bool) -> Result<()> {
         let pos = self.position()?;
+        if let Some(san) = crate::bots::book_move(self.book.iter().map(String::as_str), &self.sans, now_ms()) && let Ok(m) = parse_move(&pos, &san) {
+            self.push(&m)?;
+            if let Some(t) = terminal(&self.position()?, self.repetitions()?) { self.finish(judge_terminal(&self.goal, self.user, t)); }
+            return Ok(());
+        }
         let (best, score) = self.engine.as_mut().context("Session has ended")?.search(&self.start_fen, &self.moves).await?;
         self.eval = score.map(|s| -s);
         if judge_user_move {
@@ -255,7 +261,7 @@ impl Drills {
             ensure!(s.version == 1, "Unsupported drills version");
             for set in &s.sets { for d in &set.drills { parse_fen(&d.fen)?; } }
             s
-        } else { Store { version: 1, next_id: 1, sets: vec![] } };
+        } else { Store { version: 1, next_id: 1, ..Store::default() } };
         Ok(Self { path, store: Mutex::new(store), sessions: Mutex::new(VecDeque::new()), serial: Mutex::new(0) })
     }
     fn save(&self, s: &Store) -> Result<()> {
@@ -299,6 +305,7 @@ impl Drills {
         let text = |k: &str| req[k].as_str().unwrap_or("");
         match text("cmd") {
             "drill_sets" => Ok(json!({"sets":self.store.lock().await.sets.iter().map(Set::summary).collect::<Vec<_>>()})),
+            "drill_bots" => { let s = self.store.lock().await; Ok(crate::bots::ladder(|id| s.bots.get(id).copied().unwrap_or_default())) }
             "drill_set" => {
                 let s = self.store.lock().await;
                 let set = s.sets.iter().find(|x| x.id == text("set")).context("Drill set not found")?;
@@ -337,7 +344,7 @@ impl Drills {
                 s.push(&uci)?; s.user_moves += 1;
                 let pos = s.position()?;
                 if let Some(t) = terminal(&pos, s.repetitions()?) { let v = judge_terminal(&s.goal.clone(), s.user, t); s.finish(v); } else { s.engine_turn(true).await?; }
-                self.record(&s).await?;
+                self.record(&mut s).await?;
                 s.view()
             }
             "drill_resign" => {
@@ -345,7 +352,7 @@ impl Drills {
                 let mut s = session.lock().await;
                 ensure!(s.result.is_none(), "This drill is already over");
                 let v = if s.goal == "play" { Verdict::Over("session ended".into()) } else { Verdict::Fail("gave up".into()) };
-                s.finish(v); self.record(&s).await?; s.view()
+                s.finish(v); self.record(&mut s).await?; s.view()
             }
             "drill_state" => self.session(text("session")).await?.lock().await.view(),
             "drill_close" => { let mut q = self.sessions.lock().await; let mut keep = VecDeque::new(); for s in q.drain(..) { if s.lock().await.id != text("session") { keep.push_back(s); } } *q = keep; Ok(Value::Null) }
@@ -353,12 +360,19 @@ impl Drills {
         }
     }
 
-    /// Stores the attempt of a drill session that has just ended (once).
-    async fn record(&self, s: &Session) -> Result<()> {
-        let (Some(drill), Some(result)) = (&s.drill, &s.result) else { return Ok(()) };
+    /// Stores the attempt of a drill session, or the result of a bot game, that has just ended (once).
+    async fn record(&self, s: &mut Session) -> Result<()> {
+        let Some(result) = &s.result else { return Ok(()) };
         let success = match result { Verdict::Success(_) => true, Verdict::Fail(_) => false, _ => return Ok(()) };
         let reason = match result { Verdict::Success(r) | Verdict::Fail(r) => r.clone(), _ => String::new() };
         let mut store = self.store.lock().await;
+        if let Some(bot) = &s.bot {
+            let r = store.bots.entry(bot.clone()).or_default();
+            s.first_win = success && r[0] == 0;
+            r[if success { 0 } else if reason.starts_with("only a draw") { 1 } else { 2 }] += 1;
+            return self.save(&store);
+        }
+        let Some(drill) = &s.drill else { return Ok(()) };
         let Some(d) = store.sets.iter_mut().flat_map(|x| x.drills.iter_mut()).find(|d| &d.id == drill) else { return Ok(()) };
         d.attempts.push(Attempt { at: now_ms(), success, moves: s.user_moves, reason });
         if d.attempts.len() > 50 { d.attempts.remove(0); }
@@ -372,9 +386,19 @@ impl Drills {
             let s = self.store.lock().await;
             Some(s.sets.iter().flat_map(|x| x.drills.iter().map(move |d| (x.id.clone(), d))).find(|(_, d)| d.id == text("drill")).map(|(set, d)| (set, d.clone())).context("Drill not found")?)
         } else { None };
-        let (set, d) = match drill {
-            Some((set, d)) => (Some(set), d),
-            None => {
+        let bot = if text("bot").is_empty() { None } else {
+            let b = crate::bots::get(text("bot")).context("Unknown bot")?;
+            let s = self.store.lock().await;
+            ensure!(crate::bots::unlocked(b.id, |id| s.bots.get(id).copied().unwrap_or_default()), "Beat the previous bot first");
+            Some(b)
+        };
+        let (set, d) = match (drill, bot) {
+            (Some((set, d)), _) => (Some(set), d),
+            (None, Some(b)) => {
+                let side = match text("side") { "white" | "black" => text("side").to_owned(), _ => if now_ms().is_multiple_of(2) { "white".into() } else { "black".into() } };
+                (None, Drill { id: String::new(), title: b.name.into(), source: String::new(), fen: fen_of(&Chess::default()), side, goal: "win".into(), moves: None, elo: b.elo, attempts: vec![] })
+            }
+            (None, None) => {
                 let goal = if text("goal").is_empty() { "play" } else { text("goal") };
                 ensure!(["win", "draw", "play"].contains(&goal), "Goal must be win, draw or play");
                 let pos = parse_fen(if text("fen").is_empty() { "startpos" } else { text("fen") })?;
@@ -384,10 +408,19 @@ impl Drills {
         ensure!(d.side == "white" || d.side == "black", "Side must be white or black");
         let pos = parse_fen(&d.fen)?;
         ensure!(!pos.legal_moves().is_empty(), "This position has no legal moves");
-        let (elo, skill) = (number("elo").or(d.elo), req["skill"].as_u64().map(|n| n as u32));
+        let (elo, skill) = (number("elo").or(d.elo), req["skill"].as_u64().map(|n| n as u32).or(bot.and_then(|b| b.skill)));
+        let depth = bot.and_then(|b| b.depth);
         let user = if d.side == "white" { Color::White } else { Color::Black };
+        // The bot's book lines for its colour, or for "mirror" the user's repertoire lines ("side|san …") of the side the user plays.
+        let bot_side = color_name(!user);
+        let book: Vec<String> = match bot {
+            Some(b) if b.id == "mirror" => req["repertoire"].as_array().into_iter().flatten().filter_map(|l| l.as_str()?.strip_prefix(&format!("{}|", d.side)).map(str::to_owned)).collect(),
+            Some(b) => b.book.iter().filter_map(|l| match l.split_once('|') { Some((side, line)) => (side == bot_side).then(|| line.to_owned()), None => Some(l.to_string()) }).collect(),
+            None => vec![],
+        };
         let mut s = Session { id: String::new(), set, drill: (!d.id.is_empty()).then(|| d.id.clone()), title: d.title.clone(), goal: d.goal.clone(), user, start_fen: d.fen.clone(), moves: vec![], sans: vec![], user_moves: 0,
-            limit: number("moves").or(d.moves), elo, skill, started_with_pawns: pos.board().pawns().any(), eval: None, result: None, engine: Some(Stockfish::spawn(elo, skill).await?) };
+            limit: number("moves").or(d.moves), elo, skill, started_with_pawns: pos.board().pawns().any(), eval: None, result: None, engine: Some(Stockfish::spawn(elo, skill, depth).await?),
+            bot: bot.map(|b| b.id.to_owned()), book, first_win: false };
         {
             let mut n = self.serial.lock().await; *n += 1; s.id = format!("drill-session-{}", *n);
         }

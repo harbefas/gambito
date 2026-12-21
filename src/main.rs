@@ -1,6 +1,7 @@
 mod ach;
 mod broadcast;
 mod course;
+mod bots;
 mod drills;
 mod engine;
 mod game;

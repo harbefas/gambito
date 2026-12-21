@@ -53,6 +53,7 @@ pub const DEFS: &[Def] = &[
     d("perfect-lesson", "Top marks", "Lessons finished with full credit on every step", "course", "common", "xp:lesson-perfect", &[1, 10, 50]),
     d("units", "Unit by unit", "Course units completed", "course", "common", "xp:unit", &[1, 10, 30]),
     d("mastered", "Mastery", "Concepts taken to mastery level 5", "course", "rare", "xp:mastered", &[1, 10, 50]),
+    d("bots", "Ladder climber", "Named bots beaten for the first time", "course", "rare", "xp:bot", &[1, 4, 9]),
     d("woodpecker", "Woodpecker", "Woodpecker cycles finished", "training", "rare", "xp:cycle", &[1, 5, 20]),
 ];
 const MATES: [&str; 6] = ["mate-backrank", "mate-smothered", "mate-arabian", "mate-opera", "mate-anastasia", "mate-boden"];
