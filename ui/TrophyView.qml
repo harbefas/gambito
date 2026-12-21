@@ -14,7 +14,7 @@ ColumnLayout {
     property var ach: null
     property string group: ""
     property bool syncing: false
-    readonly property var groups: [["", "All"], ["games", "Games"], ["mates", "Mates"], ["rating", "Rating"], ["training", "Training"], ["course", "Course"]]
+    readonly property var groups: [["", "All"], ["games", "Games"], ["mates", "Mates"], ["endgames", "Endgames"], ["rating", "Rating"], ["training", "Training"], ["course", "Course"]]
     readonly property var items: ach ? ach.items.filter(i => !group || i.group === group) : []
     readonly property var medalColors: ({bronze: "#c07a3a", silver: "#aab4bd", gold: "#e0b52a", platinum: "#7fc8c8", diamond: "#8fb4ff", master: "#c58fff", legend: "#ff7a7a"})
     readonly property var rarityColors: ({common: app.muted, rare: app.inaccuracyColor, epic: app.mistakeColor, legendary: app.danger})
@@ -54,7 +54,7 @@ ColumnLayout {
 
     PageHeader {
         theme: root.app; title: "Trophy case"
-        subtitle: !root.ach ? "Loading…" : root.ach.earned + " of " + root.ach.total + " tiers · " + root.ach.games + " Lichess games scanned"
+        subtitle: !root.ach ? "Loading…" : root.ach.earned + " of " + root.ach.total + " tiers · " + root.ach.games + " Lichess games scanned" + (root.ach.pending ? " · " + root.ach.pending + " wins waiting for the engine" : "")
             + (root.ach.lichess.status && root.ach.lichess.status !== "ok" ? " · sync: " + root.ach.lichess.status : "")
         primaryLabel: root.syncing ? "Syncing…" : "Sync Lichess"; primaryHint: "s"
         onPrimaryRequested: root.sync()

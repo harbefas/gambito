@@ -158,6 +158,12 @@ impl Engine {
         Ok(result)
     }
 
+    /// Local Stockfish only (never the cloud) and uncached, for background scans; None when Stockfish is not installed.
+    pub async fn eval_local(&self, fen: &str, depth: u64) -> Option<Result<Value>> {
+        let pos: Chess = fen.parse::<Fen>().ok()?.into_position(CastlingMode::Standard).ok()?;
+        if pos.legal_moves().is_empty() { return Some(Ok(json!({"cp": if pos.is_check() { Value::Null } else { json!(0) }, "mate": if pos.is_check() { json!(0) } else { Value::Null }}))); }
+        self.local(fen, &pos, depth, |_| {}).await
+    }
     /// None when no local engine is available.
     async fn local(
         &self,

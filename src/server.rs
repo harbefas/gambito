@@ -966,18 +966,29 @@ impl App {
         }
         Ok(self.ach.lock().await.status())
     }
-    /// Scans real Lichess games (whole history, a few hundred per run) and rating peaks; one sync at a time.
+    /// Scans real Lichess games (whole history, a few hundred per run) and rating peaks, then evaluates a batch of won games
+    /// with a private local Stockfish (not the analysis board's, never the cloud); one sync at a time.
     async fn ach_sync(&self) -> Result<()> {
         let Ok(_one) = self.ach_sync.try_lock() else { return Ok(()) };
         let user = self.state.lock().await.account.as_ref().and_then(|a| a["username"].as_str().map(str::to_owned));
         let (Some(api), Some(user)) = (self.api.read().await.clone(), user) else { bail!("Sign in to Lichess to sync achievements") };
         let since = self.ach.lock().await.sync_pointer();
-        let result = crate::ach::fetch(&api, &user, since).await;
-        let clock = crate::xp::Clock::system(); let x = self.xp.lock().await; let mut a = self.ach.lock().await;
-        match result {
-            Ok(f) => { a.apply(&clock, f); a.absorb_xp(&x.status(&clock), x.kinds()); self.ach_announce(&mut a, &clock); Ok(()) }
-            Err(e) => { a.sync_failed(&clock, &format!("{e:#}")); let _ = a.save(&crate::data_dir().join("achievements.json")); Err(e) }
+        let repertoire = self.studies.lock().await.repertoire();
+        let result = crate::ach::fetch(&api, &user, since, &repertoire).await;
+        let clock = crate::xp::Clock::system();
+        {
+            let x = self.xp.lock().await; let mut a = self.ach.lock().await;
+            match result {
+                Ok(f) => { a.apply(&clock, f); a.absorb_xp(&x.status(&clock), x.kinds()); self.ach_announce(&mut a, &clock); }
+                Err(e) => { a.sync_failed(&clock, &format!("{e:#}")); let _ = a.save(&crate::data_dir().join("achievements.json")); return Err(e); }
+            }
         }
+        let batch = self.ach.lock().await.pending_batch(); if batch.is_empty() { return Ok(()); }
+        let engine = crate::engine::Engine::default(); let mut results = vec![];
+        for p in &batch { match crate::ach::analyse(&engine, p).await { Some(keys) => results.push((p.id.clone(), keys)), None => break } }
+        let x = self.xp.lock().await; let mut a = self.ach.lock().await;
+        a.analysed(results); a.absorb_xp(&x.status(&clock), x.kinds()); self.ach_announce(&mut a, &clock);
+        Ok(())
     }
     async fn command_inner(
         self: &Arc<Self>,

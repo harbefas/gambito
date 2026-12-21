@@ -246,6 +246,16 @@ fn file_path(value: &str) -> Result<PathBuf> {
 }
 /// Read-only access for the training module: a header and the moves played from the root (main line first).
 impl Chapter {
+    /// "side|san san …" of every node, for matching games against a repertoire.
+    pub fn lines(&self) -> Vec<String> {
+        let mut out=vec![]; let mut paths=vec![String::new(); self.nodes.len()];
+        for (i,n) in self.nodes.iter().enumerate().skip(1) {
+            let Some(p)=n.parent else { continue };
+            paths[i]=if paths[p].is_empty() { n.san.clone() } else { format!("{} {}",paths[p],n.san) };
+            out.push(format!("{}|{}",self.side,paths[i]));
+        }
+        out
+    }
     pub fn header(&self,key: &str) -> Option<&str> { self.headers.get(key).map(String::as_str) }
     pub fn root_moves(&self) -> Vec<(String,String)> { self.nodes[0].children.iter().map(|c|(self.nodes[*c].uci.clone(),self.nodes[*c].san.clone())).collect() }
 }
@@ -305,6 +315,11 @@ impl Library {
         due.into_iter().filter_map(|(_, _, ch, i, node, c)| { let pos = position(&node.fen).ok()?; let uci = c.answers.first()?; let san = uci.parse::<UciMove>().ok()?.to_move(&pos).ok().map(|m| SanPlus::from_move(pos.clone(), m).to_string())?;
             Some(json!({"type": "review", "chapter": ch.id, "node": i, "due": c.due, "fen": node.fen, "side": if pos.turn().is_white() { "white" } else { "black" }, "title": ch.title, "answer_san": san}))
         }).take(n).collect()
+    }
+    /// Lines of the notebooks titled like "repertoire"/"repertório" (see Chapter::lines).
+    pub fn repertoire(&self) -> std::collections::BTreeSet<String> {
+        let books: Vec<&str>=self.books.iter().filter(|b|b.title.to_lowercase().contains("repert")).map(|b|b.id.as_str()).collect();
+        self.chapters.iter().filter(|c|books.contains(&c.book.as_str())).flat_map(Chapter::lines).collect()
     }
     pub fn review_times(&self) -> Vec<u64> { self.reviews.iter().map(|r|r.at).collect() }
     pub fn capture(&mut self,game: &Game,ply: usize,book: &str) -> Result<Value> {
