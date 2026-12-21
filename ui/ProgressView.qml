@@ -18,6 +18,8 @@ ColumnLayout {
     property var outcome: null          // last answer reply
     property var attempt: null          // finished attempt
     property var mistakes: []
+    property var motifs: []   // tactical motifs missed or allowed in your games, most frequent first
+    function motifName(t) { return t.replace(/([A-Z])/g, " $1").toLowerCase(); }
     property var categories: []
     property int testIndex: 0
     property int mistakeIndex: 0
@@ -68,7 +70,7 @@ ColumnLayout {
                 root.outcome = data; root.position = data.position || null;
                 if (data.attempt) { root.attempt = data.attempt; root.position = null; }
             } else if (cmd === "train_test_import") { root.error = "Imported " + data.imported.map(t => t.name + " (" + t.positions + ")").join(", "); root.send("train_test_list"); }
-            else if (cmd === "train_mistakes") { root.mistakes = data.mistakes; root.categories = data.categories; root.mistakeIndex = Math.min(root.mistakeIndex, Math.max(0, data.mistakes.length - 1)); }
+            else if (cmd === "train_mistakes") { root.mistakes = data.mistakes; root.motifs = data.motifs || []; root.categories = data.categories; root.mistakeIndex = Math.min(root.mistakeIndex, Math.max(0, data.mistakes.length - 1)); }
             else if (cmd === "train_tag_mistake") { const i = root.mistakes.findIndex(m => m.id === data.mistake.id); if (i >= 0) { const copy = root.mistakes.slice(); copy[i] = data.mistake; root.mistakes = copy; root.mistakeIndex = Math.min(root.mistakes.length - 1, i + 1); } }
         }
     }
@@ -247,6 +249,8 @@ ColumnLayout {
                     Text { Layout.fillWidth: true; text: root.mistakes.length + (root.onlyUntagged ? " untagged" : " mistakes"); color: app.fg; font { pixelSize: 16; weight: Font.DemiBold } }
                     ActionButton { compact: true; theme: app; label: root.onlyUntagged ? "Show all" : "Untagged only"; hint: "f"; onClicked: { root.onlyUntagged = !root.onlyUntagged; root.loadMistakes(); } }
                 }
+                Text { Layout.fillWidth: true; visible: root.motifs.length > 0; wrapMode: Text.Wrap; color: app.muted; font.pixelSize: 12
+                    text: "Tactics in your games: " + root.motifs.map(m => root.motifName(m.theme) + " " + m.count + (m.fixed ? " (" + m.fixed + " fixed)" : "")).join(" · ") + ". They come back in quick sessions (e) until fixed." }
                 ListView {
                     id: mistakeList; Layout.fillWidth: true; Layout.fillHeight: true; clip: true; spacing: 4
                     model: root.mistakes; currentIndex: root.mistakeIndex
@@ -255,7 +259,8 @@ ColumnLayout {
                         required property var modelData; required property int index
                         width: mistakeList.width; height: 44; radius: 8; color: index === root.mistakeIndex ? app.raised : "transparent"
                         Column { anchors { fill: parent; margins: 8 } spacing: 2
-                            Text { text: Math.floor(modelData.ply / 2) + 1 + (modelData.ply % 2 ? "... " : ". ") + modelData.san + "  " + modelData.judgment + " · −" + (modelData.loss_cp / 100).toFixed(1); color: app.fg; font.pixelSize: 13 }
+                            Text { text: Math.floor(modelData.ply / 2) + 1 + (modelData.ply % 2 ? "... " : ". ") + modelData.san + "  " + modelData.judgment + " · −" + (modelData.loss_cp / 100).toFixed(1)
+                                + (modelData.motif ? " · missed " + root.motifName(modelData.motif) : modelData.allowed ? " · allowed " + root.motifName(modelData.allowed) : ""); color: app.fg; font.pixelSize: 13 }
                             Text { text: modelData.white + " – " + modelData.black + " · " + modelData.phase + " · " + (modelData.tag ? modelData.tag : "suggest " + modelData.suggested); color: modelData.tag ? app.winColor : app.muted; font.pixelSize: 11 }
                         }
                         MouseArea { anchors.fill: parent; onClicked: root.mistakeIndex = parent.index }

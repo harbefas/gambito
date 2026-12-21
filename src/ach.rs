@@ -13,9 +13,9 @@ use shakmaty::{Bitboard, Chess, Color, Position, Role, Square, attacks, san::San
 use std::{collections::{BTreeMap, BTreeSet}, path::Path};
 
 /// Bump when game detectors change: the game history is scanned again (tiers already reached stay).
-const SCAN_VERSION: u32 = 2;
+const SCAN_VERSION: u32 = 3;
 const ENGINE_DEPTH: u64 = 10;
-/// Won games evaluated with local Stockfish per sync run.
+/// Games evaluated with local Stockfish per sync run.
 const ENGINE_BATCH: usize = 20;
 
 pub struct Def { pub id: &'static str, name: &'static str, desc: &'static str, group: &'static str, rarity: &'static str, secret: bool, counter: &'static str, tiers: &'static [u32] }
@@ -55,6 +55,7 @@ pub const DEFS: &[Def] = &[
     d("mastered", "Mastery", "Concepts taken to mastery level 5", "course", "rare", "xp:mastered", &[1, 10, 50]),
     d("bots", "Ladder climber", "Named bots beaten for the first time", "course", "rare", "xp:bot", &[1, 4, 9]),
     d("bosses", "Boss slayer", "Stage bosses and famous-game bosses beaten", "course", "epic", "xp:boss", &[1, 4, 10]),
+    d("fixed", "Learned from it", "Tactics you missed in your own games, then found three times in a row", "training", "rare", "xp:fixed", &[1, 10, 50]),
     d("woodpecker", "Woodpecker", "Woodpecker cycles finished", "training", "rare", "xp:cycle", &[1, 5, 20]),
 ];
 const MATES: [&str; 6] = ["mate-backrank", "mate-smothered", "mate-arabian", "mate-opera", "mate-anastasia", "mate-boden"];
@@ -99,11 +100,17 @@ fn rook_ending(pos: &Chess) -> Option<Color> {
     if count(Role::Rook, Color::White) != 1 || count(Role::Rook, Color::Black) != 1 { return None; }
     match (count(Role::Pawn, Color::White), count(Role::Pawn, Color::Black)) { (1, 0) => Some(Color::White), (0, 1) => Some(Color::Black), _ => None }
 }
-/// A won game still to be evaluated by local Stockfish (no Lichess analysis).
+/// A finished game still to be evaluated by local Stockfish (no Lichess analysis): engine detectors when won, mistakes either way.
 #[derive(Clone, Serialize, Deserialize)]
-pub struct Pending { pub id: String, moves: String, white: bool }
+pub struct Pending { pub id: String, moves: String, white: bool, #[serde(default)] won: bool, #[serde(default)] names: [String; 2], #[serde(default)] at: u64 }
+impl Pending {
+    /// The game shaped like a Lichess export with server analysis, for training::from_lichess.
+    pub fn as_lichess(&self, analysis: Vec<Value>) -> Value {
+        json!({"id":self.id,"variant":"standard","moves":self.moves,"lastMoveAt":self.at,"analysis":analysis,"players":{"white":{"user":{"name":self.names[0]}},"black":{"user":{"name":self.names[1]}}}})
+    }
+}
 
-/// Counter keys a finished Lichess game (export JSON with SAN `moves`) adds for `user`, plus the won game to evaluate when Lichess has no analysis.
+/// Counter keys a finished Lichess game (export JSON with SAN `moves`) adds for `user`, plus the game to evaluate when Lichess has no analysis.
 /// `repertoire`: "side|san …" lines (study::Library::repertoire). Standard chess only.
 pub fn scan_game(g: &Value, user: &str, repertoire: &BTreeSet<String>) -> (Vec<&'static str>, Option<Pending>) {
     if g["variant"].as_str().unwrap_or("standard") != "standard" { return (vec![], None) }
@@ -125,7 +132,11 @@ pub fn scan_game(g: &Value, user: &str, repertoire: &BTreeSet<String>) -> (Vec<&
         if let Some(c) = rook_ending(&pos) { endings.insert(c == me); }
     }
     if endings.contains(&false) && (won || drawn) { out.push("philidor"); }
-    if !won { return (out, None); }
+    let analysed = g["analysis"].as_array().filter(|a| a.len() == plies);
+    let name = |c: &str| g["players"][c]["user"]["name"].as_str().unwrap_or("").to_owned();
+    let pending = Pending { id: g["id"].as_str().unwrap_or("").into(), moves: g["moves"].as_str().unwrap_or("").into(), white: me == Color::White, won,
+        names: [name("white"), name("black")], at: g["lastMoveAt"].as_u64().or(g["createdAt"].as_u64()).unwrap_or(0) };
+    if !won { return (out, analysed.is_none().then_some(pending)); }
     out.push("wins");
     if endings.contains(&true) { out.push("lucena"); }
     if plies < 40 { out.push("short-win"); }
@@ -142,12 +153,12 @@ pub fn scan_game(g: &Value, user: &str, repertoire: &BTreeSet<String>) -> (Vec<&
         if queens(me) == 0 && queens(!me) > 0 { out.push("queenless-mate"); }
     }
     // Lichess server analysis: one eval per ply, from White's side.
-    if let Some(a) = g["analysis"].as_array().filter(|a| a.len() == plies) {
+    if let Some(a) = analysed {
         let evals: Vec<i64> = std::iter::once(20).chain(a.iter().map(|e| crate::study::eval_cp(e).unwrap_or(0))).collect();
         out.extend(eval_detect(me == Color::White, &evals));
         return (out, None);
     }
-    (out, Some(Pending { id: g["id"].as_str().unwrap_or("").into(), moves: g["moves"].as_str().unwrap_or("").into(), white: me == Color::White }))
+    (out, Some(pending))
 }
 
 /// Lichess winning chances in [-1, 1] for a White-side centipawn score.
@@ -163,17 +174,35 @@ pub fn eval_detect(white: bool, evals: &[i64]) -> Vec<&'static str> {
     out
 }
 /// Evaluates a pending won game with local Stockfish; None when Stockfish is unavailable or fails.
-pub async fn analyse(engine: &crate::engine::Engine, p: &Pending) -> Option<Vec<&'static str>> {
+/// Engine detectors (won games only) and a Lichess-shaped analysis: per ply the eval after it, the best move and line before it,
+/// and a judgment by the drop in the mover's winning chances (0.1 inaccuracy, 0.2 mistake, 0.3 blunder, as on Lichess).
+pub async fn analyse(engine: &crate::engine::Engine, p: &Pending) -> Option<(Vec<&'static str>, Vec<Value>)> {
     let mut pos = Chess::default(); let mut positions = vec![pos.clone()];
     for san in p.moves.split_whitespace() { let m = san.parse::<SanPlus>().ok()?.san.to_move(&pos).ok()?; pos.play_unchecked(m); positions.push(pos.clone()); }
-    let mut evals = vec![];
+    let (mut evals, mut found) = (vec![], vec![]);
     for pos in &positions {
         // A mated position is the best possible score for the mating side, not the engine's "mate 0".
-        if pos.is_checkmate() { evals.push(if pos.turn() == Color::White { -10_000 } else { 10_000 }); continue; }
+        if pos.is_checkmate() { evals.push(if pos.turn() == Color::White { -10_000 } else { 10_000 }); found.push(Value::Null); continue; }
         let fen = shakmaty::fen::Fen::from_position(pos, shakmaty::EnPassantMode::Legal).to_string();
-        evals.push(crate::study::eval_cp(&engine.eval_local(&fen, ENGINE_DEPTH).await?.ok()?).unwrap_or(0));
+        let v = engine.eval_local(&fen, ENGINE_DEPTH).await?.ok()?;
+        evals.push(crate::study::eval_cp(&v).unwrap_or(0)); found.push(v);
     }
-    Some(eval_detect(p.white, &evals))
+    Some((if p.won { eval_detect(p.white, &evals) } else { vec![] }, judge(&evals, &found)))
+}
+fn judge(evals: &[i64], found: &[Value]) -> Vec<Value> {
+    (1..evals.len()).map(|i| {
+        let sign = if i % 2 == 1 { 1.0 } else { -1.0 };
+        let drop = sign * (chances(evals[i - 1]) - chances(evals[i]));
+        let mut e = json!({"eval": evals[i]});
+        if let Some(b) = found[i - 1]["best"].as_str() { e["best"] = json!(b); }
+        if let Some(pv) = found[i - 1]["pv"].as_array() { e["variation"] = json!(pv.iter().filter_map(Value::as_str).collect::<Vec<_>>().join(" ")); }
+        let name = if drop >= 0.3 { "Blunder" } else if drop >= 0.2 { "Mistake" } else if drop >= 0.1 { "Inaccuracy" } else { "" };
+        if !name.is_empty() {
+            e["judgment"] = json!({"name": name});
+            if let Some(pv) = found[i]["pv"].as_array() { e["refutation"] = json!(pv.iter().filter_map(Value::as_str).collect::<Vec<_>>().join(" ")); }
+        }
+        e
+    }).collect()
 }
 
 // ---- Book --------------------------------------------------------------------------------------------------------------------------------
@@ -197,7 +226,7 @@ pub struct Book {
 }
 /// Lichess data fetched outside the lock.
 #[derive(Default)]
-pub struct Fetched { games: Vec<(String, Vec<&'static str>, Option<Pending>)>, next: Option<u64>, peaks: BTreeMap<String, u32> }
+pub struct Fetched { games: Vec<(String, Vec<&'static str>, Option<Pending>)>, next: Option<u64>, peaks: BTreeMap<String, u32>, pub analysed: Vec<Value> }
 
 impl Book {
     pub fn load(path: &Path) -> Result<Self> {
@@ -231,7 +260,7 @@ impl Book {
     pub fn sync_failed(&mut self, clock: &Clock, why: &str) { self.last_sync = clock.now_ms; self.sync_status = why.into(); }
     pub fn sync_pointer(&self) -> u64 { self.games_sync }
     fn count(&mut self, keys: &[&str]) { for k in keys { *self.counts.entry((*k).into()).or_default() += 1; } }
-    /// The next won games to evaluate with local Stockfish (oldest first).
+    /// The next games to evaluate with local Stockfish (oldest first).
     pub fn pending_batch(&self) -> Vec<Pending> { self.pending.iter().take(ENGINE_BATCH).cloned().collect() }
     /// Engine results for pending games; a game analysed twice (two runs racing) counts once.
     pub fn analysed(&mut self, results: Vec<(String, Vec<&'static str>)>) {
@@ -286,7 +315,7 @@ pub async fn fetch(api: &crate::lichess::Api, user: &str, since: u64, repertoire
             match g["status"].as_str().unwrap_or("") {
                 "created" | "started" => oldest_open = Some(oldest_open.map_or(created, |o: u64| o.min(created))),
                 "aborted" | "noStart" => {}
-                _ => { let (keys, pending) = scan_game(g, user, repertoire); f.games.push((id.into(), keys, pending)); }
+                _ => { let (keys, pending) = scan_game(g, user, repertoire); f.games.push((id.into(), keys, pending)); if g["analysis"].is_array() { f.analysed.push(g.clone()); } }
             }
         }
         if items.len() < 100 { break; }
@@ -349,7 +378,11 @@ mod tests {
         assert_eq!(scan_game(&game(smothered, "me", "white", "mate"), "Me", &BTreeSet::new()).0, vec!["wins", "short-win", "mate-smothered"]);
         assert_eq!(keys(&game(smothered, "rival2", "white", "mate")), Vec::<&str>::new(), "not my game");
         assert_eq!(keys(&json!({"variant": "chess960", "moves": smothered})), Vec::<&str>::new());
-        let lost = scan_game(&game("e4 e5", "me", "black", "resign"), "me", &BTreeSet::new()); assert!(lost.0.is_empty() && lost.1.is_none(), "a loss adds nothing and needs no engine");
+        let lost = scan_game(&game("e4 e5", "me", "black", "resign"), "me", &BTreeSet::new()); assert!(lost.0.is_empty() && lost.1.as_ref().is_some_and(|p| !p.won), "a loss adds no counter but waits for the engine (mistakes)");
+        let shaped = lost.1.unwrap().as_lichess(vec![json!({"eval": 20})]); assert_eq!((shaped["moves"].as_str(), shaped["analysis"][0]["eval"].as_i64()), (Some("e4 e5"), Some(20)));
+        let j = judge(&[20, 30, 400, 380], &[json!({"best":"e2e4","pv":["e4"]}), json!({"best":"d7d5","pv":["d5","exd5"]}), json!({"pv":["Qh5","g6"]}), Value::Null]);
+        assert_eq!(j[1]["refutation"].as_str(), Some("Qh5 g6"));
+        assert_eq!((j[0]["judgment"].is_null(), j[1]["judgment"]["name"].as_str(), j[1]["best"].as_str(), j[1]["variation"].as_str(), j[2]["judgment"].is_null()), (true, Some("Blunder"), Some("d7d5"), Some("d5 exd5"), true));
         assert_eq!(scan_game(&game(smothered, "me", "white", "mate"), "me", &BTreeSet::new()).1.map(|p| p.id), Some("g".into()), "a win without Lichess analysis waits for the engine");
         // White underpromotes (bxa8=N), then wins on time.
         let promo = "e4 d5 exd5 c6 dxc6 Qb6 cxb7 Qxb2 bxa8=N";

@@ -926,8 +926,8 @@ impl App {
             "xp_sync" => { self.xp_sync().await?; Ok(self.xp.lock().await.status(&clock)) }
             "quick_start" => {
                 let seed = clock.now_ms;
-                let cards = self.studies.lock().await.quick_cards(8); let puzzles = self.modes.lock().await.quick_puzzles(8, seed); let positions = self.training.lock().await.quick_positions(4, seed); let due = self.course.due_positions(4, clock.now_ms).await;
-                let mut lists = [due, cards, puzzles, positions].map(|l| l.into_iter()); let mut items = vec![];
+                let cards = self.studies.lock().await.quick_cards(8); let puzzles = self.modes.lock().await.quick_puzzles(8, seed); let (positions, own) = { let t = self.training.lock().await; (t.quick_positions(4, seed), t.quick_own(3, clock.now_ms)) }; let due = self.course.due_positions(4, clock.now_ms).await;
+                let mut lists = [own, due, cards, puzzles, positions].map(|l| l.into_iter()); let mut items = vec![];
                 while items.len() < 12 { let before = items.len(); for l in lists.iter_mut() { if let Some(i) = l.next() && items.len() < 12 { items.push(i); } } if items.len() == before { break; } }
                 if items.is_empty() { bail!("Nothing to practise yet: import a puzzle set (m), add review cards (d) or import a placement test"); }
                 Ok(json!({"items": items, "status": self.xp.lock().await.status(&clock)}))
@@ -996,6 +996,12 @@ impl App {
         let repertoire = self.studies.lock().await.repertoire();
         let result = crate::ach::fetch(&api, &user, since, &repertoire).await;
         let clock = crate::xp::Clock::system();
+        // Mistakes in games with Lichess analysis feed the training log ("Your mistakes" in quick sessions).
+        if let Ok(f) = &result && !f.analysed.is_empty() {
+            let found = f.analysed.iter().flat_map(|g| crate::training::from_lichess(g, &user)).collect();
+            let mut t = self.training.lock().await;
+            if t.absorb(found) > 0 { let _ = t.save(&crate::data_dir().join("training.json")); }
+        }
         {
             let x = self.xp.lock().await; let mut a = self.ach.lock().await;
             match result {
@@ -1005,7 +1011,14 @@ impl App {
         }
         let batch = self.ach.lock().await.pending_batch(); if batch.is_empty() { return Ok(()); }
         let engine = crate::engine::Engine::default(); let mut results = vec![];
-        for p in &batch { match crate::ach::analyse(&engine, p).await { Some(keys) => results.push((p.id.clone(), keys)), None => break } }
+        let mut found = vec![];
+        for p in &batch {
+            match crate::ach::analyse(&engine, p).await {
+                Some((keys, analysis)) => { found.extend(crate::training::from_lichess(&p.as_lichess(analysis), &user)); results.push((p.id.clone(), keys)) }
+                None => break,
+            }
+        }
+        if !found.is_empty() { let mut t = self.training.lock().await; if t.absorb(found) > 0 { let _ = t.save(&crate::data_dir().join("training.json")); } }
         let x = self.xp.lock().await; let mut a = self.ach.lock().await;
         a.analysed(results); a.absorb_xp(&x.status(&clock), x.kinds()); self.ach_announce(&mut a, &clock, &x).await;
         Ok(())

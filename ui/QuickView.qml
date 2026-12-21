@@ -47,6 +47,7 @@ ColumnLayout {
     function finishItem(ok) {
         if (ok && !missed) { correct++; combo++; bestCombo = Math.max(bestCombo, combo); } else combo = 0;
         if (item && item.concept) send("course_review", {concept: item.concept, ok: ok && !missed});
+        if (item && item.mistake) send("train_own_review", {id: item.mistake, ok: ok && !missed});
         phase = "feedback"; input.focus = false; focusScope.forceActiveFocus();
     }
     function next() {
@@ -71,6 +72,7 @@ ColumnLayout {
     Connections {
         target: root.app
         function onReplied(cmd, d, error) {
+            if (cmd === "train_own_review") { if (!error) { root.gain(d); if (d.fixed) root.crowned = root.crowned.concat(["Fixed: " + root.item.title]); } return; }
             if (cmd === "course_review") {
                 if (!error) { root.gain(d); if (d.mastered) root.crowned = root.crowned.concat([(root.items.find(i => i.concept === d.concept) || {title: d.concept}).title]); }
                 return;
@@ -96,7 +98,7 @@ ColumnLayout {
                     else if (d.solved) { root.say("Solved.", false); root.fen = d.fen; root.finishItem(true); }
                     else { root.ply = d.ply; root.fen = d.fen; root.say(d.reply ? "Correct. Reply: " + d.reply.san + ". Keep going." : "Correct.", false); input.forceActiveFocus(); }
                 } else if (d.correct) { root.say("Correct.", false); root.finishItem(true); }
-                else { root.say("Not quite. The move was " + it.answer_san + ".", true); root.missed = true; root.finishItem(false); }
+                else { root.say("Not quite. The move was " + it.answer_san + (it.played ? " (in the game you played " + it.played + ")" : "") + ".", true); root.missed = true; root.finishItem(false); }
             }
         }
     }

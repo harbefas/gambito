@@ -2,7 +2,7 @@
 use anyhow::{Context, Result, bail, ensure};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use shakmaty::{CastlingMode, Chess, Color, Position, Role, fen::Fen, san::SanPlus, uci::UciMove};
+use shakmaty::{CastlingMode, Chess, Color, EnPassantMode, Position, Role, attacks, fen::Fen, san::SanPlus, uci::UciMove};
 use std::{collections::BTreeMap, path::{Path, PathBuf}};
 use crate::game::{Game, now_ms};
 const DAY: u64 = 86_400_000;
@@ -22,7 +22,13 @@ pub struct Store {
     activity: Vec<Act>,
 }
 #[derive(Clone, Serialize, Deserialize)]
-struct Mistake { id: String, game: String, ply: usize, at: u64, white: String, black: String, color: String, fen: String, san: String, best: String, line: String, judgment: String, loss_cp: i64, phase: String, suggested: String, tag: String }
+pub struct Mistake { id: String, game: String, ply: usize, at: u64, white: String, black: String, color: String, fen: String, san: String, best: String, line: String, judgment: String, loss_cp: i64, phase: String, suggested: String, tag: String,
+    /// Tactical motif of the best line (a Lichess puzzle theme, "" = none); `level` 0-3 correct reviews in a row (3 = fixed), `due` next review.
+    #[serde(default)] motif: String, #[serde(default)] level: u8, #[serde(default)] due: u64,
+    /// The opponent's best line after the played move, and its motif: the tactic the move allowed.
+    #[serde(default)] refutation: String, #[serde(default)] allowed: String }
+/// Days between reviews of a mistake by level; level 3 means fixed.
+const OWN_INTERVALS: [u64; 3] = [0, 3, 7];
 #[derive(Clone, Serialize, Deserialize)]
 struct Test { id: String, name: String, positions: Vec<Pos> }
 #[derive(Clone, Serialize, Deserialize)]
@@ -55,23 +61,91 @@ fn swing(pos: &Chess, line: &str) -> i64 {
 fn suggest(pos: &Chess, ply: usize, line: &str, judgment: &str) -> &'static str {
     match phase(pos, ply) { "endgame" => "endgame", "opening" => "opening", _ if swing(pos, line) >= 2 => "tactic-missed", _ if judgment == "Blunder" => "blunder", _ => "calculation" }
 }
+/// Tactical motif of the engine's best line from `pos` as a Lichess puzzle theme (so it maps to the course concepts), "" for a quiet move.
+/// Mate (with the album pattern when one fits), then, when the line wins 2+ pawns of material: fork, pin, skewer, hanging piece.
+fn motif(pos: &Chess, line: &str) -> &'static str {
+    let me = side(pos); let (mut p, mut first) = (pos.clone(), None);
+    for san in line.split_whitespace().take(12) {
+        let Some(m) = san.trim_end_matches(['!', '?']).parse::<SanPlus>().ok().and_then(|s| s.san.to_move(&p).ok()) else { break };
+        if first.is_none() { first = Some(m); }
+        p.play_unchecked(m);
+        if p.is_checkmate() { break; }
+    }
+    let Some(m) = first else { return "" };
+    if p.is_checkmate() && p.turn() != me {
+        return match crate::ach::mate_patterns(&p).first().copied() { Some("mate-backrank") => "backRankMate", Some("mate-smothered") => "smotheredMate", Some("mate-arabian") => "arabianMate",
+            Some("mate-opera") => "operaMate", Some("mate-anastasia") => "anastasiaMate", Some("mate-boden") => "bodenMate", _ => "mate" };
+    }
+    if swing(pos, line) < 2 { return ""; }
+    let mut after = pos.clone(); after.play_unchecked(m);
+    let (b, to) = (after.board(), m.to());
+    let theirs = b.attacks_from(to) & b.by_color(!me);
+    let big = |r: Role| r == Role::King || value(r) >= 3;
+    if theirs.into_iter().filter(|sq| b.role_at(*sq).is_some_and(big)).count() >= 2 { return "fork"; }
+    if let Some(slider) = b.role_at(to).filter(|r| matches!(r, Role::Bishop | Role::Rook | Role::Queen)) {
+        for s1 in theirs {
+            let xray = attacks::attacks(to, slider.of(me), b.occupied().without(s1)) & b.by_color(!me);
+            let Some(s2) = xray.into_iter().find(|s2| attacks::between(to, *s2).contains(s1)) else { continue };
+            let (Some(r1), Some(r2)) = (b.role_at(s1), b.role_at(s2)) else { continue };
+            if r1 == Role::King || (value(r1) > value(r2) && value(r2) >= 3) { return "skewer"; }
+            if r2 == Role::King || value(r2) > value(r1) { return "pin"; }
+        }
+    }
+    if m.is_capture() && pos.board().attacks_to(to, !me, pos.board().occupied()).is_empty() { return "hangingPiece"; }
+    ""
+}
+pub fn motif_name(theme: &str) -> &'static str {
+    match theme { "fork" => "Fork", "pin" => "Pin", "skewer" => "Skewer", "hangingPiece" => "Hanging piece", "mate" => "Checkmate", "backRankMate" => "Back-rank mate", "smotheredMate" => "Smothered mate",
+        "arabianMate" => "Arabian mate", "operaMate" => "Opera mate", "anastasiaMate" => "Anastasia's mate", "bodenMate" => "Boden's mate", _ => "" }
+}
+/// One analysed move of the user's: `pos` before it, `entry` its Lichess analysis, `before` the eval before it (centipawns, White's view).
+#[allow(clippy::too_many_arguments)]
+fn mistake(game: &str, ply: usize, at: u64, white: &str, black: &str, color: &str, pos: &Chess, played: &shakmaty::Move, entry: &Value, before: Option<i64>) -> Mistake {
+    let cp = |e: &Value| e["mate"].as_i64().map(|m| m.signum() * (10_000 - m.abs().min(100))).or(e["eval"].as_i64().or(e["cp"].as_i64()));
+    let san_of = |m: shakmaty::Move| SanPlus::from_move(pos.clone(), m).to_string();
+    let best = entry["best"].as_str().and_then(|b| b.parse::<UciMove>().ok()).and_then(|u| u.to_move(pos).ok()).map(san_of).unwrap_or_default();
+    let line = entry["variation"].as_str().map(str::to_owned).unwrap_or_else(|| best.clone());
+    let w = ply % 2 == 0;
+    let loss = match (before, cp(entry)) { (Some(b), Some(a)) => (if w { b - a } else { a - b }).clamp(0, 1000), _ => 0 };
+    let judgment = entry["judgment"]["name"].as_str().unwrap_or("Mistake").to_owned();
+    let refutation = entry["refutation"].as_str().unwrap_or("").to_owned();
+    let mut after = pos.clone(); after.play_unchecked(*played);
+    Mistake { id: format!("{game}:{ply}"), game: game.into(), ply, at, white: white.into(), black: black.into(), color: color.into(), fen: Fen::from_position(pos, EnPassantMode::Legal).to_string(),
+        san: san_of(*played), suggested: suggest(pos, ply, &line, &judgment).into(), phase: phase(pos, ply).into(), motif: motif(pos, &line).into(), best, line, judgment, loss_cp: loss, tag: String::new(), level: 0, due: 0,
+        allowed: motif(&after, &refutation).into(), refutation }
+}
+fn eval_cp(e: &Value) -> Option<i64> { e["mate"].as_i64().map(|m| m.signum() * (10_000 - m.abs().min(100))).or(e["eval"].as_i64().or(e["cp"].as_i64())) }
 /// The user's inaccuracies, mistakes and blunders from a finished game with Lichess analysis.
 fn extract(game: &Game) -> Vec<Mistake> {
     let (Some(color), Some(analysis)) = (game.color.as_deref(), &game.lichess_analysis) else { return vec![] };
     let (Some(entries), Ok(fens)) = (analysis["moves"].as_array(), game.fens()) else { return vec![] };
-    let cp = |e: &Value| e["mate"].as_i64().map(|m| m.signum() * (10_000 - m.abs().min(100))).or(e["eval"].as_i64().or(e["cp"].as_i64()));
     let mut out = vec![];
     for (ply, entry) in entries.iter().enumerate().take(game.moves.len()) {
-        let white = ply % 2 == 0;
-        if entry["judgment"].is_null() || white != (color == "white") { continue; }
+        if entry["judgment"].is_null() || (ply % 2 == 0) != (color == "white") { continue; }
         let (Ok(pos), Some(uci)) = (position(&fens[ply]), game.moves.get(ply)) else { continue };
-        let Some(san) = uci.parse::<UciMove>().ok().and_then(|u| u.to_move(&pos).ok()).map(|m| SanPlus::from_move(pos.clone(), m).to_string()) else { continue };
-        let best = entry["best"].as_str().and_then(|b| b.parse::<UciMove>().ok()).and_then(|u| u.to_move(&pos).ok()).map(|m| SanPlus::from_move(pos.clone(), m).to_string()).unwrap_or_default();
-        let line = entry["variation"].as_str().map(str::to_owned).unwrap_or_else(|| best.clone());
-        let before = if ply == 0 { Some(20) } else { cp(&entries[ply - 1]) };
-        let loss = match (before, cp(entry)) { (Some(b), Some(a)) => (if white { b - a } else { a - b }).clamp(0, 1000), _ => 0 };
-        let judgment = entry["judgment"]["name"].as_str().unwrap_or("Mistake").to_owned();
-        out.push(Mistake { id: format!("{}:{ply}", game.id), game: game.id.clone(), ply, at: game.updated_ms, white: game.white.clone(), black: game.black.clone(), color: color.into(), fen: fens[ply].clone(), san, suggested: suggest(&pos, ply, &line, &judgment).into(), phase: phase(&pos, ply).into(), best, line, judgment, loss_cp: loss, tag: String::new() });
+        let Some(played) = uci.parse::<UciMove>().ok().and_then(|u| u.to_move(&pos).ok()) else { continue };
+        let before = if ply == 0 { Some(20) } else { eval_cp(&entries[ply - 1]) };
+        let mut m = mistake(&game.id, ply, game.updated_ms, &game.white, &game.black, color, &pos, &played, entry, before);
+        m.fen = fens[ply].clone(); out.push(m);
+    }
+    out
+}
+/// The user's mistakes and blunders from a game of the Lichess export (`evals=true`, standard chess with server analysis).
+pub fn from_lichess(g: &Value, user: &str) -> Vec<Mistake> {
+    let (Some(id), Some(entries)) = (g["id"].as_str(), g["analysis"].as_array()) else { return vec![] };
+    if g["variant"].as_str().is_some_and(|v| v != "standard") { return vec![]; }
+    let name = |c: &str| g["players"][c]["user"]["name"].as_str().unwrap_or("").to_owned();
+    let (white, black) = (name("white"), name("black"));
+    let color = if white.eq_ignore_ascii_case(user) { "white" } else if black.eq_ignore_ascii_case(user) { "black" } else { return vec![] };
+    let at = g["lastMoveAt"].as_u64().or(g["createdAt"].as_u64()).unwrap_or(0);
+    let (mut pos, mut out) = (Chess::default(), vec![]);
+    for (ply, san) in g["moves"].as_str().unwrap_or("").split_whitespace().enumerate() {
+        let Some(played) = san.parse::<SanPlus>().ok().and_then(|s| s.san.to_move(&pos).ok()) else { break };
+        if let Some(entry) = entries.get(ply) && (ply % 2 == 0) == (color == "white") && matches!(entry["judgment"]["name"].as_str(), Some("Mistake" | "Blunder")) {
+            let before = if ply == 0 { Some(20) } else { entries.get(ply - 1).and_then(eval_cp) };
+            out.push(mistake(id, ply, at, &white, &black, color, &pos, &played, entry, before));
+        }
+        pos.play_unchecked(played);
     }
     out
 }
@@ -90,8 +164,10 @@ fn score(areas: &BTreeMap<String, (u32, u32)>) -> Value { json!(areas.iter().map
 impl Store {
     pub fn load(path: &Path) -> Result<Self> {
         if !path.exists() { return Ok(Self { version: 1, stage: 1, next_id: 1, ..Self::default() }); }
-        let s: Self = serde_json::from_slice(&std::fs::read(path)?).context("Invalid training file; kept for recovery")?;
-        ensure!(s.version == 1, "Unsupported training version"); Ok(s)
+        let mut s: Self = serde_json::from_slice(&std::fs::read(path)?).context("Invalid training file; kept for recovery")?;
+        ensure!(s.version == 1, "Unsupported training version");
+        for m in s.mistakes.iter_mut().filter(|m| m.motif.is_empty() && m.allowed.is_empty()) { if let Ok(pos) = position(&m.fen) { m.motif = motif(&pos, &m.line).into(); } }
+        Ok(s)
     }
     pub fn save(&self, path: &Path) -> Result<()> {
         crate::private_dir(path.parent().context("Missing data folder")?)?;
@@ -106,6 +182,49 @@ impl Store {
             for m in extract(g) { if !self.mistakes.iter().any(|x| x.id == m.id) { self.mistakes.push(m); } }
         }
         self.activity.sort_by_key(|a| a.at); let n = self.activity.len(); if n > 5000 { self.activity.drain(..n - 5000); }
+    }
+    /// Mistakes found in synced Lichess games; the number of new ones.
+    pub fn absorb(&mut self, found: Vec<Mistake>) -> usize {
+        let n = self.mistakes.len();
+        for m in found { if !self.mistakes.iter().any(|x| x.id == m.id) { self.mistakes.push(m); } }
+        self.mistakes.len() - n
+    }
+    /// Tactical mistakes from the user's games that are due (fixed after three correct reviews in a row): find the tactic that was missed,
+    /// or, when the move allowed one, play the opponent's side and find the tactic it allowed.
+    pub fn quick_own(&self, n: usize, now: u64) -> Vec<Value> {
+        let mut due: Vec<&Mistake> = self.mistakes.iter().filter(|m| (!m.motif.is_empty() || !m.allowed.is_empty()) && m.level < 3 && m.due <= now).collect();
+        due.sort_by_key(|m| (m.due, std::cmp::Reverse(m.loss_cp)));
+        due.into_iter().filter_map(|m| {
+            let pos = position(&m.fen).ok()?;
+            let opponent = if m.color == "white" { &m.black } else { &m.white };
+            if !m.motif.is_empty() {
+                let answer = parse_move(&pos, &m.best).ok()?;
+                return Some(json!({"type":"position","fen":m.fen,"side":m.color,"title":format!("Your game vs {opponent}: {} you missed", motif_name(&m.motif).to_lowercase()),"area":"tactics","answer":answer,"answer_san":m.best,"mistake":m.id,"played":m.san}));
+            }
+            let mut after = pos.clone(); after.play_unchecked(m.san.parse::<SanPlus>().ok()?.san.to_move(&pos).ok()?);
+            let first = m.refutation.split_whitespace().next()?; let answer = parse_move(&after, first).ok()?;
+            let fen = shakmaty::fen::Fen::from_position(&after, EnPassantMode::Legal).to_string();
+            Some(json!({"type":"position","fen":fen,"side":if m.color == "white" {"black"} else {"white"},"title":format!("Your game vs {opponent}: you played {}?, find the {} it allowed", m.san, motif_name(&m.allowed).to_lowercase()),"area":"tactics","answer":answer,"answer_san":first,"mistake":m.id}))
+        }).take(n).collect()
+    }
+    /// Result of reviewing one of the user's mistakes; `fixed` once it is answered right three times in a row.
+    fn own_review(&mut self, id: &str, ok: bool, now: u64) -> Result<Value> {
+        let m = self.mistakes.iter_mut().find(|m| m.id == id).context("Mistake not found")?;
+        let was = m.level;
+        m.level = if ok { (m.level + 1).min(3) } else { 0 };
+        if m.level < 3 { m.due = now + OWN_INTERVALS[m.level as usize] * DAY + if ok { 0 } else { DAY }; }
+        Ok(json!({"id": id, "level": m.level, "fixed": was < 3 && m.level == 3, "correct": ok}))
+    }
+    /// Missed motifs in the user's games: (theme, count, fixed), most frequent first.
+    pub fn motifs(&self) -> Value {
+        let mut by: BTreeMap<&str, (u32, u32)> = BTreeMap::new();
+        for m in self.mistakes.iter() {
+            let theme = if m.motif.is_empty() { &m.allowed } else { &m.motif }; if theme.is_empty() { continue; }
+            let e = by.entry(theme).or_default(); e.0 += 1; if m.level >= 3 { e.1 += 1; }
+        }
+        let mut rows: Vec<Value> = by.into_iter().map(|(t, (n, f))| json!({"theme": t, "name": motif_name(t), "count": n, "fixed": f})).collect();
+        rows.sort_by_key(|r| std::cmp::Reverse(r["count"].as_u64()));
+        json!(rows)
     }
     /// Background log update; true when something new was recorded.
     pub fn record(&mut self, games: &[Game]) -> bool { let n = (self.activity.len(), self.mistakes.len()); self.scan(games); n != (self.activity.len(), self.mistakes.len()) }
@@ -199,7 +318,7 @@ impl Store {
                 let (tag, phase, game) = (req["tag"].as_str().unwrap_or(""), req["phase"].as_str().unwrap_or(""), req["game"].as_str().unwrap_or(""));
                 let mut list: Vec<_> = self.mistakes_in(req["days"].as_u64().unwrap_or(0)).into_iter().filter(|m| (tag.is_empty() || m.tag == tag || (tag == "untagged" && m.tag.is_empty())) && (phase.is_empty() || m.phase == phase) && (game.is_empty() || m.game == game)).collect();
                 list.sort_by(|a, b| b.at.cmp(&a.at).then(a.ply.cmp(&b.ply)));
-                Ok(json!({"mistakes": list, "categories": CATEGORIES}))
+                Ok(json!({"mistakes": list, "categories": CATEGORIES, "motifs": self.motifs()}))
             }
             "train_tag_mistake" => {
                 let tag = req["tag"].as_str().unwrap_or(""); ensure!(tag.is_empty() || CATEGORIES.contains(&tag), "Category must be one of {}", CATEGORIES.join(", "));
@@ -207,6 +326,7 @@ impl Store {
                 m.tag = tag.into(); Ok(json!({"mistake": m}))
             }
             "train_stats" => { self.scan(games); Ok(json!({"stats": self.stats(days)})) }
+            "train_own_review" => self.own_review(req["id"].as_str().context("Choose a mistake")?, req["ok"] == true, now_ms()),
             "train_stage_set" => { let s = req["stage"].as_u64().unwrap_or(0); ensure!((1..=6).contains(&s), "Stage is 1 to 6"); self.stage = s as u8; Ok(json!({"stage": s, "name": STAGES[s as usize - 1]})) }
             "train_progress" => {
                 self.scan(games); let stage = self.stage.clamp(1, 6) as usize;
@@ -250,6 +370,46 @@ mod tests {
         assert_eq!(suggest(&pos, 30, "", "Inaccuracy"), "calculation");
         assert_eq!(suggest(&pos, 10, "Qxd4", "Mistake"), "opening");
         assert_eq!(suggest(&position("4k3/8/8/8/3q4/8/8/3RK3 w - - 0 1").unwrap(), 40, "Rxd4", "Mistake"), "endgame");
+    }
+    #[test]
+    fn motifs_of_the_best_line() {
+        let m = |fen: &str, line: &str| motif(&position(fen).unwrap(), line);
+        assert_eq!(m("r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1", "Nc7+ Kd7 Nxa8"), "fork");
+        assert_eq!(m("q7/8/8/k7/8/8/4K3/7R w - - 0 1", "Ra1+ Kb6 Rxa8"), "skewer");
+        assert_eq!(m("4k3/8/8/8/4q3/8/3K4/7R w - - 0 1", "Re1 Qxe1+ Kxe1"), "pin");
+        assert_eq!(m("4k3/8/8/3n4/8/8/8/3QK3 w - - 0 1", "Qxd5"), "hangingPiece");
+        assert_eq!(m("6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1", "Ra8#"), "backRankMate");
+        assert_eq!(m("6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1", "Kf1 Kf8"), "");
+        assert_eq!(m("4k3/8/8/3n4/8/8/8/3QK3 w - - 0 1", ""), "");
+    }
+    #[test]
+    fn lichess_games_and_own_reviews() {
+        let entries = json!([{"eval":20},{"eval":20},{"eval":30},{"eval":40},{"eval":40},{"eval":600,"best":"g7g6","variation":"g6 Qf3 Nf6","judgment":{"name":"Blunder"}}]);
+        let g = |white: &str, black: &str, variant: &str| json!({"id":"abc","variant":variant,"lastMoveAt":5,"moves":"e4 e5 Qh5 Nc6 Bc4 Nf6 Qxf7#","analysis":entries,"players":{"white":{"user":{"name":white}},"black":{"user":{"name":black}}}});
+        let m = from_lichess(&g("x", "Me", "standard"), "me"); assert_eq!(m.len(), 1);
+        assert_eq!((m[0].id.as_str(), m[0].color.as_str(), m[0].san.as_str(), m[0].best.as_str(), m[0].loss_cp, m[0].at), ("abc:5", "black", "Nf6", "g6", 560, 5));
+        assert_eq!(m[0].fen, "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3");
+        assert!(from_lichess(&g("me", "x", "standard"), "me").is_empty(), "the opponent's blunder is not ours");
+        assert!(from_lichess(&g("x", "me", "chess960"), "me").is_empty());
+        let mut s = Store { version: 1, stage: 1, next_id: 1, ..Store::default() };
+        let mut fork = mistake("g", 10, 1, "Me", "Opp", "white", &position("r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1").unwrap(), &"Kd1".parse::<SanPlus>().unwrap().san.to_move(&position("r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1").unwrap()).unwrap(),
+            &json!({"eval":0,"best":"b5c7","variation":"Nc7+ Kd7 Nxa8","judgment":{"name":"Mistake"}}), Some(500));
+        assert_eq!((fork.motif.as_str(), fork.best.as_str()), ("fork", "Nc7+"));
+        fork.at = 1; assert_eq!(s.absorb(vec![fork.clone(), m[0].clone()]), 2); assert_eq!(s.absorb(vec![fork]), 0);
+        let q = s.quick_own(5, 0); assert_eq!(q.len(), 1, "only tactical mistakes become puzzles");
+        assert_eq!((q[0]["answer"].as_str(), q[0]["mistake"].as_str(), q[0]["played"].as_str()), (Some("b5c7"), Some("g:10"), Some("Kd1")));
+        let r = |s: &mut Store, ok, now| s.own_review("g:10", ok, now).unwrap();
+        assert_eq!(r(&mut s, true, 0)["level"], 1); assert!(s.quick_own(5, DAY).is_empty() && s.quick_own(5, 3 * DAY).len() == 1);
+        assert_eq!(r(&mut s, false, 0)["level"], 0); assert!(s.quick_own(5, 0).is_empty(), "a miss comes back tomorrow");
+        r(&mut s, true, 0); r(&mut s, true, 0); let last = r(&mut s, true, 0);
+        assert_eq!((last["level"].clone(), last["fixed"].clone()), (json!(3), json!(true)));
+        assert!(s.quick_own(5, 100 * DAY).is_empty()); assert_eq!(s.motifs()[0]["fixed"], 1);
+        let pos = position("4k3/8/8/1n6/8/8/R7/4K3 w - - 0 1").unwrap(); let ke2 = "Ke2".parse::<SanPlus>().unwrap().san.to_move(&pos).unwrap();
+        let allowed = mistake("h", 20, 1, "Me", "Opp", "white", &pos, &ke2, &json!({"eval":-400,"best":"e1d1","variation":"Kd1","refutation":"Nc3+ Kd3 Nxa2","judgment":{"name":"Blunder"}}), Some(0));
+        assert_eq!((allowed.motif.as_str(), allowed.allowed.as_str()), ("", "fork"));
+        s.absorb(vec![allowed]); let q = s.quick_own(5, 0);
+        assert_eq!((q[0]["side"].as_str(), q[0]["answer"].as_str(), q[0]["mistake"].as_str()), (Some("black"), Some("b5c3"), Some("h:20")));
+        assert!(q[0]["title"].as_str().unwrap().contains("you played Ke2?, find the fork it allowed"));
     }
     #[test]
     fn tags_stats_and_tests() {
