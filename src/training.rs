@@ -110,10 +110,14 @@ fn mistake(game: &str, ply: usize, at: u64, white: &str, black: &str, color: &st
     let judgment = entry["judgment"]["name"].as_str().unwrap_or("Mistake").to_owned();
     let refutation = entry["refutation"].as_str().unwrap_or("").to_owned();
     let mut after = pos.clone(); after.play_unchecked(*played);
-    Mistake { id: format!("{game}:{ply}"), game: game.into(), ply, at, white: white.into(), black: black.into(), color: color.into(), fen: Fen::from_position(pos, EnPassantMode::Legal).to_string(),
+    let mut m = Mistake { id: format!("{game}:{ply}"), game: game.into(), ply, at, white: white.into(), black: black.into(), color: color.into(), fen: Fen::from_position(pos, EnPassantMode::Legal).to_string(),
         san: san_of(*played), suggested: suggest(pos, ply, &line, &judgment).into(), phase: phase(pos, ply).into(), motif: motif(pos, &line).into(), best, line, judgment, loss_cp: loss, tag: String::new(), level: 0, due: 0,
-        allowed: motif(&after, &refutation).into(), refutation }
+        allowed: motif(&after, &refutation).into(), refutation };
+    m.suggested = suggest_motif(&m).into();
+    m
 }
+/// The suggested category once motifs are known: a missed tactic, or a move that allowed one, before the phase heuristics.
+fn suggest_motif(m: &Mistake) -> &str { if !m.motif.is_empty() { "tactic-missed" } else if !m.allowed.is_empty() { "blunder" } else { &m.suggested } }
 fn eval_cp(e: &Value) -> Option<i64> { e["mate"].as_i64().map(|m| m.signum() * (10_000 - m.abs().min(100))).or(e["eval"].as_i64().or(e["cp"].as_i64())) }
 /// The user's inaccuracies, mistakes and blunders from a finished game with Lichess analysis.
 fn extract(game: &Game) -> Vec<Mistake> {
@@ -166,7 +170,10 @@ impl Store {
         if !path.exists() { return Ok(Self { version: 1, stage: 1, next_id: 1, ..Self::default() }); }
         let mut s: Self = serde_json::from_slice(&std::fs::read(path)?).context("Invalid training file; kept for recovery")?;
         ensure!(s.version == 1, "Unsupported training version");
-        for m in s.mistakes.iter_mut().filter(|m| m.motif.is_empty() && m.allowed.is_empty()) { if let Ok(pos) = position(&m.fen) { m.motif = motif(&pos, &m.line).into(); } }
+        for m in s.mistakes.iter_mut() {
+            if m.motif.is_empty() && m.allowed.is_empty() && let Ok(pos) = position(&m.fen) { m.motif = motif(&pos, &m.line).into(); }
+            m.suggested = suggest_motif(m).into();
+        }
         Ok(s)
     }
     pub fn save(&self, path: &Path) -> Result<()> {
@@ -199,12 +206,14 @@ impl Store {
             let opponent = if m.color == "white" { &m.black } else { &m.white };
             if !m.motif.is_empty() {
                 let answer = parse_move(&pos, &m.best).ok()?;
-                return Some(json!({"type":"position","fen":m.fen,"side":m.color,"title":format!("Your game vs {opponent}: {} you missed", motif_name(&m.motif).to_lowercase()),"area":"tactics","answer":answer,"answer_san":m.best,"mistake":m.id,"played":m.san}));
+                return Some(json!({"type":"position","fen":m.fen,"side":m.color,"title":format!("Your game vs {opponent}: {} you missed", motif_name(&m.motif).to_lowercase()),"area":"tactics","answer":answer,"answer_san":m.best,"mistake":m.id,"played":m.san,"own":true}));
             }
-            let mut after = pos.clone(); after.play_unchecked(m.san.parse::<SanPlus>().ok()?.san.to_move(&pos).ok()?);
+            let played = m.san.parse::<SanPlus>().ok()?.san.to_move(&pos).ok()?;
+            let mut after = pos.clone(); after.play_unchecked(played);
+            let last = played.to_uci(CastlingMode::Standard).to_string();
             let first = m.refutation.split_whitespace().next()?; let answer = parse_move(&after, first).ok()?;
             let fen = shakmaty::fen::Fen::from_position(&after, EnPassantMode::Legal).to_string();
-            Some(json!({"type":"position","fen":fen,"side":if m.color == "white" {"black"} else {"white"},"title":format!("Your game vs {opponent}: you played {}?, find the {} it allowed", m.san, motif_name(&m.allowed).to_lowercase()),"area":"tactics","answer":answer,"answer_san":first,"mistake":m.id}))
+            Some(json!({"type":"position","fen":fen,"side":if m.color == "white" {"black"} else {"white"},"title":format!("Your game vs {opponent}: you played {}?, find the {} it allowed", m.san, motif_name(&m.allowed).to_lowercase()),"area":"tactics","answer":answer,"answer_san":first,"mistake":m.id,"own":true,"last":last}))
         }).take(n).collect()
     }
     /// Result of reviewing one of the user's mistakes; `fixed` once it is answered right three times in a row.
@@ -327,7 +336,12 @@ impl Store {
                 let (tag, phase, game) = (req["tag"].as_str().unwrap_or(""), req["phase"].as_str().unwrap_or(""), req["game"].as_str().unwrap_or(""));
                 let mut list: Vec<_> = self.mistakes_in(req["days"].as_u64().unwrap_or(0)).into_iter().filter(|m| (tag.is_empty() || m.tag == tag || (tag == "untagged" && m.tag.is_empty())) && (phase.is_empty() || m.phase == phase) && (game.is_empty() || m.game == game)).collect();
                 list.sort_by(|a, b| b.at.cmp(&a.at).then(a.ply.cmp(&b.ply)));
-                Ok(json!({"mistakes": list, "categories": CATEGORIES, "motifs": self.motifs()}))
+                // UCI of the played and the better move, for the board arrows.
+                let rows: Vec<Value> = list.iter().map(|m| {
+                    let uci = |san: &str| position(&m.fen).ok().and_then(|p| parse_move(&p, san).ok());
+                    let mut v = json!(m); v["played_uci"] = json!(uci(&m.san)); v["best_uci"] = json!(uci(&m.best)); v
+                }).collect();
+                Ok(json!({"mistakes": rows, "categories": CATEGORIES, "motifs": self.motifs()}))
             }
             "train_tag_mistake" => {
                 let tag = req["tag"].as_str().unwrap_or(""); ensure!(tag.is_empty() || CATEGORIES.contains(&tag), "Category must be one of {}", CATEGORIES.join(", "));
@@ -403,7 +417,7 @@ mod tests {
         let mut s = Store { version: 1, stage: 1, next_id: 1, ..Store::default() };
         let mut fork = mistake("g", 10, 1, "Me", "Opp", "white", &position("r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1").unwrap(), &"Kd1".parse::<SanPlus>().unwrap().san.to_move(&position("r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1").unwrap()).unwrap(),
             &json!({"eval":0,"best":"b5c7","variation":"Nc7+ Kd7 Nxa8","judgment":{"name":"Mistake"}}), Some(500));
-        assert_eq!((fork.motif.as_str(), fork.best.as_str()), ("fork", "Nc7+"));
+        assert_eq!((fork.motif.as_str(), fork.best.as_str(), fork.suggested.as_str()), ("fork", "Nc7+", "tactic-missed"));
         fork.at = 1; assert_eq!(s.absorb(vec![fork.clone(), m[0].clone()]), 2); assert_eq!(s.absorb(vec![fork]), 0);
         let q = s.quick_own(5, 0); assert_eq!(q.len(), 1, "only tactical mistakes become puzzles");
         assert_eq!((q[0]["answer"].as_str(), q[0]["mistake"].as_str(), q[0]["played"].as_str()), (Some("b5c7"), Some("g:10"), Some("Kd1")));
@@ -415,10 +429,14 @@ mod tests {
         assert!(s.quick_own(5, 100 * DAY).is_empty()); assert_eq!(s.motifs()[0]["fixed"], 1);
         let pos = position("4k3/8/8/1n6/8/8/R7/4K3 w - - 0 1").unwrap(); let ke2 = "Ke2".parse::<SanPlus>().unwrap().san.to_move(&pos).unwrap();
         let allowed = mistake("h", 20, 1, "Me", "Opp", "white", &pos, &ke2, &json!({"eval":-400,"best":"e1d1","variation":"Kd1","refutation":"Nc3+ Kd3 Nxa2","judgment":{"name":"Blunder"}}), Some(0));
-        assert_eq!((allowed.motif.as_str(), allowed.allowed.as_str()), ("", "fork"));
+        assert_eq!((allowed.motif.as_str(), allowed.allowed.as_str(), allowed.suggested.as_str()), ("", "fork", "blunder"));
         s.absorb(vec![allowed]); let q = s.quick_own(5, 0);
         assert_eq!((q[0]["side"].as_str(), q[0]["answer"].as_str(), q[0]["mistake"].as_str()), (Some("black"), Some("b5c3"), Some("h:20")));
         assert!(q[0]["title"].as_str().unwrap().contains("you played Ke2?, find the fork it allowed"));
+        assert_eq!(q[0]["last"].as_str(), Some("e1e2"));
+        let rows = s.handle(&json!({"cmd":"train_mistakes"}), &[], &[]).unwrap();
+        let row = rows["mistakes"].as_array().unwrap().iter().find(|m| m["id"] == "h:20").unwrap().clone();
+        assert_eq!((row["played_uci"].as_str(), row["best_uci"].as_str()), (Some("e1e2"), Some("e1d1")));
         assert_eq!(s.weak_themes(), BTreeMap::from([("fork".to_owned(), 1)]), "the fixed fork no longer counts, the allowed one does");
     }
     #[test]

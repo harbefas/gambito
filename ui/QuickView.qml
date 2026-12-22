@@ -133,13 +133,20 @@ ColumnLayout {
         StudyBoard {
             Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumWidth: 220
             app: root.app; fen: root.fen; flipped: !!root.item && root.item.side === "black"
+            arrows: root.item && root.item.last && root.fen === root.item.fen ? [{from: root.item.last.slice(0, 2), to: root.item.last.slice(2, 4), color: root.app.danger}] : []
         }
         ColumnLayout {
             Layout.preferredWidth: 340; Layout.maximumWidth: 340; Layout.fillHeight: true; spacing: 10
+            Rectangle {
+                visible: !!root.item && !!root.item.own; Layout.fillWidth: true; radius: 8; implicitHeight: ownText.implicitHeight + 16
+                color: root.app.mix(root.app.panel, root.app.mistakeColor, 0.16); border.color: root.app.mistakeColor
+                Text { id: ownText; anchors { fill: parent; margins: 8 } wrapMode: Text.WordWrap; color: root.app.fg; font { pixelSize: 13; weight: Font.DemiBold }
+                    text: root.item && root.item.own ? "From your game · " + root.item.title.replace(/^Your game /, "") : "" }
+            }
             Text { color: root.app.fg; font { pixelSize: 15; weight: Font.DemiBold } Layout.fillWidth: true; wrapMode: Text.WordWrap
-                text: root.item ? (root.item.side === "black" ? "Black" : "White") + " to move" : "" }
+                text: root.item ? (root.item.side === "black" ? "Black" : "White") + " to move" + (root.item.last ? " · red arrow: your move" : "") : "" }
             Text { color: root.app.muted; font.pixelSize: 12; Layout.fillWidth: true; wrapMode: Text.WordWrap
-                text: !root.item ? "" : root.item.type === "review" ? "Review: " + root.item.title : root.item.type === "puzzle" ? "Puzzle" + (root.item.theme ? " · " + root.item.theme : "") : (root.item.concept ? "Review" : "Position") + (root.item.title ? " · " + root.item.title : "") }
+                text: !root.item ? "" : root.item.type === "review" ? "Review: " + root.item.title : root.item.type === "puzzle" ? "Puzzle" + (root.item.theme ? " · " + root.item.theme : "") : root.item.own ? "Find it three times in a row to fix it." : (root.item.concept ? "Review" : "Position") + (root.item.title ? " · " + root.item.title : "") }
             Text { Layout.fillWidth: true; visible: !!root.message; wrapMode: Text.WordWrap; text: root.message; color: root.bad ? root.app.danger : root.app.winColor; font.pixelSize: 14
                 Behavior on color { ColorAnimation { duration: 150 } } }
             ThemedTextField {

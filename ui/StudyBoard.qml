@@ -9,7 +9,7 @@ Item {
     property bool flipped: false
     property int selected: -1
     property var targets: []
-    property var arrows: []         // [{from: "e2", to: "e4"}]
+    property var arrows: []         // [{from: "e2", to: "e4", color: optional (default accent)}]
     property var highlights: []     // square names
     property string dragSide: ""    // "white" | "black": that side's pieces can be dragged ("" = none)
     property int dragFrom: -1       // square of the piece being dragged
@@ -128,7 +128,7 @@ Item {
                 readonly property real angle: Math.atan2(to.y - from.y, to.x - from.x)
                 readonly property real head: arrowLayer.size * 0.42
                 readonly property point base: Qt.point(to.x - Math.cos(angle) * head, to.y - Math.sin(angle) * head)
-                readonly property color tint: root.app.alpha(root.app.accent, 0.85)
+                readonly property color tint: root.app.alpha(modelData.color || root.app.accent, 0.85)
                 anchors.fill: parent
                 ShapePath {
                     strokeColor: tint; strokeWidth: arrowLayer.size * 0.16; fillColor: "transparent"; capStyle: ShapePath.FlatCap

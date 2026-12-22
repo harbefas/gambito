@@ -178,7 +178,7 @@ ColumnLayout {
                         Text { Layout.preferredWidth: 70; text: modelData.count + " · " + (modelData.loss_cp / 100).toFixed(1); color: app.muted; font { family: app.mono; pixelSize: 11 } }
                     }
                 }
-                Text { visible: root.progress && root.progress.stats.total === 0; text: "No analysed games yet. Load Lichess analysis (r) on a finished game."; color: app.muted; font.pixelSize: 12; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                Text { visible: root.progress && root.progress.stats.total === 0; text: "No mistakes in the last 30 days. Your Lichess games are checked automatically (Lichess analysis or local Stockfish)."; color: app.muted; font.pixelSize: 12; wrapMode: Text.Wrap; Layout.fillWidth: true }
                 Rectangle { Layout.fillWidth: true; height: 1; color: app.line }
                 Text { text: "Tests"; color: app.fg; font { pixelSize: 16; weight: Font.DemiBold } }
                 ListView {
@@ -271,8 +271,21 @@ ColumnLayout {
         }
         Panel { theme: root.app; Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1
             ColumnLayout { anchors.fill: parent; spacing: 8; visible: !!root.current()
-                MiniBoard { Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: Math.min(260, parent.width); Layout.preferredHeight: Layout.preferredWidth; app: root.app; fen: root.current() ? root.current().fen : ""; flipped: !!root.current() && root.current().color === "black" }
-                Text { Layout.fillWidth: true; text: root.current() ? "You played " + root.current().san + ". Better: " + root.current().best + (root.current().line ? " (" + root.current().line + ")" : "") : ""; color: app.fg; wrapMode: Text.Wrap; font.pixelSize: 13 }
+                StudyBoard {
+                    Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: Math.min(380, parent.width); Layout.preferredHeight: Layout.preferredWidth
+                    app: root.app; fen: root.current() ? root.current().fen : ""; flipped: !!root.current() && root.current().color === "black"
+                    arrows: { const m = root.current(), a = []; if (!m) return a;
+                        if (m.played_uci) a.push({from: m.played_uci.slice(0, 2), to: m.played_uci.slice(2, 4), color: app.danger});
+                        if (m.best_uci) a.push({from: m.best_uci.slice(0, 2), to: m.best_uci.slice(2, 4), color: app.winColor}); return a; }
+                }
+                RowLayout { Layout.fillWidth: true; spacing: 14
+                    Text { text: root.current() ? "● You played " + root.current().san : ""; color: app.danger; font { pixelSize: 14; weight: Font.DemiBold } }
+                    Text { text: root.current() ? "● Better " + root.current().best : ""; color: app.winColor; font { pixelSize: 14; weight: Font.DemiBold } }
+                }
+                Text { Layout.fillWidth: true; visible: !!root.current() && (!!root.current().motif || !!root.current().allowed); color: app.mistakeColor; wrapMode: Text.Wrap; font.pixelSize: 13
+                    text: { const m = root.current(); if (!m) return ""; const first = s => s.split(" ").slice(0, 4).join(" ");
+                        return m.motif ? "You missed a " + root.motifName(m.motif) + ": " + first(m.line) : m.allowed ? "Your move allowed a " + root.motifName(m.allowed) + ": " + first(m.refutation) : ""; } }
+                Text { Layout.fillWidth: true; visible: !!root.current() && !!root.current().line; text: root.current() ? "Engine line: " + root.current().line : ""; color: app.muted; wrapMode: Text.Wrap; font.pixelSize: 12 }
                 Flow { Layout.fillWidth: true; spacing: 6
                     Repeater {
                         model: root.categories

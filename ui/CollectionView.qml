@@ -74,12 +74,13 @@ ColumnLayout {
                     Item {
                         Layout.fillWidth: true; Layout.preferredHeight: 68
                         Row {
-                            anchors.centerIn: parent; spacing: 2; visible: cell.it.kind === "pieces"
+                            anchors.centerIn: parent; spacing: 0; visible: cell.it.kind === "pieces"
                             Repeater {
                                 model: ["K", "Q", "N", "p", "b"]
-                                Item {
-                                    required property string modelData
-                                    width: 46; height: 46
+                                // Previewed on board squares, so both colours stay readable on the dark card.
+                                Rectangle {
+                                    required property string modelData; required property int index
+                                    width: 46; height: 46; color: index % 2 ? root.app.squareDark : root.app.squareLight
                                     Image { anchors.fill: parent; visible: cell.it.set !== "glyph"; sourceSize { width: 46; height: 46 } smooth: true
                                         source: cell.it.kind === "pieces" && cell.it.set !== "glyph" ? Qt.resolvedUrl("pieces/" + cell.it.set + "/" + (modelData === modelData.toUpperCase() ? "w" : "b") + modelData.toUpperCase() + ".svg") : "" }
                                     Text { anchors.centerIn: parent; visible: cell.it.set === "glyph"; text: root.app.glyph(modelData); style: Text.Outline; font { family: "DejaVu Sans"; pixelSize: 38 }
