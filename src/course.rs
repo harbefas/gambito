@@ -310,6 +310,19 @@ pub(crate) fn fens(fen: &str, line: &[String]) -> Result<Vec<String>> {
     for s in line { let m = parse_move(&pos, s)?; pos.play_unchecked(m); out.push(fen_of(&pos)); }
     Ok(out)
 }
+/// When the arrow from..to is a legal move that then attacks two or more enemy pieces (a fork, a double attack): their squares and the move.
+fn hits(fen: &str, from: &str, to: &str) -> Option<(Vec<String>, String)> {
+    let pos = parse_pos(fen).ok()?;
+    let m = pos.legal_moves().into_iter().find(|m| m.from().is_some_and(|f| f.to_string() == from) && m.to().to_string() == to)?;
+    let mut after = pos.clone(); after.play_unchecked(m.clone());
+    let hit = targets(&after, m.to());
+    (hit.len() >= 2 && !after.is_checkmate()).then(|| (hit, san_of(&pos, &m)))
+}
+/// Squares of the enemy king and pieces (not pawns) the piece on `sq` attacks in `pos` (the enemy is the side to move).
+fn targets(pos: &Chess, sq: Square) -> Vec<String> {
+    let b = pos.board();
+    (b.attacks_from(sq) & b.by_color(pos.turn()) & !b.pawns()).into_iter().map(|q| q.to_string()).collect()
+}
 /// UCI of each move of `line` from `fen`, for board arrows.
 fn ucis(fen: &str, line: &[String]) -> Result<Vec<String>> {
     let mut pos = parse_pos(fen)?; let mut out = vec![];
@@ -319,7 +332,11 @@ fn ucis(fen: &str, line: &[String]) -> Result<Vec<String>> {
 /// What the UI sees of a step: no answers.
 fn step_view(s: &Step, index: usize, total: usize) -> Result<Value> {
     let mut v = match s {
-        Step::Explain { text, fen, arrows, highlights } => json!({"type":"explain","text":text,"fen":fen,"arrows":arrows,"highlights":highlights}),
+        Step::Explain { text, fen, arrows, highlights } => {
+            let mut v = json!({"type":"explain","text":text,"fen":fen,"arrows":arrows,"highlights":highlights});
+            if highlights.is_empty() && let (Some(f), Some(a)) = (fen, arrows.first()) && let Some((hits, san)) = hits(f, &a.from, &a.to) { v["hits"] = json!(hits); v["hit_move"] = json!(san); }
+            v
+        }
         Step::Tap { prompt, fen, answers, .. } => json!({"type":"tap","prompt":prompt,"fen":fen,"side":color_of(fen)?,"count":answers.len()}),
         Step::Move { prompt, fen, line, .. } => json!({"type":"move","prompt":prompt,"fen":fen,"side":color_of(fen)?,"plies":line.len(),"legal":legal_uci(fen)?}),
         Step::Choice { prompt, fen, options, .. } => json!({"type":"choice","prompt":prompt,"fen":fen,"options":options}),
@@ -356,9 +373,10 @@ fn reveal(step: &Step, ply: usize) -> Result<Value> {
     })
 }
 
-pub struct Session { id: String, lesson: String, concepts: Vec<String>, idx: usize, ply: usize, correct: u32, scored: u32, misses: u32, wrong: u32, hints_used: usize, started: Option<u64>, points: u32, custom: Option<Lesson> }
+/// `missed`: the move positions not solved first time (fen, the user's last wrong move, the right one), for the summary.
+pub struct Session { id: String, lesson: String, concepts: Vec<String>, idx: usize, ply: usize, correct: u32, scored: u32, misses: u32, wrong: u32, hints_used: usize, started: Option<u64>, points: u32, custom: Option<Lesson>, missed: Vec<Value>, last_wrong: Option<Value> }
 impl Session {
-    pub fn new(id: String, lesson: &Lesson) -> Self { Self { id, lesson: lesson.id.clone(), concepts: lesson.concepts.clone(), idx: 0, ply: 0, correct: 0, scored: 0, misses: 0, wrong: 0, hints_used: 0, started: None, points: 0, custom: None } }
+    pub fn new(id: String, lesson: &Lesson) -> Self { Self { id, lesson: lesson.id.clone(), concepts: lesson.concepts.clone(), idx: 0, ply: 0, correct: 0, scored: 0, misses: 0, wrong: 0, hints_used: 0, started: None, points: 0, custom: None, missed: vec![], last_wrong: None } }
     pub fn finished(&self, lesson: &Lesson) -> bool { self.idx >= lesson.steps.len() }
     /// Credit of the lesson in percent (a step is worth 2 points: first try without hints; 1: hints or a retry; 0: revealed).
     fn percent(&self) -> u32 { if self.scored == 0 { 100 } else { 100 * self.points / (2 * self.scored) } }
@@ -406,11 +424,12 @@ impl Session {
                 let alt = self.ply == 0 && alts.iter().any(|x| parse_move(&pos, x).is_ok_and(|m| m == mv));
                 if mv != want && !after.is_checkmate() && !alt {
                     let mut shown = pos.clone(); shown.play_unchecked(want);
+                    self.last_wrong = Some(json!({"fen":fen_of(&pos),"uci":uci_of(&mv),"san":san,"good_uci":uci_of(&want),"good_san":san_of(&pos, &want)}));
                     (json!({"correct":false,"san":san,"uci":uci_of(&mv),"good_uci":uci_of(&want),"after_fen":fen_of(&after),"good_fen":fen_of(&shown),"mover":color_of(&fen_of(&pos))?}), Verdict::Wrong)
                 } else {
                     self.ply += 1;
                     // The enemy pieces the moved piece now attacks: what a fork, pin or skewer hits, shown on the board.
-                    let attacks: Vec<String> = (after.board().attacks_from(mv.to()) & after.board().by_color(after.turn())).into_iter().map(|q| q.to_string()).collect();
+                    let attacks = targets(&after, mv.to());
                     let mut r = json!({"correct":true,"san":san,"uci":uci_of(&mv),"attacks":attacks,"fen":fen_of(&after)});
                     if after.is_checkmate() || (alt && mv != want) { self.ply = line.len(); }
                     else if self.ply < line.len() {
@@ -447,6 +466,7 @@ impl Session {
         if done {
             self.idx += 1; self.ply = 0; self.wrong = 0; self.hints_used = 0; self.started = None;
             if let Some(c) = credit { self.scored += 1; self.points += c; if c == 2 { self.correct += 1; } else { self.misses += 1; } }
+            if let Some(w) = self.last_wrong.take() && credit.is_some_and(|c| c < 2) { self.missed.push(w); }
             reply["finished"] = json!(self.finished(lesson));
             reply["next"] = match lesson.steps.get(self.idx) { Some(s) => step_view(s, self.idx, lesson.steps.len())?, None => Value::Null };
         }
@@ -617,7 +637,7 @@ impl Courses {
                 }
                 self.save(&p)?;
                 let concepts: Vec<Value> = lesson.concepts.iter().map(|c| { let pr = p.concepts.get(c).cloned().unwrap_or_default(); let mut v = json!({"id":c,"name":self.lib.concepts.get(c).map(|x| x.name.clone()),"attempts":pr.attempts,"correct":pr.correct}); v.as_object_mut().unwrap().extend(pr.view(now).as_object().unwrap().clone()); v }).collect();
-                Ok(json!({"lesson":lesson.id,"review":custom.is_some(),"correct":s.correct,"total":s.scored,"misses":s.misses,"perfect":s.misses == 0 && s.scored > 0,"replay":replay,"percent":pct,"concepts":concepts,"mastered":mastered,"unit_completed":unit_completed}))
+                Ok(json!({"lesson":lesson.id,"review":custom.is_some(),"correct":s.correct,"total":s.scored,"misses":s.misses,"missed":s.missed,"perfect":s.misses == 0 && s.scored > 0,"replay":replay,"percent":pct,"concepts":concepts,"mastered":mastered,"unit_completed":unit_completed}))
             }
             cmd if cmd.starts_with("ref_") || cmd.starts_with("note_") || cmd.starts_with("book_") || cmd == "search_all" => {
                 let p = self.progress.lock().await;
@@ -724,6 +744,11 @@ mod tests {
         s.answer(&l, &json!({"move":"Nf2"}), 0).unwrap();
         let (r, sc) = s.answer(&l, &json!({"move":"Nf2"}), 0).unwrap();
         assert_eq!((sc, r["expected"].as_str(), r["step_done"].as_bool(), s.misses), (Some(0), Some("Nd2+"), Some(true), 1));
+        assert_eq!(s.missed, vec![json!({"fen":FORK,"uci":"e4f2","san":"Nf2","good_uci":"e4d2","good_san":"Nd2+"})], "the summary keeps the missed position");
+        let explain = Step::Explain { text: "t".into(), fen: Some(FORK.into()), arrows: vec![Arrow { from: "e4".into(), to: "d2".into() }], highlights: vec![] };
+        let v = step_view(&explain, 0, 1).unwrap(); assert_eq!((v["hits"].clone(), v["hit_move"].as_str()), (json!(["b1", "f3"]), Some("Nd2+")));
+        let quiet = Step::Explain { text: "t".into(), fen: Some(FORK.into()), arrows: vec![Arrow { from: "h8".into(), to: "g8".into() }], highlights: vec![] };
+        assert!(step_view(&quiet, 0, 1).unwrap()["hits"].is_null());
         assert!(r["good_fen"].is_string() && r["fen"].is_string());
         // first miss, then right: half credit
         let mut s = at(&l, 1);

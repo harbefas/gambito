@@ -52,6 +52,8 @@ ColumnLayout {
         step = s; pending = null; origin = -1; drill = null; legal = s.legal || []; message = ""; bad = false; phase = "step"; hintsUsed = 0; timeLeft = s.time_limit || 0;
         if (s.time_limit) send("lesson_answer", {session: session, answer: {ready: true}});
         fen = s.fen || ""; arrows = s.arrows || []; highlights = s.highlights || [];
+        // "How it works": an explain arrow that hits two or more pieces marks them, like after a correct move.
+        if (s.hits) { highlights = s.hits; hits = true; }
         if (s.type === "drill") { busy = true; send("drill_start", {fen: s.fen, side: s.side, goal: s.goal, moves: s.moves || 0, title: s.prompt || "Lesson drill"}); }
         else focusScope.forceActiveFocus();   // the move field takes focus only on m or Enter
     }
@@ -198,6 +200,8 @@ ColumnLayout {
             Layout.preferredWidth: 340; Layout.maximumWidth: 340; Layout.fillHeight: true; spacing: 10
             Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: root.app.fg; font { pixelSize: root.type === "explain" ? 14 : 15; weight: root.type === "explain" ? Font.Normal : Font.DemiBold }
                 text: !root.step ? "" : root.type === "explain" ? root.step.text : root.step.prompt }
+            Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; visible: !!root.step && !!root.step.hits; color: root.app.danger; font { pixelSize: 14; weight: Font.DemiBold }
+                text: root.step && root.step.hits ? root.hitText(root.step.hit_move, root.step.fen, root.step.hits) : "" }
             Text { Layout.fillWidth: true; visible: root.type === "tap" || root.type === "place"; color: root.app.muted; font.pixelSize: 12; wrapMode: Text.WordWrap
                 text: root.type === "place" ? "Click the square for the " + (root.step ? root.step.piece : "") + "." : "Click a square on the board." }
             Text { Layout.fillWidth: true; visible: root.type === "drill"; color: root.app.muted; font.pixelSize: 12; wrapMode: Text.WordWrap
@@ -230,7 +234,7 @@ ColumnLayout {
     Item {
         visible: root.phase === "done"; Layout.fillWidth: true; Layout.fillHeight: true
         ColumnLayout {
-            anchors.centerIn: parent; width: Math.min(parent.width - 24, 420); spacing: 14
+            anchors.centerIn: parent; width: Math.min(parent.width - 24, root.result && root.result.missed && root.result.missed.length ? 820 : 420); spacing: 14
             Text { Layout.alignment: Qt.AlignHCenter; color: root.app.accent; font { pixelSize: 44; weight: Font.Bold } text: "+" + root.xpShown + " XP" }
             Text { Layout.alignment: Qt.AlignHCenter; color: root.app.fg; font.pixelSize: 15; text: root.result ? root.result.correct + " of " + root.result.total + " correct (" + root.result.percent + "%)" : "" }
             Text { Layout.alignment: Qt.AlignHCenter; visible: !!root.result && root.result.perfect && !root.result.replay; color: root.app.winColor; font { pixelSize: 16; weight: Font.DemiBold } text: "Perfect lesson! +10 XP bonus" }
@@ -245,6 +249,25 @@ ColumnLayout {
             Text { Layout.alignment: Qt.AlignHCenter; visible: !!root.result && !root.result.review && root.result.concepts.length > 0; color: root.app.muted; font.pixelSize: 12
                 text: root.result ? root.result.concepts.map(c => c.name + " " + c.mastery + "/5").join(" · ") : "" }
             Text { Layout.alignment: Qt.AlignHCenter; visible: !!root.result && root.result.replay; color: root.app.muted; font.pixelSize: 13; text: "Replay: full XP is only earned the first time." }
+            // The positions not solved first time: your move in red, the right one in green.
+            Text { Layout.alignment: Qt.AlignHCenter; visible: !!root.result && !!root.result.missed && root.result.missed.length > 0; color: root.app.fg; font { pixelSize: 14; weight: Font.DemiBold } text: "Look at these again" }
+            Flow {
+                Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: Math.min(parent.width, (root.result && root.result.missed ? root.result.missed.length : 0) * 196); spacing: 16
+                visible: !!root.result && !!root.result.missed && root.result.missed.length > 0
+                Repeater {
+                    model: root.result && root.result.missed ? root.result.missed.slice(0, 4) : []
+                    Column {
+                        required property var modelData
+                        spacing: 4; width: 180
+                        StudyBoard {
+                            width: 180; height: 180; app: root.app; fen: modelData.fen; flipped: modelData.fen.split(" ")[1] === "b"
+                            arrows: [{from: modelData.uci.slice(0, 2), to: modelData.uci.slice(2, 4), color: root.app.danger}, {from: modelData.good_uci.slice(0, 2), to: modelData.good_uci.slice(2, 4), color: root.app.winColor}]
+                        }
+                        Text { width: 180; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; font.pixelSize: 12; color: root.app.muted
+                            textFormat: Text.StyledText; text: "<font color='" + root.app.danger + "'>" + modelData.san + "</font> → <font color='" + root.app.winColor + "'>" + modelData.good_san + "</font>" }
+                    }
+                }
+            }
             ActionButton { Layout.alignment: Qt.AlignHCenter; theme: root.app; kind: "primary"; label: "Back to the path"; hint: "Enter"; onClicked: root.app.view = "concepts" }
         }
     }
