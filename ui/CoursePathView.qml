@@ -24,6 +24,13 @@ Item {
     function stateColor(s) { return s === "locked" ? app.line : s === "cracked" ? app.danger : s === "mastered" ? app.mistakeColor : s === "done" || s === "available" ? app.accent : app.line; }
     function stateGlyph(n) { return n.state === "locked" ? "–" : n.state === "mastered" ? "★" : n.state === "cracked" ? "!" : n.state === "done" ? "✓" : n.checkpoint ? "⚑" : "▶"; }
     function kindName(n) { return n.checkpoint ? (n.testout ? "Checkpoint (test out)" : "Checkpoint") : tierNames[n.tier] || "Contrast"; }
+    // Kind, then mastery dots once mastery counts; until then the best score, so a finished lesson does not look empty.
+    function nodeDetail(n) {
+        let t = kindName(n);
+        if (n.state !== "locked" && !n.checkpoint && n.concepts.length && n.mastery > 0) t += " " + dots(n.mastery);
+        else if (n.best) t += " · ✓ " + n.best + "%";
+        return t + (n.missed ? " · missed " + n.missed + "× in your games" : "");
+    }
     function dots(m) { return "●".repeat(m) + "○".repeat(5 - m); }
     function build() {
         const out = []; let i = 0, prev = null;
@@ -138,7 +145,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 Text { width: parent.width; horizontalAlignment: parent.alignRight ? Text.AlignLeft : Text.AlignRight; elide: Text.ElideRight; color: row.kind === "node" && modelData.state === "locked" ? root.app.muted : root.app.fg; font.pixelSize: 13; text: row.kind === "node" ? modelData.title : "" }
                 Text { width: parent.width; horizontalAlignment: parent.alignRight ? Text.AlignLeft : Text.AlignRight; elide: Text.ElideRight; color: row.kind === "node" && modelData.state === "cracked" ? root.app.danger : root.app.muted; font.pixelSize: 11
-                    text: row.kind !== "node" ? "" : modelData.state === "cracked" ? "Cracked · review (r)" : modelData.checkpoint || !modelData.concepts.length || modelData.state === "locked" ? root.kindName(modelData) : root.kindName(modelData) + " " + root.dots(modelData.mastery) + (modelData.missed ? " · missed " + modelData.missed + "× in your games" : "") }
+                    text: row.kind !== "node" ? "" : modelData.state === "cracked" ? "Cracked · review (r)" : root.nodeDetail(modelData) }
             }
             // Stage exam placeholder
             Rectangle {

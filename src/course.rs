@@ -310,6 +310,12 @@ pub(crate) fn fens(fen: &str, line: &[String]) -> Result<Vec<String>> {
     for s in line { let m = parse_move(&pos, s)?; pos.play_unchecked(m); out.push(fen_of(&pos)); }
     Ok(out)
 }
+/// UCI of each move of `line` from `fen`, for board arrows.
+fn ucis(fen: &str, line: &[String]) -> Result<Vec<String>> {
+    let mut pos = parse_pos(fen)?; let mut out = vec![];
+    for s in line { let m = parse_move(&pos, s)?; out.push(uci_of(&m)); pos.play_unchecked(m); }
+    Ok(out)
+}
 /// What the UI sees of a step: no answers.
 fn step_view(s: &Step, index: usize, total: usize) -> Result<Value> {
     let mut v = match s {
@@ -548,7 +554,7 @@ impl Courses {
                 let pr = p.concepts.get(&c.id).cloned().unwrap_or_default();
                 // Each example also carries the FEN before the first move and after every ply, for the live board.
                 let mut concept = serde_json::to_value(c)?;
-                for (e, v) in c.examples.iter().zip(concept["examples"].as_array_mut().into_iter().flatten()) { v["fens"] = json!(fens(&e.fen, &e.solution)?); }
+                for (e, v) in c.examples.iter().zip(concept["examples"].as_array_mut().into_iter().flatten()) { v["fens"] = json!(fens(&e.fen, &e.solution)?); v["ucis"] = json!(ucis(&e.fen, &e.solution)?); }
                 Ok(json!({"concept":concept,"related":c.related.iter().map(name).collect::<Vec<_>>(),"backlinks":self.lib.backlinks(&c.id).iter().map(|b| json!({"id":b.id,"name":b.name})).collect::<Vec<_>>(),
                     "lessons":self.lib.lessons_of(&c.id).iter().map(|l| json!({"id":l.id,"title":l.title,"completed":p.lessons.get(&l.id).map_or(0, |x| x.completed)})).collect::<Vec<_>>(),
                     "progress":{"attempts":pr.attempts,"correct":pr.correct,"level":pr.level,"mastery":pr.mastery(now),"cracked":pr.cracked(now),"due":pr.due}}))

@@ -206,12 +206,16 @@ ColumnLayout {
     RowLayout {
         visible: root.mode === "detail" && !!root.detail; Layout.fillWidth: true; Layout.fillHeight: true; spacing: 18
         StudyBoard {
-            Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumWidth: 220
+            // Square slot: the text column sits right next to the board instead of across a gap.
+            Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumWidth: 220; Layout.maximumWidth: height
             app: root.app; fen: root.example ? root.example.fens[root.ply] : ""
             flipped: !!root.example && root.example.fens[0].split(" ")[1] === "b"
+            // The move just shown: green for the side solving the example, grey for the reply.
+            arrows: { const e = root.example; if (!e || !e.ucis || root.ply < 1) return []; const u = e.ucis[root.ply - 1];
+                return [{from: u.slice(0, 2), to: u.slice(2, 4), color: (root.ply - 1) % 2 ? root.app.muted : root.app.winColor}]; }
         }
         ColumnLayout {
-            Layout.preferredWidth: 380; Layout.maximumWidth: 380; Layout.fillHeight: true; spacing: 8
+            Layout.fillWidth: true; Layout.minimumWidth: 300; Layout.maximumWidth: 560; Layout.fillHeight: true; Layout.rightMargin: 16; spacing: 8
             Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: root.app.muted; font.pixelSize: 12
                 text: root.detail ? (root.areaNames[root.detail.concept.area] || root.detail.concept.area) + " · stage " + root.detail.concept.stage + " · attempts " + root.detail.progress.attempts + ", correct " + root.detail.progress.correct + " · mastery " + root.detail.progress.mastery + "/5" + (root.detail.progress.cracked ? " (cracked, due for review)" : "") : "" }
             Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; visible: !!root.detail && !!root.detail.missed; color: root.app.danger; font.pixelSize: 13
