@@ -121,19 +121,35 @@ Item {
                     id: items; objectName: "drillList"; anchors { fill: parent; margins: 12 } clip: true; spacing: 6
                     model: root.list; currentIndex: root.index
                     onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
-                    delegate: Rectangle {
+                    delegate: Item {
+                        id: row
                         required property var modelData; required property int index
-                        width: items.width; height: 62; radius: 10; color: index === root.index ? root.app.raised : "transparent"; border.color: index === root.index ? root.app.accent : root.app.line
-                        Column { anchors { fill: parent; margins: 10 } spacing: 4
-                            opacity: root.mode === "bots" && !modelData.unlocked ? 0.5 : 1
-                            Text { width: parent.width; elide: Text.ElideRight; color: root.app.fg; font.weight: Font.DemiBold
-                                text: root.mode === "bots" ? (modelData.unlocked ? "" : "🔒 ") + (modelData.boss ? "👑 " : "") + modelData.name + " · " + (modelData.estimate ? "≈" : "") + modelData.rating + (modelData.won ? "  ✓" : "") : modelData.title }
-                            Text { width: parent.width; elide: Text.ElideRight; color: root.mode === "sets" || root.mode === "bots" ? root.app.muted : root.statusColor(modelData.status); font.pixelSize: 11
-                                text: root.mode === "sets" ? modelData.total + " drills · " + modelData.mastered + " mastered · " + modelData.failed + " failed · " + modelData.new + " new"
-                                    : root.mode === "bots" ? modelData.style + (modelData.side ? " · you play " + modelData.side : "") + (modelData.won + modelData.drawn + modelData.lost ? " · " + modelData.won + "W " + modelData.drawn + "D " + modelData.lost + "L" : "")
-                                    : modelData.status + " · " + modelData.goal + " as " + modelData.side + (modelData.moves ? " · " + modelData.moves + " moves" : "") + (modelData.source ? " · " + modelData.source : "") }
+                        readonly property bool bot: root.mode === "bots"
+                        // The bosses start a section of their own under the ladder.
+                        readonly property bool firstBoss: bot && !!modelData.boss && index > 0 && !root.list[index - 1].boss
+                        width: items.width; height: 62 + (firstBoss ? 34 : 0)
+                        Text { visible: row.firstBoss; y: 8; text: "Bosses · stage exams and famous games"; color: root.app.mistakeColor; font { pixelSize: 13; weight: Font.DemiBold } }
+                        Rectangle {
+                            anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 62
+                            radius: 10; color: row.index === root.index ? root.app.raised : "transparent"; border.color: row.index === root.index ? root.app.accent : root.app.line
+                            // Rating badge: brighter the stronger the bot.
+                            Rectangle {
+                                id: badge; visible: row.bot; anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter } width: 44; height: 44; radius: row.modelData.boss ? 10 : 22
+                                opacity: row.bot && !row.modelData.unlocked ? 0.4 : 1
+                                color: root.app.mix(root.app.panel, row.modelData.boss ? root.app.mistakeColor : root.app.accent, row.bot ? Math.min(0.85, 0.2 + (row.modelData.rating - 800) / 2400) : 0)
+                                Text { anchors.centerIn: parent; color: root.app.bg; font { pixelSize: 12; weight: Font.Bold } text: row.bot ? (row.modelData.unlocked ? (row.modelData.estimate ? "≈" : "") + row.modelData.rating : "🔒") : "" }
+                            }
+                            Column { anchors { fill: parent; margins: 10; leftMargin: row.bot ? 66 : 10 } spacing: 4
+                                opacity: row.bot && !row.modelData.unlocked ? 0.5 : 1
+                                Text { width: parent.width; elide: Text.ElideRight; color: root.app.fg; font.weight: Font.DemiBold
+                                    text: row.bot ? (row.modelData.boss ? "👑 " : "") + row.modelData.name + (row.modelData.won ? "  ✓ beaten" : "") : row.modelData.title }
+                                Text { width: parent.width; elide: Text.ElideRight; color: root.mode === "sets" || row.bot ? root.app.muted : root.statusColor(row.modelData.status); font.pixelSize: 11
+                                    text: root.mode === "sets" ? row.modelData.total + " drills · " + row.modelData.mastered + " mastered · " + row.modelData.failed + " failed · " + row.modelData.new + " new"
+                                        : row.bot ? row.modelData.style + (row.modelData.side ? " · you play " + row.modelData.side : "") + (row.modelData.won + row.modelData.drawn + row.modelData.lost ? " · " + row.modelData.won + "W " + row.modelData.drawn + "D " + row.modelData.lost + "L" : "")
+                                        : row.modelData.status + " · " + row.modelData.goal + " as " + row.modelData.side + (row.modelData.moves ? " · " + row.modelData.moves + " moves" : "") + (row.modelData.source ? " · " + row.modelData.source : "") }
+                            }
+                            MouseArea { anchors.fill: parent; onClicked: { root.index = row.index; root.focusScope.forceActiveFocus(); if (root.mode === "sets") root.openSet(row.modelData.id); else if (row.bot) root.startBot(row.modelData); else root.start(row.modelData.id); } }
                         }
-                        MouseArea { anchors.fill: parent; onClicked: { root.index = index; root.focusScope.forceActiveFocus(); if (root.mode === "sets") root.openSet(modelData.id); else if (root.mode === "bots") root.startBot(modelData); else root.start(modelData.id); } }
                     }
                     EmptyState { anchors.centerIn: parent; visible: items.count === 0 && root.mode === "sets"; theme: root.app; title: "No drill sets yet"; detail: "Load the classic endgames or import a PGN with FEN, Goal and Side headers."; action: "Load examples"; onActivated: root.send("drill_examples") }
                 }

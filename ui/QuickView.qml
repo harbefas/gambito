@@ -133,7 +133,13 @@ ColumnLayout {
         StudyBoard {
             Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumWidth: 220
             app: root.app; fen: root.fen; flipped: !!root.item && root.item.side === "black"
-            arrows: root.item && root.item.last && root.fen === root.item.fen ? [{from: root.item.last.slice(0, 2), to: root.item.last.slice(2, 4), color: root.app.danger}] : []
+            arrows: {
+                const it = root.item, a = []; if (!it || root.fen !== it.fen) return a;
+                if (it.last) a.push({from: it.last.slice(0, 2), to: it.last.slice(2, 4), color: root.app.danger});
+                // After answering, the move that was wanted.
+                if (root.phase === "feedback" && it.type === "position" && it.answer) a.push({from: it.answer.slice(0, 2), to: it.answer.slice(2, 4), color: root.app.winColor});
+                return a;
+            }
         }
         ColumnLayout {
             Layout.preferredWidth: 340; Layout.maximumWidth: 340; Layout.fillHeight: true; spacing: 10

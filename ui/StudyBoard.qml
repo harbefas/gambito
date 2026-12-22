@@ -11,6 +11,7 @@ Item {
     property var targets: []
     property var arrows: []         // [{from: "e2", to: "e4", color: optional (default accent)}]
     property var highlights: []     // square names
+    property color highlightColor: app.accent
     property string dragSide: ""    // "white" | "black": that side's pieces can be dragged ("" = none)
     property int dragFrom: -1       // square of the piece being dragged
     signal squareClicked(int square)
@@ -57,7 +58,7 @@ Item {
                     styleColor: parent.piece === parent.piece.toUpperCase() ? "#2b3533" : "#55615c"
                     font { family: "DejaVu Sans"; pixelSize: parent.width * 0.8 }
                 }
-                Rectangle { visible: root.highlights.indexOf(root.squareName(parent.square)) >= 0; anchors.fill: parent; color: root.app.alpha(root.app.accent, 0.45) }
+                Rectangle { visible: root.highlights.indexOf(root.squareName(parent.square)) >= 0; anchors.fill: parent; color: root.app.alpha(root.highlightColor, 0.45) }
                 Rectangle { visible: parent.target && !parent.piece; anchors.centerIn: parent; width: parent.width * 0.28; height: width; radius: width / 2; color: "#50202820" }
                 Rectangle { visible: parent.target && !!parent.piece; anchors.fill: parent; anchors.margins: 2; radius: width / 2; color: "transparent"; border.width: 3; border.color: "#60202820" }
                 Text { visible: index % 8 === 0; anchors { left: parent.left; top: parent.top; leftMargin: 3; topMargin: 1 } text: root.squareName(square)[1]; color: light ? root.app.squareDark : root.app.squareLight; font.pixelSize: Math.max(9, parent.width * 0.18) }

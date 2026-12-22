@@ -115,6 +115,7 @@ fn parse_move(pos: &Chess, text: &str) -> Result<Move> {
     san.san.to_move(pos).map_err(|_| anyhow::anyhow!("Illegal move: {text}"))
 }
 fn san_of(pos: &Chess, m: &Move) -> String { SanPlus::from_move(pos.clone(), m.clone()).to_string() }
+fn uci_of(m: &Move) -> String { m.to_uci(CastlingMode::Standard).to_string() }
 fn square(s: &str) -> Result<Square> { s.parse::<Square>().map_err(|_| anyhow::anyhow!("Bad square: {s}")) }
 /// Plays a SAN line from `fen`; returns the final position.
 fn play_line(fen: &str, line: &[String]) -> Result<Chess> {
@@ -399,16 +400,18 @@ impl Session {
                 let alt = self.ply == 0 && alts.iter().any(|x| parse_move(&pos, x).is_ok_and(|m| m == mv));
                 if mv != want && !after.is_checkmate() && !alt {
                     let mut shown = pos.clone(); shown.play_unchecked(want);
-                    (json!({"correct":false,"san":san,"after_fen":fen_of(&after),"good_fen":fen_of(&shown),"mover":color_of(&fen_of(&pos))?}), Verdict::Wrong)
+                    (json!({"correct":false,"san":san,"uci":uci_of(&mv),"good_uci":uci_of(&want),"after_fen":fen_of(&after),"good_fen":fen_of(&shown),"mover":color_of(&fen_of(&pos))?}), Verdict::Wrong)
                 } else {
                     self.ply += 1;
-                    let mut r = json!({"correct":true,"san":san,"fen":fen_of(&after)});
+                    // The enemy pieces the moved piece now attacks: what a fork, pin or skewer hits, shown on the board.
+                    let attacks: Vec<String> = (after.board().attacks_from(mv.to()) & after.board().by_color(after.turn())).into_iter().map(|q| q.to_string()).collect();
+                    let mut r = json!({"correct":true,"san":san,"uci":uci_of(&mv),"attacks":attacks,"fen":fen_of(&after)});
                     if after.is_checkmate() || (alt && mv != want) { self.ply = line.len(); }
                     else if self.ply < line.len() {
                         let reply = parse_move(&after, &line[self.ply])?;
                         let mut shown = after.clone(); shown.play_unchecked(reply);
                         self.ply += 1;
-                        r["reply"] = json!({"san":line[self.ply - 1],"fen":fen_of(&shown)});
+                        r["reply"] = json!({"san":line[self.ply - 1],"uci":uci_of(&reply),"fen":fen_of(&shown)});
                         r["legal"] = json!(legal_uci(&fen_of(&shown))?);
                     }
                     if self.ply >= line.len() { r["explanation"] = json!(explanation); (r, Verdict::Right) } else { (r, Verdict::Going) }
@@ -676,6 +679,8 @@ mod tests {
         let (r, sc) = s.answer(&l, &json!({}), 0).unwrap(); assert_eq!((sc, r["next"]["type"].as_str()), (None, Some("move")));
         // right move plays the opponent's reply automatically; the step ends on the last solver move
         let (r, sc) = s.answer(&l, &json!({"move":"Nd2+"}), 0).unwrap(); assert_eq!((sc, r["step_done"].as_bool(), r["reply"]["san"].as_str()), (None, Some(false), Some("Ka1")));
+        assert_eq!((r["uci"].as_str(), r["reply"]["uci"].as_str()), (Some("e4d2"), Some("b1a1")));
+        assert_eq!(r["attacks"], json!(["b1", "f3"]), "the fork: king and queen");
         let (r, sc) = s.answer(&l, &json!({"move":"d2f3"}), 0).unwrap(); assert_eq!((sc, r["step_done"].as_bool(), r["next"]["type"].as_str()), (Some(2), Some(true), Some("tap")));
         let (r, sc) = s.answer(&l, &json!({"square":"d2"}), 0).unwrap(); assert_eq!((sc, r["correct"].as_bool()), (Some(2), Some(true)));
         // a choice missed three times (2 retries) is revealed

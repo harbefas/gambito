@@ -22,6 +22,13 @@ ColumnLayout {
     property string fen: ""
     property var arrows: []
     property var highlights: []
+    property bool hits: false       // highlights mark the pieces the last move attacks
+    readonly property var pieceNames: ({k: "king", q: "queen", r: "rook", b: "bishop", n: "knight", p: "pawn"})
+    // "Nd2+ attacks the king and the queen" from the squares a correct move hits.
+    function hitText(san, fen, squares) {
+        const board = app.decodeFen(fen), names = squares.map(q => pieceNames[(board[(8 - Number(q[1])) * 8 + q.charCodeAt(0) - 97] || "").toLowerCase()]).filter(n => n);
+        return names.length ? san + " attacks the " + (names.length > 1 ? names.slice(0, -1).join(", the ") + " and the " + names[names.length - 1] : names[0]) + "." : "";
+    }
     property int origin: -1
     property int correct: 0
     property int total: 0
@@ -41,6 +48,7 @@ ColumnLayout {
     function say(text, isBad) { message = text; bad = !!isBad; }
     function squareName(i) { return "abcdefgh"[i % 8] + (8 - Math.floor(i / 8)); }
     function show(s) {
+        replyTimer.stop(); replyTimer.reply = null; hits = false;
         step = s; pending = null; origin = -1; drill = null; legal = s.legal || []; message = ""; bad = false; phase = "step"; hintsUsed = 0; timeLeft = s.time_limit || 0;
         if (s.time_limit) send("lesson_answer", {session: session, answer: {ready: true}});
         fen = s.fen || ""; arrows = s.arrows || []; highlights = s.highlights || [];
@@ -52,7 +60,7 @@ ColumnLayout {
         phase = "loading"; result = null; correct = 0; total = 0; session = ""; busy = true;
         send("lesson_start", app.lessonRequest || {});
     }
-    function answer(a) { if (busy || phase !== "step") return; busy = true; send("lesson_answer", {session: session, answer: a}); }
+    function answer(a) { if (busy || phase !== "step") return; if (replyTimer.running) { replyTimer.stop(); replyTimer.triggered(); } busy = true; send("lesson_answer", {session: session, answer: a}); }
     function hint() { if (busy || phase !== "step" || !step || !step.hints || hintsUsed >= step.hints) return; send("lesson_answer", {session: session, answer: {hint: true}}); }
     function proceed() {
         if (phase !== "feedback") return;
@@ -114,9 +122,15 @@ ColumnLayout {
                 if (d.ready) return;
                 if (d.hint !== undefined) { root.hintsUsed = d.hints_used; root.say("Hint " + d.hints_used + ": " + d.hint, false); return; }
                 if (d.retry) { root.say("Not quite. Try again (" + d.retries_left + " left)." + (d.refutation ? " " + d.refutation : ""), true); root.origin = -1; return; }
-                if (d.fen) root.fen = d.reply ? d.reply.fen : d.fen;
+                const arrow = (u, c) => ({from: u.slice(0, 2), to: u.slice(2, 4), color: c});
+                if (d.correct === true && d.uci) {
+                    // First the position after your move, with what the moved piece now hits; the reply follows a moment later.
+                    root.fen = d.fen; root.arrows = [arrow(d.uci, root.app.winColor)]; root.highlights = d.attacks || []; root.hits = true;
+                    if (d.reply) { replyTimer.reply = d.reply; replyTimer.restart(); }
+                } else if (d.fen) root.fen = d.reply ? d.reply.fen : d.fen;
+                if (d.correct === false && d.uci && d.good_uci && !d.retry) root.arrows = [arrow(d.uci, root.app.danger), arrow(d.good_uci, root.app.winColor)];
                 if (d.legal) root.legal = d.legal;
-                if (d.correct === true) root.say(d.reply ? "Correct. Reply: " + d.reply.san + "." : "Correct.", false);
+                if (d.correct === true) { const hit = d.attacks ? root.hitText(d.san, d.fen, d.attacks) : ""; root.say("Correct. " + (hit ? hit + " " : "") + (d.reply ? "Reply: " + d.reply.san + "." : ""), false); }
                 else if (d.correct === false) root.say((d.timeout ? "Time is up. " : "") + (d.refutation ? d.refutation + " " : "") + (d.expected ? (d.timeout ? "" : "Not quite. ") + "Answer: " + (Array.isArray(d.expected) ? d.expected.join(", ") : d.expected) + ". " : "Not quite. ") + (d.explanation || ""), true);
                 if (d.correct === true && d.explanation && d.step_done) root.say(root.message + " " + d.explanation, false);
                 if (!d.step_done) return;
@@ -128,6 +142,11 @@ ColumnLayout {
         }
     }
     property int xpShown: 0
+    Timer {
+        id: replyTimer; interval: 1100
+        property var reply: null
+        onTriggered: if (reply) { root.fen = reply.fen; root.highlights = []; root.hits = false; root.arrows = root.arrows.concat([{from: reply.uci.slice(0, 2), to: reply.uci.slice(2, 4), color: root.app.muted}]); reply = null; }
+    }
     Component.onCompleted: {
         app.viewKeys = (key, event) => {
             const enter = event.key === Qt.Key_Return || event.key === Qt.Key_Enter;
@@ -169,7 +188,7 @@ ColumnLayout {
             objectName: "lessonBoard"
             Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumWidth: 220
             app: root.app; fen: root.fen; flipped: !!root.step && root.step.side === "black"
-            arrows: root.arrows; highlights: root.highlights; selected: root.origin; targets: root.targets()
+            arrows: root.arrows; highlights: root.highlights; highlightColor: root.hits ? root.app.danger : root.app.accent; selected: root.origin; targets: root.targets()
             dragSide: root.phase === "step" && !root.busy && root.playing && root.step ? root.step.side : ""
             onSquareClicked: square => root.clicked(square)
             onDragStarted: square => root.dragStarted(square)
