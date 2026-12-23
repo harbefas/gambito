@@ -35,6 +35,7 @@ Gambito brings Lichess to your desktop the way the rest of your setup already wo
 | Challenges, chat and takebacks | Puzzle of the day and every puzzle theme | Achievements, quests, chests | News from the Lichess blog |
 | Local two-player games | Analysis boards from any position or FEN | Endgame drills, Woodpecker, calculation | PGN export, NDJSON event stream |
 | Desktop notifications | Study chapters and review cards | Shop: piece sets, boards, titles | |
+| | Guess-the-move on study chapters | Stage exams, champions timeline, notes, search | |
 
 <table>
 <tr>
