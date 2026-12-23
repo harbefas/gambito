@@ -2,8 +2,8 @@
 
 # ♞ Gambito
 
-**A keyboard-first Lichess client for tiling desktops.**
-Rust daemon · Qt Quick UI · Stockfish analysis
+**A keyboard-first Lichess client and chess course for tiling desktops.**
+Rust daemon · Qt Quick UI · Stockfish analysis · a gamified course built from your own games
 
 [Install](docs/install.md) · [Guide](docs/guide.md) · [Keyboard](docs/keyboard.md) · [CLI & protocol](docs/cli.md) · [Development](docs/development.md)
 
@@ -22,16 +22,19 @@ Gambito brings Lichess to your desktop the way the rest of your setup already wo
 - **A daemon like `emacs --daemon`.** `gambito open` attaches a window; closing it keeps your games, clocks and streams running. Open the same game in two windows, or drive it from the CLI.
 - **Real analysis.** Local Stockfish up to depth 245 with live updates and a best-move arrow, Lichess server analysis with `?!` `?` `??` marks, opening explorer, and analysis boards with saved variations.
 - **Fair play built in.** Engine, explorer and analysis are blocked by the daemon in your own live games.
+- **A course that learns from your games.** An Academy of 243 lessons on a path with spaced-repetition mastery, plus your own mistakes from Lichess turned into puzzles ("you played d5?, find the fork it allowed") until you fix them.
+- **Daily habit, Duolingo-style, without the guilt.** XP, a daily goal and streak, quests, chests, achievements from your real games, a bot ladder with bosses, and cosmetic piece sets and boards. No hearts, no lives, reminders off by default.
 
 ## Features
 
-| Play | Study | Watch |
-|---|---|---|
-| Seek opponents (Rapid, Classical, correspondence) | Stockfish evaluation with depth control | Lichess TV and tournament broadcasts |
-| Lichess AI levels 1–8 | Lichess computer analysis per move | Open any TV game on your own board |
-| Challenges, chat and takebacks | Opening explorer (Masters and Lichess) | Profile: ratings chart, history, accuracy |
-| Local two-player games | Puzzle of the day and every puzzle theme | News from the Lichess blog |
-| Desktop notifications | Analysis boards from any position or FEN | PGN export, NDJSON event stream |
+| Play | Study | Learn | Watch |
+|---|---|---|---|
+| Seek opponents (Rapid, Classical, correspondence) | Stockfish evaluation with depth control | Academy: path, 88 concepts, 243 lessons | Lichess TV and tournament broadcasts |
+| Lichess AI levels 1–8 | Lichess computer analysis per move | Your own mistakes as spaced puzzles | Open any TV game on your own board |
+| Named bot ladder, stage bosses, famous games | Opening explorer (Masters and Lichess) | Quick sessions, daily goal and streak | Profile: ratings chart, history, accuracy |
+| Challenges, chat and takebacks | Puzzle of the day and every puzzle theme | Achievements, quests, chests | News from the Lichess blog |
+| Local two-player games | Analysis boards from any position or FEN | Endgame drills, Woodpecker, calculation | PGN export, NDJSON event stream |
+| Desktop notifications | Study chapters and review cards | Shop: piece sets, boards, titles | |
 
 <table>
 <tr>
@@ -71,6 +74,8 @@ Published builds can be installed with `./scripts/install.sh` and updated later 
 | `[` `]` | Step through moves | `a` | Analysis board from here |
 | `t` / `o` / `z` / `p` | TV / openings / puzzles / profile | `z` (on a board) | Zen mode |
 | `d` | Study library | `S` (finished game) | Save for study |
+| `a` | Academy (course path) | `e` | Quick session |
+| `h` | Trophies, quests, shop | `g` then `b` | Bot ladder and bosses |
 | Backspace | Back one level | Esc | Cancel |
 | Home / End | Start / live position | Enter | Open / activate |
 | `w` | New window | `?` | All keys |
@@ -92,7 +97,7 @@ Windows and scripts talk to the same daemon over a Unix socket with one JSON obj
 
 Gambito is young and developed on Hyprland. Standard chess only (no variants or premoves), and Bullet/Blitz seeks are hidden because Lichess does not pair third-party apps in those pools. [Known limitations](docs/development.md#current-limitations).
 
-Gambito is not affiliated with Lichess. It uses the public [Lichess API](https://lichess.org/api) and draws pieces with system font glyphs; no Lichess assets are copied.
+Gambito is not affiliated with Lichess. It uses the public [Lichess API](https://lichess.org/api) and draws pieces with system font glyphs by default. The optional piece sets in the shop are open-licensed artwork (GPL and CC BY), listed with their authors in [ui/pieces/ATTRIBUTION.md](ui/pieces/ATTRIBUTION.md).
 
 ## Contributing
 

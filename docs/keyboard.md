@@ -26,10 +26,11 @@ Navigation follows one rule: **Backspace goes back one level**, **Esc cancels**,
 | `s` / `c` | Find opponent / play computer |
 | `l` | Sign in, or sign out (Enter confirms) |
 | `t` / `o` / `z` / `p` / `r` | TV / openings / puzzles / profile / progress |
-| `g` | Drills and sparring |
+| `g` | Drills, sparring and the bot ladder (`b`) |
 | `m` | Training modes (Woodpecker, calculation, visualization) |
 | `a` | Academy: path (`1`, opens at the current lesson), course list (`2`), concept library (`3`: `/` filter, `a` area, `t` stage, Enter opens), stages (`4`), books (`5`), timeline (`6`); `/` or `F` search everything |
-| `e` | Quick session: 10–15 mixed items, then results (XP, combo, daily goal, streak) |
+| `e` | Quick session: 10–15 mixed items (mistakes from your own games first), then results (XP, combo, daily goal, streak) |
+| `h` | Trophies and quests: `1`–`7` groups, `s` sync Lichess games, `o` open a chest, `c` shop and collection |
 | `j` `k`, Enter | Games in progress, then news |
 | `x` | Delete the selected analysis board or puzzle |
 | `v` / `y` / `u` | Puzzle of the day: show move / retry / open on the board |
@@ -83,7 +84,11 @@ Navigation follows one rule: **Backspace goes back one level**, **Esc cancels**,
 | Openings | Arrows or `hjkl` pick, Enter play, Backspace back (lobby at the starting position), Home start, `a` analyse, `m` database, `s` `r` filters, `1` `2` tabs |
 | Puzzles | `[` `]` category, arrows or `hjkl` pick, Enter start, `d` difficulty |
 | Training modes | `1` `2` `3` mode, `b` require blunder check, `t` fade time; Woodpecker: `j` `k` pick, Enter start, `o` import PGN, `x` delete, `s` skip; Enter focuses the answer field, ctrl+b ticks the blunder check; calculation: `a` next, `e` engine eval; visualization: `a` next, `d` fading pieces / move list |
-| Drills | `j` `k` pick, Enter open or start, `n` next due, `e` classic endgames, `p` spar, `m` type FEN / move; in a drill `y` retry, `n` next, `r` give up, `a` analyse, `s` save to study |
+| Drills | `j` `k` pick, Enter open or start, `n` next due, `e` classic endgames, `p` spar, `b` bot ladder, `m` type FEN / move; in a drill `y` retry, `n` next, `r` give up, `a` analyse, `s` save to study |
+| Bot ladder | `j` `k` pick, Enter play, `c` your side (random, white, black); Backspace back to the drills |
+| Trophies | `1`–`7` groups, `s` sync Lichess games, `o` open a chest, `c` shop and collection |
+| Shop and collection | `1`–`4` shop, pieces, boards, titles; `j` `k` scroll; Buy and Equip buttons |
+| Academy path | `j` `k` move, Enter start, `r` review a cracked node, `c` current lesson, `w` the lesson you miss most in your games, `i` stage screen, `N` note |
 | Profile | `1`–`4` tabs, `j` `k` select, Enter open, `s` `r` `o` filters, `x` delete board, `l` sign out |
 | Progress | `1`-`6` stage, `j` `k` pick test, `t` / Enter start, `m` mistakes, `i` import path; in a test `m` type move (or click), `s` skip; in mistakes `1`-`7` tag, `a` / Enter accept suggestion, `0` clear, `f` untagged / all |
 | Study | `j` `k` select, Enter open, `e` starter chapters, `s` session, `m` add move, `r` review, `t` train (guess the move), `v` reveal, `a` analyse |
